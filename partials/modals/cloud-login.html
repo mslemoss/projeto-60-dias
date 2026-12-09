@@ -1,0 +1,253 @@
+<!-- ==========================================
+     MODAL DE CONTA & MEU PERFIL (SEM CONFIGURAÇÃO TÉCNICA DE PLANILHA)
+     ========================================== -->
+<div id="cloudLoginModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+  <div class="bg-bgCard border border-neonCyan/40 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-borderSubtle pb-3">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-neonGreen block">Sincronização Automática em Nuvem</span>
+        <h3 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+          <i class="ph-fill ph-user-circle text-neonCyan text-xl"></i>
+          Meu Perfil & Conta
+        </h3>
+      </div>
+      <button onclick="closeCloudLoginModal()" class="w-8 h-8 rounded-xl bg-bgInput border border-borderSubtle text-slate-400 hover:text-white flex items-center justify-center">
+        <i class="ph-bold ph-x"></i>
+      </button>
+    </div>
+
+    <!-- Preferências Rápidas do App (movidas do cabeçalho para o Meu Perfil) -->
+    <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3 space-y-2">
+      <span class="text-[10px] font-bold uppercase text-slate-400 block">Preferências &amp; Aplicativo</span>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="openPwaInstallModal()" id="pwaInstallHeaderBtn" title="Instalar como Aplicativo no Celular" class="py-2 px-2 rounded-xl bg-neonGreen/15 border border-neonGreen/40 hover:border-neonGreen text-neonGreen text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <i class="ph-bold ph-device-mobile-speaker text-sm"></i>
+          <span>Instalar</span>
+        </button>
+        <button type="button" onclick="toggleWakeLock()" id="wakeLockBtn" title="Manter tela do celular acesa durante o treino" class="py-2 px-2 rounded-xl bg-bgMain border border-borderSubtle text-slate-200 hover:border-neonGreen/50 text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <i id="wakeLockIcon" class="ph-fill ph-sun-dim text-sm text-slate-400"></i>
+          <span id="wakeLockText">Tela</span>
+        </button>
+        <button type="button" onclick="toggleSound()" id="soundToggleBtn" title="Ativar/Desativar Som do Timer" class="py-2 px-2 rounded-xl bg-bgMain border border-borderSubtle text-slate-200 hover:border-slate-500 text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <i id="soundIcon" class="ph-fill ph-speaker-high text-sm text-neonGreen"></i>
+          <span id="soundTextLabel">Som</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PAINEL DO ATLETA LOGADO (ATUALIZAR PESO/ALTURA/OBJETIVO SEM REABRIR WIZARD DE NÍVEL/GÊNERO) -->
+    <div id="loggedInProfileQuickPanel" class="hidden space-y-3">
+      <div class="bg-emerald-950/50 border border-neonGreen/40 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase text-neonGreen block">Conta Conectada na Planilha</span>
+          <strong id="activeAccountModalLabel" class="text-xs sm:text-sm text-white truncate block">usuario@gmail.com</strong>
+          <span id="activeAccountLockedTrackLabel" class="text-[11px] text-slate-400 block mt-0.5">Trilha Trancada</span>
+        </div>
+        <div class="flex flex-col gap-1.5 shrink-0">
+          <button onclick="forceCloudSyncNow()" class="px-3 py-1.5 rounded-xl bg-neonGreen text-bgMain font-bold text-[11px] flex items-center justify-center gap-1">
+            <i class="ph-bold ph-arrows-clockwise"></i> Salvar Agora
+          </button>
+          <button onclick="logoutOrSwitchAccount()" class="px-3 py-1.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-[11px]">
+            Trocar Usuário
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel Admin (só aparece se o servidor confirmar isAdmin no login — apenas no Perfil) -->
+      <div id="btnAdminAudit" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase text-amber-400 flex items-center gap-1">
+            <i class="ph-fill ph-shield-check text-sm"></i> Área do Administrador
+          </span>
+          <p class="text-[11px] text-slate-300 mt-0.5">Auditar GIFs, animações 2D e vídeos dos exercícios</p>
+        </div>
+        <button type="button" onclick="openAdminAuditModal()" class="shrink-0 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgMain font-extrabold text-xs flex items-center gap-1.5 transition shadow">
+          <i class="ph-bold ph-sliders-horizontal text-sm"></i>
+          <span>Abrir Admin</span>
+        </button>
+      </div>
+
+      <!-- Atualização Rápida de Medidas (Salva direto no Relatório e na Planilha) -->
+      <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase text-neonCyan block">Atualizar Medidas &amp; Meta Corporal</span>
+          <span id="headerUserStatsChip" class="px-2 py-0.5 rounded-lg bg-bgMain border border-neonCyan/30 text-neonCyan text-[10px] font-bold">Medidas</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Peso Atual (kg)</label>
+            <input type="number" step="0.1" id="quickProfileWeightInput" placeholder="Ex: 78.5" class="w-full bg-bgMain border border-borderSubtle focus:border-neonGreen rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Altura (cm)</label>
+            <input type="number" step="1" id="quickProfileHeightInput" placeholder="Ex: 175" class="w-full bg-bgMain border border-borderSubtle focus:border-neonGreen rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Objetivo de Cárdio</label>
+          <select id="quickProfileGoalSelect" class="w-full bg-bgMain border border-borderSubtle focus:border-neonGreen rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+            <option value="Ganho de Massa">💪 Ganho de Massa (30 min • 130-145 BPM)</option>
+            <option value="Definição">🔥 Definição (45 min • 140-160 BPM)</option>
+            <option value="Emagrecimento">⚡ Secar / Emagrecimento (45-60 min • 120-140 BPM)</option>
+          </select>
+        </div>
+        <button onclick="saveQuickProfileMeasures()" class="w-full py-2.5 rounded-xl bg-neonGreen hover:bg-neonGreenDark text-bgMain font-display font-bold text-xs uppercase tracking-wider transition">
+          Salvar Medidas na Planilha
+        </button>
+      </div>
+
+      <!-- Personalização Completa de Cores e Estilo do Site (Salvo por Usuário na Planilha) -->
+      <!-- Meus Dias de Treino na Semana (Opcional, sem impactar quem já usa o app) -->
+      <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-neonCyan flex items-center gap-1.5">
+              <i class="ph-fill ph-calendar-blank text-sm"></i> Meus Dias de Treino na Semana
+            </span>
+            <p id="profileWeekdaysHint" class="text-[11px] text-slate-400 mt-0.5 leading-snug">
+              Escolha os dias da semana para o seu nível atual.
+            </p>
+          </div>
+          <span id="profileWeekdaysCountBadge" class="px-2 py-0.5 rounded-lg bg-neonGreen/15 border border-neonGreen/40 text-neonGreen text-[10px] font-bold shrink-0">
+            4/4 dias
+          </span>
+        </div>
+        <div id="profileWeekdaysButtons" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3.5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase text-neonAmber flex items-center gap-1.5">
+            <i class="ph-fill ph-palette text-sm"></i> Aparência &amp; Estilo do Site
+          </span>
+          <button type="button" onclick="resetUserThemeDefaults()" class="text-[10px] text-slate-400 hover:text-white underline">
+            Restaurar Padrão
+          </button>
+        </div>
+
+        <!-- Temas Prontos em 1 Clique -->
+        <div class="space-y-1.5">
+          <label class="text-[10px] font-bold uppercase text-slate-400 block">Temas Prontos (1 toque):</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="applyThemePreset('classic_dark')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-neonGreen text-[11px] font-bold text-left flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:#10B981"></span>
+              <span>Escuro Pro</span>
+            </button>
+            <button type="button" onclick="applyThemePreset('clean_light')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-neonCyan text-[11px] font-bold text-left flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-slate-400" style="background:#F8FAFC"></span>
+              <span>Claro Clean</span>
+            </button>
+            <button type="button" onclick="applyThemePreset('pink_light')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-pink-500 text-[11px] font-bold text-left flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:#EC4899"></span>
+              <span>Claro Rosa</span>
+            </button>
+            <button type="button" onclick="applyThemePreset('amoled_blue')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-blue-500 text-[11px] font-bold text-left flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:#3B82F6"></span>
+              <span>AMOLED Azul</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cor Principal (Botões, Destaques, Realces Verdes) -->
+        <div class="space-y-1.5">
+          <label class="text-[10px] font-bold uppercase text-slate-400 block">Cor Principal (Realces &amp; Botões):</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setUserThemeOption('accentColor', '#10B981')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#10B981" title="Verde Neon"></button>
+            <button type="button" onclick="setUserThemeOption('accentColor', '#3B82F6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#3B82F6" title="Azul Elétrico"></button>
+            <button type="button" onclick="setUserThemeOption('accentColor', '#EC4899')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#EC4899" title="Rosa Fitness"></button>
+            <button type="button" onclick="setUserThemeOption('accentColor', '#8B5CF6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#8B5CF6" title="Roxo Violeta"></button>
+            <button type="button" onclick="setUserThemeOption('accentColor', '#F59E0B')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#F59E0B" title="Laranja"></button>
+            <button type="button" onclick="setUserThemeOption('accentColor', '#EF4444')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#EF4444" title="Vermelho"></button>
+            <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-bgMain border border-borderSubtle cursor-pointer text-[10px] text-slate-300">
+              <input type="color" id="themeCustomColorPicker" value="#10B981" oninput="setUserThemeOption('accentColor', this.value)" class="w-4 h-4 bg-transparent border-0 cursor-pointer p-0" />
+              <span>Livre</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Cor Secundária (Botões de Execução, Ícones Ciano) -->
+        <div class="space-y-1.5">
+          <label class="text-[10px] font-bold uppercase text-slate-400 block">Cor Secundária (Execução, Relatório &amp; Detalhes):</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setUserThemeOption('secondaryColor', '#06B6D4')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#06B6D4" title="Ciano"></button>
+            <button type="button" onclick="setUserThemeOption('secondaryColor', '#3B82F6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#3B82F6" title="Azul"></button>
+            <button type="button" onclick="setUserThemeOption('secondaryColor', '#8B5CF6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#8B5CF6" title="Roxo"></button>
+            <button type="button" onclick="setUserThemeOption('secondaryColor', '#F43F5E')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#F43F5E" title="Rosa Coral"></button>
+            <button type="button" onclick="setUserThemeOption('secondaryColor', '#F59E0B')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#F59E0B" title="Âmbar"></button>
+            <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-bgMain border border-borderSubtle cursor-pointer text-[10px] text-slate-300">
+              <input type="color" id="themeSecondaryColorPicker" value="#06B6D4" oninput="setUserThemeOption('secondaryColor', this.value)" class="w-4 h-4 bg-transparent border-0 cursor-pointer p-0" />
+              <span>Livre</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Fundo do App & Cor dos Cards de Exercício -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Fundo da Página:</label>
+            <select id="themeBgStyleSelect" onchange="setUserThemeOption('bgStyle', this.value)" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none">
+              <option value="dark">Escuro Padrão</option>
+              <option value="amoled">Preto AMOLED</option>
+              <option value="slate">Grafite Suave</option>
+              <option value="light">Modo Claro (Branco)</option>
+              <option value="cream">Modo Claro (Creme)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Cor dos Cards / Exercícios:</label>
+            <select id="themeCardStyleSelect" onchange="setUserThemeOption('cardStyle', this.value)" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none">
+              <option value="auto">Automático (Padrão do Fundo)</option>
+              <option value="white">Branco Puro</option>
+              <option value="soft_gray">Cinza Claro Suave</option>
+              <option value="navy">Azul Marinho Escuro</option>
+              <option value="charcoal">Grafite Escuro</option>
+              <option value="black">Preto Puro</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Estilo dos Cantos & Tamanho da Fonte -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Cantos dos Cards:</label>
+            <select id="themeRadiusStyleSelect" onchange="setUserThemeOption('radiusStyle', this.value)" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none">
+              <option value="rounded">Moderno</option>
+              <option value="pill">Bem Arredondado</option>
+              <option value="sharp">Esportivo Reto</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Tamanho da Fonte:</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="setUserThemeOption('fontScale', 'normal')" id="themeFontNormalBtn" class="py-2 rounded-xl border border-neonGreen bg-neonGreen/15 text-neonGreen text-[11px] font-bold">Normal</button>
+              <button type="button" onclick="setUserThemeOption('fontScale', 'large')" id="themeFontLargeBtn" class="py-2 rounded-xl border border-borderSubtle bg-bgMain text-slate-300 text-[11px] font-bold">Grande</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULÁRIO DE LOGIN / ENTRAR COM OUTRO USUÁRIO -->
+    <div id="cloudModalLoginFormBox" class="space-y-2.5">
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Digite seu <strong>Nome, E-mail e PIN</strong>. Se você já tiver cadastro na planilha, seus treinos, cargas e relatórios serão abertos na hora. Se for seu primeiro acesso, você escolherá seu perfil em seguida!
+      </p>
+      <div>
+        <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">Seu Nome:</label>
+        <input type="text" id="modalCloudNameInput" placeholder="Ex: Matheus" class="w-full bg-bgInput border border-borderSubtle focus:border-neonCyan rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+      </div>
+      <div>
+        <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">Seu E-mail:</label>
+        <input type="email" id="modalCloudEmailInput" placeholder="seuemail@gmail.com" class="w-full bg-bgInput border border-borderSubtle focus:border-neonCyan rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+      </div>
+      <div>
+        <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">PIN de Segurança (4+ dígitos):</label>
+        <input type="password" id="modalCloudPinInput" placeholder="PIN (4+ dígitos)" class="w-full bg-bgInput border border-borderSubtle focus:border-neonCyan rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+      </div>
+      <button onclick="handleEmailCloudSyncLogin('modal')" id="modalCloudSubmitBtn" class="w-full py-3.5 rounded-xl bg-neonCyan hover:bg-cyan-400 text-bgMain font-display font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition">
+        <i class="ph-bold ph-cloud-arrow-up text-lg"></i>
+        <span>Conectar & Sincronizar Agora</span>
+      </button>
+    </div>
+  </div>
+</div>

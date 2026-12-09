@@ -1,0 +1,68 @@
+<!-- TOP HEADER FIXO -->
+<header class="bg-bgMain/95 border-b border-borderSubtle px-3 sm:px-6 py-2.5">
+  <div class="max-w-5xl mx-auto flex flex-col gap-2">
+    <!-- Top Bar: Brand + Quick Controls (100% visível no Mobile) -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- Logo + Nome + Badge -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-neonGreen to-emerald-700 flex items-center justify-center shadow-lg shadow-neonGreen/20 shrink-0">
+          <i class="ph-fill ph-barbell text-bgMain text-xl sm:text-2xl"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="font-display font-bold text-sm sm:text-xl tracking-wide text-white leading-none">
+              SISTEMA DE TREINO <span class="text-neonGreen">• PROJETO 60 DIAS</span>
+            </h1>
+            <span id="activeLevelBadge" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-neonGreen/15 text-neonGreen border border-neonGreen/30 whitespace-nowrap">
+              Iniciante
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate hidden sm:block">Progressão Automática por Execução & Sincronização em Nuvem</p>
+        </div>
+      </div>
+
+      <!-- Botões do topo removidos: acesso via barra inferior (Relatório e Meu Perfil) -->
+    </div>
+
+    <!-- Barra da Ficha Atual (Bloqueada contra troca manual) + Dias de Treino -->
+    <div id="headerWorkoutSelectors" class="flex flex-col gap-2 pt-1">
+      <!-- Linha 1: Indicador da Ficha Ativa + Botões Foco e Reiniciar 100% visíveis no celular -->
+      <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+        <div class="flex-1 min-w-[200px] bg-bgCard border border-borderSubtle rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[9px] uppercase font-bold tracking-wider text-neonGreen flex items-center gap-1">
+              <i class="ph-fill ph-lock-key"></i> Ficha Atual (Evolução por Execução)
+            </span>
+            <p id="lockedPlanHeaderTitle" class="text-xs sm:text-sm font-display font-bold text-white truncate">
+              Carregando ficha...
+            </p>
+          </div>
+          <span id="headerCycleCounterBadge" class="px-2 py-1 rounded-lg bg-neonAmber/15 border border-neonAmber/40 text-neonAmber font-display font-bold text-xs shrink-0">
+            0/24 treinos
+          </span>
+        </div>
+
+        <!-- Botões Próximo, Foco e Reiniciar Sempre Visíveis no Celular com Texto -->
+        <div class="flex items-center gap-1.5 shrink-0 w-full sm:w-auto justify-end">
+          <button onclick="scrollToNextPendingExercise()" title="Rolar direto para o próximo exercício pendente" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-neonCyan/40 text-neonCyan hover:bg-neonCyan/10 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+            <i class="ph-bold ph-arrow-circle-down text-base"></i>
+            <span>Próximo</span>
+          </button>
+          <button onclick="toggleFocusMode()" id="focusModeBtn" title="Modo Foco: Minimizar exercícios já concluídos" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-borderSubtle text-slate-200 hover:text-neonGreen text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+            <i class="ph-fill ph-eye text-base text-neonGreen"></i>
+            <span>Foco</span>
+          </button>
+          <button onclick="confirmResetDay()" title="Desmarcar checks de hoje" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-borderSubtle hover:border-amber-500/50 text-slate-200 hover:text-amber-400 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+            <i class="ph-bold ph-arrow-counter-clockwise text-base text-neonAmber"></i>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Day Pills Selector (Com os nomes dos grupos musculares ex: Peito/Costas/Bíceps) -->
+      <div id="dayTabsContainer" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+        <!-- Populado via JS -->
+      </div>
+    </div>
+  </div>
+</header>

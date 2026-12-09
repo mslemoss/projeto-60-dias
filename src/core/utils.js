@@ -1,0 +1,50 @@
+/**
+ * Utilidades gerais: normalização de texto e datas
+ */
+
+// Remove acentos e padroniza caixa para comparar nomes de exercícios
+export function normalizeStr(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+export const WEEKDAYS_FULL_PT = [
+  "Domingo",
+  "Segunda-feira",
+  "Terça-feira",
+  "Quarta-feira",
+  "Quinta-feira",
+  "Sexta-feira",
+  "Sábado"
+];
+export const WEEKDAYS_SHORT_PT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+// Retorna a chave YYYY-MM-DD local de um objeto Date
+export function toLocalIsoDate(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const d = String(dateObj.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+// Calcula quantos dias atrás foi o último treino
+export function getRelativeDaysLabel(isoDateStr) {
+  if (!isoDateStr) return "";
+  const todayIso = toLocalIsoDate(new Date());
+  if (isoDateStr === todayIso) return "Hoje";
+
+  const todayParts = todayIso.split("-").map(Number);
+  const targetParts = isoDateStr.split("-").map(Number);
+  const d1 = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]);
+  const d2 = new Date(targetParts[0], targetParts[1] - 1, targetParts[2]);
+  const diffDays = Math.round((d1 - d2) / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 1) return "Ontem";
+  if (diffDays > 1) return `Há ${diffDays} dias`;
+  return "";
+}
+
+// Renderiza o Card de Último Treino Feito, Sugestão do Próximo Dia e Agenda Dinâmica de 7 Dias (Treino vs Descanso)

@@ -1,0 +1,133 @@
+/* Estilos do Sistema de Treino - Projeto 60 Dias */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background-color: #0B0F17;
+  color: #F3F4F6;
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0F17;
+}
+::-webkit-scrollbar-thumb {
+  background: #232F42;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #10B981;
+}
+/* Number Input Spinners Removal */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type=number] {
+  -moz-appearance: textfield;
+}
+/* Pulse glow animation for active rest timer */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+  50% { box-shadow: 0 0 28px rgba(16, 185, 129, 0.75); }
+}
+.timer-glow {
+  animation: pulseGlow 2s infinite;
+}
+@keyframes alarmFlash {
+  0%, 100% { background-color: #151C28; border-color: #F59E0B; }
+  50% { background-color: #78350F; border-color: #FBBF24; }
+}
+.timer-alarm {
+  animation: alarmFlash 0.7s infinite;
+}
+/* Animações Biomecânicas SVG em Tempo Real */
+@keyframes bioPullDown {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(28px); }
+}
+@keyframes bioRowHorizontal {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(-24px); }
+}
+@keyframes bioBenchPress {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-28px); }
+}
+@keyframes bioBicepCurl {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-68deg); }
+}
+@keyframes bioTricepPush {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(62deg); }
+}
+@keyframes bioLateralRaise {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-65deg); }
+}
+@keyframes bioSquat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(24px); }
+}
+@keyframes bioLegExt {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-55deg); }
+}
+@keyframes bioHipHinge {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(36deg); }
+}
+@keyframes bioCrunch {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(24deg); }
+}
+@keyframes muscleGlowPulse {
+  0%, 100% { opacity: 0.45; filter: drop-shadow(0 0 4px #10B981); }
+  50% { opacity: 0.95; filter: drop-shadow(0 0 12px #10B981); }
+}
+.svg-muscle-active {
+  animation: muscleGlowPulse 2.4s ease-in-out infinite;
+}
+/* Animações do simulador biomecânico 2D (usam a variável --bio-duration definida no modal) */
+@keyframes bioSwingArm { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(60deg); } }
+@keyframes bioCurlArm { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-60deg); } }
+@keyframes bioRowBack { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(16px); } }
+@keyframes bioPressUp { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-26px); } }
+@keyframes bioTricepsExt { 0%, 100% { transform: rotate(-50deg); } 50% { transform: rotate(15deg); } }
+@keyframes bioHingeBody { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(55deg); } }
+@keyframes bioKneeExt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-70deg); } }
+@keyframes bioSquatBody { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(24px); } }
+@keyframes bioMusclePulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes bioKickBack { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(36deg); } }
+@keyframes bioAbductOpen { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(18px); } }
+@keyframes bioAbductOpenL { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-18px); } }
+@keyframes bioLegPressPush { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(22px, -22px); } }
+@keyframes bioLegRaise { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-60deg); } }
+@keyframes bioWristFlex { 0%, 100% { transform: rotate(15deg); } 50% { transform: rotate(-35deg); } }
+@keyframes bioDipMove { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(20px); } }
+@keyframes bioPulloverArc { 0%, 100% { transform: rotate(-55deg); } 50% { transform: rotate(15deg); } }
+@keyframes bioOverheadPress { 0%, 100% { transform: translateY(18px); } 50% { transform: translateY(-16px); } }
+.bio-muscle-pulse { animation: bioMusclePulse 2s ease-in-out infinite; }
+
+/* Acessibilidade: o zoom do usuário agora é permitido (sem user-scalable=no). O iOS dá zoom
+   automático ao focar campos com fonte menor que 16px, então em telas de toque os campos
+   de texto usam 16px. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Camadas do Tailwind (depois dos estilos do app, como no CDN anterior) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

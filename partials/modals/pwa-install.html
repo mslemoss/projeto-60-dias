@@ -1,0 +1,56 @@
+<!-- ==========================================
+     MODAL DE INSTALAÇÃO DO APLICATIVO (PWA NATIVO)
+     ========================================== -->
+<div id="pwaInstallModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-bgCard border border-neonGreen/40 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+    <div class="flex items-center justify-between border-b border-borderSubtle pb-3">
+      <div class="flex items-center gap-3">
+        <img src="/icons/icon-192.png" alt="Ícone Projeto 60D" class="w-12 h-12 rounded-2xl border border-neonGreen/40 shadow-md" />
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-neonGreen block">Aplicativo Instalável (PWA)</span>
+          <h3 class="text-base font-display font-bold text-white">Instalar no Celular</h3>
+        </div>
+      </div>
+      <button onclick="closePwaInstallModal()" class="w-8 h-8 rounded-xl bg-bgInput border border-borderSubtle text-slate-400 hover:text-white flex items-center justify-center">
+        <i class="ph-bold ph-x"></i>
+      </button>
+    </div>
+
+    <!-- Botão de Instalação Automática (Quando o Chrome/Android libera o prompt nativo) -->
+    <div id="pwaNativePromptBox" class="hidden bg-neonGreen/10 border border-neonGreen/40 rounded-2xl p-4 text-center space-y-2.5">
+      <p class="text-xs text-slate-200 font-semibold">Seu navegador suporta instalação direta com 1 toque!</p>
+      <button onclick="triggerNativePwaInstall()" class="w-full py-3 rounded-xl bg-neonGreen hover:bg-neonGreenDark text-bgMain font-display font-bold text-xs sm:text-sm uppercase tracking-wider shadow-lg transition flex items-center justify-center gap-2">
+        <i class="ph-bold ph-download-simple text-lg"></i>
+        <span>Instalar Aplicativo Agora</span>
+      </button>
+    </div>
+
+    <div class="space-y-2.5 text-xs">
+      <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3.5 space-y-1.5">
+        <strong class="text-neonCyan flex items-center gap-1.5">
+          <i class="ph-fill ph-android-logo text-base"></i>
+          Android (Chrome / Samsung Internet):
+        </strong>
+        <p class="text-slate-300 leading-relaxed">
+          Toque nos <strong>3 pontinhos (⋮)</strong> no canto do navegador e selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.
+        </p>
+      </div>
+
+      <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3.5 space-y-1.5">
+        <strong class="text-white flex items-center gap-1.5">
+          <i class="ph-fill ph-apple-logo text-base"></i>
+          iPhone / iOS (Safari):
+        </strong>
+        <p class="text-slate-300 leading-relaxed">
+          Toque no ícone de <strong>Compartilhar (quadrado com seta p/ cima)</strong> na barra inferior do Safari e escolha <strong>"Adicionar à Tela de Início"</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="pt-1 flex justify-end">
+      <button onclick="closePwaInstallModal()" class="px-5 py-2.5 rounded-xl bg-bgInput border border-borderSubtle text-slate-200 text-xs font-bold">
+        Entendi
+      </button>
+    </div>
+  </div>
+</div>

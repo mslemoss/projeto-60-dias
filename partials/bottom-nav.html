@@ -1,0 +1,23 @@
+<!-- ==========================================
+     BARRA DE NAVEGAÇÃO INFERIOR FIXA (SIMPLIFICADA: TREINO | RELATÓRIO | MEU PERFIL)
+     ========================================== -->
+<nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0B0F17]/95 backdrop-blur-xl border-t border-borderSubtle px-3 py-1.5">
+  <div class="max-w-lg mx-auto grid grid-cols-4 gap-1.5">
+    <button onclick="switchTab('workout')" id="nav-workout" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-neonGreen bg-neonGreen/10 font-semibold transition">
+      <i class="ph-fill ph-barbell text-xl"></i>
+      <span class="text-[11px] mt-0.5">Treino</span>
+    </button>
+    <button onclick="switchTab('hiit')" id="nav-hiit" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition">
+      <i class="ph-fill ph-flame text-xl"></i>
+      <span class="text-[11px] mt-0.5">HIIT</span>
+    </button>
+    <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition">
+      <i class="ph-fill ph-chart-bar text-xl"></i>
+      <span class="text-[11px] mt-0.5">Relatório</span>
+    </button>
+    <button onclick="openOnboardingWizard(2)" id="nav-profile" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition">
+      <i class="ph-fill ph-user text-xl"></i>
+      <span class="text-[11px] mt-0.5">Meu Perfil</span>
+    </button>
+  </div>
+</nav>

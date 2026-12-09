@@ -1,0 +1,274 @@
+<!-- ==========================================
+     ABA 2: RELATÓRIO COMPLETO (LAYOUT FIEL À IMAGEM ENVIADA)
+     ========================================== -->
+<section id="tab-history" class="hidden space-y-6 pb-8">
+  <!-- Título RELATÓRIO Estilo App Fitness -->
+  <div class="flex items-center justify-between pt-1">
+    <h2 class="text-2xl sm:text-3xl font-display font-bold tracking-wide text-white uppercase">
+      RELATÓRIO
+    </h2>
+    <button onclick="handleGoogleAuthAction()" class="px-3 py-1.5 rounded-xl bg-[#181B24] border border-blue-500/40 text-blue-400 text-xs font-bold flex items-center gap-1.5">
+      <i class="ph-fill ph-cloud-check"></i>
+      <span id="reportCloudBtnLabel">Sincronizar Nuvem</span>
+    </button>
+  </div>
+
+  <!-- 1. SEÇÃO: TOTAL + GRÁFICO DE NÚMERO DE TREINOS POR SEMANA -->
+  <div class="space-y-2.5">
+    <h3 class="text-base sm:text-lg font-bold text-white">Total</h3>
+    <div class="bg-[#181B24] border border-[#252A38] rounded-3xl p-5 shadow-xl space-y-5">
+      <!-- 3 Métricas Superiores: Treinos | Tempo(min) | Volume(kg) -->
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <span class="text-xs text-slate-400 block">Treinos</span>
+          <strong id="statTotalWorkouts" class="text-2xl sm:text-3xl font-display font-bold text-[#3B66F5] mt-1 block">0</strong>
+        </div>
+        <div>
+          <span class="text-xs text-slate-400 block">Tempo(min)</span>
+          <strong id="statTotalMinutes" class="text-2xl sm:text-3xl font-display font-bold text-[#3B66F5] mt-1 block">0</strong>
+        </div>
+        <div>
+          <span class="text-xs text-slate-400 block">Volume(kg)</span>
+          <strong id="statTotalVolume" class="text-2xl sm:text-3xl font-display font-bold text-[#3B66F5] mt-1 block">0</strong>
+        </div>
+      </div>
+
+      <!-- Subtítulo e Gráfico de Barras Semanal (8 Semanas) -->
+      <div class="space-y-2">
+        <span class="text-xs text-slate-300 font-medium block">Número de treinos por semana</span>
+        <div id="weeklyWorkoutsBarChart" class="bg-[#202430] rounded-2xl p-4 h-48 flex flex-col justify-between">
+          <!-- Populado via JS (Gráfico de barras azul vertical das últimas 8 semanas) -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. SEÇÃO: ESTA SEMANA (PÍLULAS SEG-DOM + HOJE(MIN) E MÉDIA SEMANAL) -->
+  <div class="space-y-2.5">
+    <h3 class="text-base sm:text-lg font-bold text-white">Esta semana</h3>
+    <div class="bg-[#181B24] border border-[#252A38] rounded-3xl p-5 shadow-xl space-y-5">
+      <!-- Dias Seg a Dom com Círculos Azuis nos Dias Treinados -->
+      <div id="reportThisWeekPills" class="grid grid-cols-7 gap-1.5 text-center">
+        <!-- Populado via JS -->
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 pt-2 border-t border-[#252A38]">
+        <div>
+          <span class="text-xs text-slate-400 block">Hoje(min)</span>
+          <strong id="reportTodayMinutes" class="text-2xl sm:text-3xl font-display font-bold text-[#3B66F5] mt-1 block">0</strong>
+        </div>
+        <div>
+          <span class="text-xs text-slate-400 block">Média semanal(min)</span>
+          <strong id="reportWeeklyAvgMinutes" class="text-2xl sm:text-3xl font-display font-bold text-[#3B66F5] mt-1 block">0.0</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. SEÇÃO: FREQUÊNCIA DOS TREINOS (MAPA ANATÔMICO MUSCULAR FRENTE E COSTAS) -->
+  <div class="space-y-2.5">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base sm:text-lg font-bold text-white">Frequência dos treinos</h3>
+      <select id="muscleHeatmapPeriodSelect" onchange="renderHistoryTab()" class="bg-transparent text-xs text-slate-300 font-semibold outline-none cursor-pointer">
+        <option value="week" class="bg-[#181B24]">Esta semana</option>
+        <option value="month" class="bg-[#181B24]">Últimos 30 dias</option>
+        <option value="all" class="bg-[#181B24]">Todo o período</option>
+      </select>
+    </div>
+
+    <div class="bg-[#181B24] border border-[#252A38] rounded-3xl p-5 shadow-xl flex flex-col items-center">
+      <!-- Silhueta Anatômica Dupla (Frente e Costas) com Destaque Dinâmico em Azul -->
+      <div id="anatomicalMuscleMapContainer" class="w-full max-w-md py-2 flex items-center justify-around gap-4">
+        <!-- Populado via JS -->
+      </div>
+
+      <!-- Legenda Alta / Baixo + Chips de Contagem por Grupo -->
+      <div class="flex items-center gap-3 mt-3 text-xs text-slate-300">
+        <span>Alta</span>
+        <div class="flex items-center rounded overflow-hidden">
+          <span class="w-5 h-2.5 bg-[#4772FF]"></span>
+          <span class="w-5 h-2.5 bg-[#314CB6]"></span>
+          <span class="w-5 h-2.5 bg-[#23326E]"></span>
+          <span class="w-5 h-2.5 bg-[#2B303C]"></span>
+        </div>
+        <span>Baixo</span>
+      </div>
+      <div id="muscleFrequencyChips" class="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+        <!-- Chips com resumo dos músculos acionados -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. SEÇÃO: HISTÓRICO (COM EDIÇÃO E EXCLUSÃO DE TREINOS PASSADOS) -->
+  <div class="space-y-2.5">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-base sm:text-lg font-bold text-white">Histórico de Sessões</h3>
+        <p class="text-[11px] text-slate-400">Toque no lápis para editar um treino passado ou na lixeira para remover</p>
+      </div>
+      <span id="statTotalSets" class="text-xs font-semibold text-[#4772FF]">0 séries totais</span>
+    </div>
+    <div id="completedSessionsContainer" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+      <!-- Populado via JS no formato: Título / Horário + Data | Duração | Volume + Botões Editar/Excluir -->
+    </div>
+  </div>
+
+  <!-- 4B. NOVA SEÇÃO: GRÁFICO DE EVOLUÇÃO DE CARGA POR EXERCÍCIO (PR & 1RM) -->
+  <div class="space-y-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <i class="ph-fill ph-trend-up text-neonGreen"></i>
+          Evolução de Carga por Exercício
+        </h3>
+        <p class="text-[11px] text-slate-400">Acompanhe sua progressão de força (kg) e 1RM estimado em cada aparelho</p>
+      </div>
+    </div>
+    <div class="bg-[#181B24] border border-[#252A38] rounded-3xl p-5 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1">
+          <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Selecione o Exercício:</label>
+          <select id="exerciseLoadChartSelect" onchange="renderExerciseLoadProgressionChart(this.value)" class="w-full bg-[#202430] border border-[#2E3648] focus:border-[#4772FF] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white outline-none">
+            <!-- Populado via JS -->
+          </select>
+        </div>
+        <!-- Registro rápido de carga no gráfico -->
+        <div class="flex items-end gap-1.5">
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Nova Carga (kg)</label>
+            <input type="number" step="0.5" id="quickChartWeightInput" placeholder="kg" class="w-20 bg-[#202430] border border-[#2E3648] focus:border-neonGreen rounded-xl px-3 py-2 text-xs font-bold text-white text-center outline-none" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Reps</label>
+            <input type="number" step="1" id="quickChartRepsInput" placeholder="12" value="12" class="w-16 bg-[#202430] border border-[#2E3648] focus:border-neonGreen rounded-xl px-2.5 py-2 text-xs font-bold text-white text-center outline-none" />
+          </div>
+          <button onclick="addExerciseLoadPointFromChart()" class="px-4 py-2 rounded-xl bg-neonGreen hover:bg-neonGreenDark text-bgMain font-display font-bold text-xs uppercase tracking-wider transition h-[34px]">
+            + Salvar
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 KPIs do Exercício Selecionado -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-[#202430] rounded-2xl p-3">
+          <span class="text-[10px] uppercase text-slate-400 block">Carga Inicial</span>
+          <strong id="exChartStartWeight" class="text-lg font-display font-bold text-slate-200 mt-0.5 block">-- kg</strong>
+        </div>
+        <div class="bg-[#202430] rounded-2xl p-3">
+          <span class="text-[10px] uppercase text-slate-400 block">Última Carga</span>
+          <strong id="exChartLastWeight" class="text-lg font-display font-bold text-[#4772FF] mt-0.5 block">-- kg</strong>
+        </div>
+        <div class="bg-[#202430] rounded-2xl p-3">
+          <span class="text-[10px] uppercase text-slate-400 block">Recorde (PR)</span>
+          <strong id="exChartMaxWeight" class="text-lg font-display font-bold text-neonGreen mt-0.5 block">-- kg</strong>
+        </div>
+        <div class="bg-[#202430] rounded-2xl p-3">
+          <span class="text-[10px] uppercase text-slate-400 block">1RM Estimado</span>
+          <strong id="exChartEst1RM" class="text-lg font-display font-bold text-neonAmber mt-0.5 block">-- kg</strong>
+        </div>
+      </div>
+
+      <!-- Container do Gráfico SVG de Progressão de Carga -->
+      <div id="exerciseLoadSvgContainer" class="w-full h-48 bg-[#202430] rounded-2xl p-3 flex items-center justify-center">
+        <!-- Populado via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. SEÇÃO: MEU PESO (ATUAL, ÚLTIMOS 30 DIAS, BOTÃO REGISTRAR E GRÁFICO DE ÁREA AZUL) -->
+  <div class="space-y-2.5">
+    <h3 class="text-base sm:text-lg font-bold text-white">Meu peso</h3>
+    <div class="bg-[#181B24] border border-[#252A38] rounded-3xl p-5 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs text-slate-400 block">Atual(kg)</span>
+          <strong id="reportCurrentWeightBig" class="text-3xl sm:text-4xl font-display font-bold text-[#4772FF] mt-1 block">
+            --
+          </strong>
+          <p id="reportWeight30DaysDiff" class="text-xs text-slate-300 mt-1">
+            Últimos 30 dias: <span class="text-[#4772FF] font-bold">0.0 kg</span>
+          </p>
+        </div>
+
+        <!-- Input Rápido + Botão REGISTRAR Azul Arredondado -->
+        <div class="flex flex-col items-end gap-2">
+          <div class="flex items-center gap-1.5">
+            <input
+              type="number"
+              step="0.1"
+              id="newWeightLogInput"
+              placeholder="kg"
+              class="w-20 bg-[#202430] border border-[#2E3648] focus:border-[#4772FF] rounded-full px-3 py-2 text-xs font-bold text-white text-center outline-none"
+            />
+            <button
+              onclick="addNewBodyWeightEntry()"
+              class="px-5 py-2.5 rounded-full bg-[#3B66F5] hover:bg-blue-500 text-white font-display font-bold text-xs uppercase tracking-wider shadow-lg transition"
+            >
+              REGISTRAR
+            </button>
+          </div>
+          <input type="hidden" id="newWeightNoteInput" value="" />
+        </div>
+      </div>
+
+      <!-- Mês Atual + Gráfico de Área Azul com Balão do Peso Atual -->
+      <div>
+        <span id="reportWeightMonthLabel" class="text-xs text-slate-400 block mb-2">novembro</span>
+        <div id="weightChartSvgContainer" class="w-full h-48 flex items-center justify-center">
+          <!-- Populado via JS -->
+        </div>
+      </div>
+
+      <!-- Lista compacta de pesagens e métricas auxiliares -->
+      <div id="weightSummaryMetrics" class="hidden"></div>
+      <details class="bg-[#202430] rounded-2xl p-3">
+        <summary class="text-xs font-semibold text-slate-300 cursor-pointer flex items-center justify-between">
+          <span>Ver histórico de pesagens e recordes de carga (<span id="statTrackedExercises">0</span> exercícios)</span>
+          <i class="ph ph-caret-down"></i>
+        </summary>
+        <div class="mt-3 space-y-3">
+          <div id="weightTimelineListContainer" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+          <div id="exerciseRecordsContainer" class="space-y-1.5 max-h-56 overflow-y-auto pt-2 border-t border-[#2E3648]"></div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- 6. SEÇÃO COMPACTA DE NUVEM & BACKUP JSON -->
+  <div class="bg-[#181B24] border border-[#252A38] rounded-3xl p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h4 id="historyCloudTitle" class="text-xs font-bold text-white flex items-center gap-1.5">
+          <i class="ph-fill ph-cloud-arrow-up text-[#4772FF]"></i>
+          Backup & Conta Google na Nuvem
+        </h4>
+        <p id="historyCloudDesc" class="text-[11px] text-slate-400">Seus treinos e pesagens ficam sincronizados.</p>
+        <p id="historyCloudUidText" class="text-[10px] text-slate-500 font-mono"></p>
+        <span id="historyCloudBadge" class="hidden"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="handleGoogleAuthAction()" id="historyGoogleBtn" class="px-3 py-2 rounded-xl bg-[#3B66F5] text-white font-bold text-xs">
+          <span id="historyGoogleBtnLabel">Conta Nuvem</span>
+        </button>
+        <button onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-[#202430] border border-[#2E3648] text-slate-200 font-bold text-xs">
+          Baixar .JSON
+        </button>
+        <label class="cursor-pointer px-3 py-2 rounded-xl bg-[#202430] border border-[#2E3648] text-neonAmber font-bold text-xs">
+          Importar
+          <input type="file" accept=".json,application/json" onchange="importBackupFromFile(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+    <details class="text-xs text-slate-400">
+      <summary class="cursor-pointer hover:text-white">Opções avançadas (Restaurar JSON / Reconfigurar Nível)</summary>
+      <div class="mt-2 space-y-2">
+        <textarea id="pasteJsonTextarea" rows="2" placeholder="Cole seu backup JSON aqui..." class="w-full bg-bgMain border border-borderSubtle rounded-xl p-2 text-xs text-slate-200 font-mono"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="importBackupFromText()" class="px-3 py-1.5 rounded-lg bg-neonGreen text-bgMain font-bold text-xs">Restaurar JSON</button>
+          <button onclick="confirmReconfigureProgressionTrack()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 font-semibold text-xs">Reconfigurar Nível</button>
+          <button onclick="confirmClearAllData()" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-400 font-semibold text-xs">Zerar Dados</button>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>

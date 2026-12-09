@@ -1,12 +1,10 @@
 // Service Worker - Sistema de Treino Projeto 60 Dias (PWA)
-const CACHE_NAME = "projeto-60d-pwa-v12";
-const ASSETS_TO_CACHE = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
-];
+//
+// Os dois marcadores abaixo são preenchidos no build (vite.config.js, plugin
+// "sw-precache") com a lista de arquivos gerados e um hash dessa lista, então
+// cada build novo usa um cache novo e o antigo é apagado no "activate".
+const CACHE_NAME = "projeto-60d-pwa-__CACHE_VERSION__";
+const ASSETS_TO_CACHE = [/*__PRECACHE_ASSETS__*/];
 
 self.addEventListener("install", event => {
   event.waitUntil(

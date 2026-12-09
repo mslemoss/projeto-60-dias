@@ -1,0 +1,51 @@
+<!-- ==========================================
+     MODAL DE EDIÇÃO DE TREINO PASSADO (HISTÓRICO)
+     ========================================== -->
+<div id="editWorkoutModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div class="bg-bgCard border border-borderSubtle rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-borderSubtle pb-3">
+      <h3 class="text-base font-display font-bold text-white flex items-center gap-2">
+        <i class="ph-fill ph-pencil-simple text-[#4772FF] text-xl"></i>
+        Editar Registro de Treino
+      </h3>
+      <button onclick="closeEditWorkoutModal()" class="text-slate-400 hover:text-white">
+        <i class="ph-bold ph-x"></i>
+      </button>
+    </div>
+    <input type="hidden" id="editWorkoutSessionId" value="" />
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="text-slate-300 font-bold uppercase block mb-1">Nome / Divisão do Treino:</label>
+        <input type="text" id="editWorkoutTitleInput" class="w-full bg-bgInput border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-slate-300 font-bold uppercase block mb-1">Data (AAAA-MM-DD):</label>
+          <input type="date" id="editWorkoutDateInput" class="w-full bg-bgInput border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="text-slate-300 font-bold uppercase block mb-1">Duração (min):</label>
+          <input type="number" step="1" id="editWorkoutDurationInput" class="w-full bg-bgInput border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-slate-300 font-bold uppercase block mb-1">Séries Concluídas:</label>
+          <input type="number" step="1" id="editWorkoutSetsInput" class="w-full bg-bgInput border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="text-slate-300 font-bold uppercase block mb-1">Volume Total (kg):</label>
+          <input type="number" step="1" id="editWorkoutVolumeInput" class="w-full bg-bgInput border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center justify-end gap-2 pt-2">
+      <button onclick="closeEditWorkoutModal()" class="px-4 py-2.5 rounded-xl bg-bgInput border border-borderSubtle text-slate-300 text-xs font-bold">
+        Cancelar
+      </button>
+      <button onclick="saveEditedWorkoutSession()" class="px-5 py-2.5 rounded-xl bg-[#3B66F5] hover:bg-blue-500 text-white font-display font-bold text-xs uppercase tracking-wider">
+        Salvar Alterações
+      </button>
+    </div>
+  </div>
+</div>

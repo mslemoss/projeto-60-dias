@@ -1,0 +1,104 @@
+<!-- ==========================================
+     MODAL DE DEMONSTRAÇÃO BIOMECÂNICA E VÍDEO
+     ========================================== -->
+<div id="demoModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+  <div class="bg-bgCard border border-borderSubtle rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+          <span id="demoModalBadgeMuscle" class="px-2 py-0.5 rounded bg-neonGreen/15 text-neonGreen text-[10px] font-bold uppercase">Músculo</span>
+          <span id="demoModalBadgeEquip" class="px-2 py-0.5 rounded bg-bgInput text-slate-300 text-[10px] font-semibold">Aparelho</span>
+          <span id="demoModalBadgePattern" class="px-2 py-0.5 rounded bg-neonCyan/15 text-neonCyan text-[10px] font-semibold">Padrão</span>
+        </div>
+        <h3 id="demoModalTitle" class="text-lg sm:text-xl font-display font-bold text-white">Execução do Exercício</h3>
+      </div>
+      <button onclick="closeDemoModal()" class="w-8 h-8 rounded-xl bg-bgInput border border-borderSubtle text-slate-400 hover:text-white flex items-center justify-center">
+        <i class="ph-bold ph-x"></i>
+      </button>
+    </div>
+
+    <div id="demoBisetSwitcher" class="hidden flex flex-wrap items-center gap-1.5 bg-bgInput border border-borderSubtle rounded-xl p-1.5"></div>
+    <div class="flex items-center gap-2 border-b border-borderSubtle">
+      <button id="demoTabBtnBio" onclick="switchDemoView('biomechanics')" class="px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-neonGreen text-neonGreen bg-neonGreen/10 flex items-center gap-1.5 transition">
+        <i class="ph-fill ph-person-simple-run"></i> Simulador 2D & Técnica
+      </button>
+      <button id="demoTabBtnVideo" onclick="switchDemoView('video')" class="px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition">
+        <i class="ph-fill ph-youtube-logo text-red-500"></i> Vídeo da Metodologia
+      </button>
+    </div>
+
+    <!-- Visão 1: Simulador Biomecânico 2D -->
+    <div id="demoViewBiomechanics" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+        <div class="bg-bgMain border border-borderSubtle rounded-2xl p-3 flex flex-col items-center">
+          <div id="demoSvgContainer" class="w-full h-48 flex items-center justify-center"></div>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="text-[10px] text-slate-400">Cadência:</span>
+            <button id="bioSpeedNormal" onclick="setBioSpeed('normal')" class="px-2 py-0.5 rounded bg-neonGreen text-bgMain text-[10px] font-bold">Normal (2-1-2)</button>
+            <button id="bioSpeedSlow" onclick="setBioSpeed('slow')" class="px-2 py-0.5 rounded bg-bgInput text-slate-300 border border-borderSubtle text-[10px] font-semibold">Controlada (3-1-1)</button>
+          </div>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
+            <span class="text-[10px] font-bold uppercase text-neonGreen block">Músculo Alvo Primário</span>
+            <strong id="demoPrimaryMuscle" class="text-white"></strong>
+          </div>
+          <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
+            <span class="text-[10px] font-bold uppercase text-neonCyan block">Sinergistas / Estabilizadores</span>
+            <span id="demoSecondaryMuscle" class="text-slate-300"></span>
+          </div>
+          <div class="bg-bgInput border border-neonAmber/30 rounded-xl p-3">
+            <span class="text-[10px] font-bold uppercase text-neonAmber block">Dica de Ouro • Projeto 60 Dias</span>
+            <p id="demoGoldenTip" class="text-slate-200 italic mt-0.5"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
+          <strong class="text-neonCyan block mb-1">1. Posição Inicial (Setup)</strong>
+          <p id="demoStepSetup" class="text-slate-300"></p>
+        </div>
+        <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
+          <strong class="text-neonGreen block mb-1">2. Fase Concêntrica (Subida/Pico)</strong>
+          <p id="demoStepConcentric" class="text-slate-300"></p>
+        </div>
+        <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
+          <strong class="text-neonAmber block mb-1">3. Fase Excêntrica (Descida)</strong>
+          <p id="demoStepEccentric" class="text-slate-300"></p>
+        </div>
+        <div class="bg-bgInput border border-red-500/30 rounded-xl p-3">
+          <strong class="text-red-400 block mb-1">4. Erros Comuns a Evitar</strong>
+          <p id="demoStepMistakes" class="text-slate-300"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visão 2: Vídeo Oficial -->
+    <div id="demoViewVideo" class="hidden space-y-3">
+      <div class="flex items-center justify-between text-xs">
+        <span id="demoVideoSourceBadge" class="text-slate-400 font-semibold">Vídeo Verificado • YouTube</span>
+        <button onclick="toggleCustomVideoInput()" class="text-neonCyan hover:underline font-bold">Trocar Link</button>
+      </div>
+
+      <div id="customVideoEditorBox" class="hidden bg-bgInput border border-borderSubtle rounded-xl p-3 space-y-2">
+        <input type="text" id="customVideoUrlInput" placeholder="Cole o link do vídeo do YouTube..." class="w-full bg-bgMain border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white outline-none" />
+        <div class="flex items-center gap-2">
+          <button onclick="saveCustomVideoForExercise()" class="px-3 py-1.5 rounded-lg bg-neonGreen text-bgMain font-bold text-xs">Salvar Vídeo</button>
+          <button onclick="resetCustomVideoForExercise()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs">Restaurar Padrão</button>
+        </div>
+      </div>
+
+      <div id="demoVideoEmbedWrapper" class="w-full aspect-video rounded-2xl overflow-hidden bg-bgMain border border-borderSubtle flex items-center justify-center"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <a id="demoYoutubeDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center gap-1.5">
+          <i class="ph-fill ph-youtube-logo text-base"></i> Abrir Vídeo Direto no YouTube
+        </a>
+        <a id="demoYoutubeSearchLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-bgInput border border-borderSubtle text-slate-300 hover:text-white text-xs font-semibold">
+          Buscar mais vídeos deste exercício
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
