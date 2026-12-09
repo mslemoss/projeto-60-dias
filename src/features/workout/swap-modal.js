@@ -59,12 +59,12 @@ export function openSwapModal(slotId, originalName, muscleGroup) {
     return `
       <div class="p-3 rounded-xl border transition flex items-start justify-between gap-2 ${
         isCurrent
-          ? "bg-neonGreen/15 border-neonGreen text-white"
-          : "bg-bgInput hover:bg-bgCardHover border-neonAmber/40 text-slate-200"
+          ? "bg-accent/15 border-accent text-white"
+          : "bg-bgInput hover:bg-bgCardHover border-warning/40 text-slate-200"
       }">
         <button onclick="selectSubstitution(${ex.id})" class="text-left flex-1 min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="px-1.5 py-0.5 rounded bg-neonAmber/20 text-neonAmber font-display font-bold text-[10px]">
+            <span class="px-1.5 py-0.5 rounded bg-warning/20 text-warning font-display font-bold text-[10px]">
               #${ex.id}
             </span>
             <span class="text-xs font-bold text-white truncate">${ex.name}</span>
@@ -74,12 +74,12 @@ export function openSwapModal(slotId, originalName, muscleGroup) {
         <div class="flex items-center gap-1.5 shrink-0">
           <button
             onclick="openDemoModal('${ex.name.replace(/'/g, "\\'")}', '${ex.muscle}', '${ex.equip}')"
-            class="px-2 py-1 rounded-lg bg-neonCyan/15 text-neonCyan border border-neonCyan/30 text-[10px] font-bold flex items-center gap-1 hover:bg-neonCyan/25"
+            class="px-2 py-1 rounded-lg bg-accent2/15 text-accent2 border border-accent2/30 text-[10px] font-bold flex items-center gap-1 hover:bg-accent2/25"
             title="Ver demonstração deste exercício"
           >
             <i class="ph-fill ph-play"></i> Demo
           </button>
-          <button onclick="selectSubstitution(${ex.id})" class="px-2.5 py-1 rounded-lg bg-neonGreen text-bgMain text-[10px] font-bold">
+          <button onclick="selectSubstitution(${ex.id})" class="px-2.5 py-1 rounded-lg bg-accent text-white text-[10px] font-bold">
             Escolher
           </button>
         </div>
@@ -118,24 +118,24 @@ export function renderSwapAllList() {
     return `
       <div class="p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
         isCurrent
-          ? "bg-neonGreen/15 border-neonGreen"
+          ? "bg-accent/15 border-accent"
           : "bg-bgMain hover:bg-bgInput border-borderSubtle"
       }">
         <button onclick="selectSubstitution(${ex.id})" class="text-left min-w-0 flex-1">
           <p class="text-xs font-bold text-white truncate">
-            <span class="text-neonGreen">${ex.id}.</span> ${ex.name}
+            <span class="text-accent">${ex.id}.</span> ${ex.name}
           </p>
           <span class="text-[10px] text-slate-400">${ex.muscle} • ${ex.equip}</span>
         </button>
         <div class="flex items-center gap-1 shrink-0">
           <button
             onclick="openDemoModal('${ex.name.replace(/'/g, "\\'")}', '${ex.muscle}', '${ex.equip}')"
-            class="p-1.5 rounded-lg bg-neonCyan/15 text-neonCyan border border-neonCyan/30 hover:bg-neonCyan/25"
+            class="p-1.5 rounded-lg bg-accent2/15 text-accent2 border border-accent2/30 hover:bg-accent2/25"
             title="Ver Execução"
           >
             <i class="ph-fill ph-play text-xs"></i>
           </button>
-          <button onclick="selectSubstitution(${ex.id})" class="px-2.5 py-1 rounded-lg bg-bgCard text-[10px] font-bold text-neonGreen border border-borderSubtle hover:border-neonGreen">
+          <button onclick="selectSubstitution(${ex.id})" class="px-2.5 py-1 rounded-lg bg-bgCard text-[10px] font-bold text-accent border border-borderSubtle hover:border-accent">
             Usar
           </button>
         </div>

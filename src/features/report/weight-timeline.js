@@ -38,7 +38,7 @@ export function renderWeightTimelineSection() {
 
   if (currentBigEl) currentBigEl.textContent = latestLog.weight.toFixed(1);
   if (diff30El) {
-    diff30El.innerHTML = `Últimos 30 dias <span class="text-[#4772FF] font-bold ml-1">${diff <= 0 ? "▾" : "▴"} ${diffSign}</span>`;
+    diff30El.innerHTML = `Últimos 30 dias <span class="text-accent font-bold ml-1">${diff <= 0 ? "▾" : "▴"} ${diffSign}</span>`;
   }
 
   // Gráfico de Área Azul com Balão de Destaque no Ponto Atual

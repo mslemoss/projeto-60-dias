@@ -44,11 +44,11 @@ export function renderCardioCards(plan, day) {
 
   preCard.innerHTML = `
     <div class="flex items-start gap-3">
-      <div class="w-10 h-10 rounded-xl ${preDone ? "bg-neonGreen text-bgMain" : "bg-neonCyan/15 text-neonCyan border border-neonCyan/30"} flex items-center justify-center shrink-0 text-xl">
+      <div class="w-10 h-10 rounded-xl ${preDone ? "bg-success text-bgMain" : "bg-accent2/15 text-accent2 border border-accent2/30"} flex items-center justify-center shrink-0 text-xl">
         <i class="ph-fill ph-person-simple-walk"></i>
       </div>
       <div>
-        <span class="text-[10px] font-bold uppercase tracking-wider text-neonCyan block">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-accent2 block">
           Obrigatório Antes do Treino • Projeto 60 Dias
         </span>
         <h3 class="text-sm sm:text-base font-display font-bold text-white">
@@ -62,7 +62,7 @@ export function renderCardioCards(plan, day) {
     <div class="flex items-center gap-2 shrink-0">
       <button
         onclick="startExerciseExecutionTimer('${preKey}', 0, 300, 30, 'Aquecimento na Esteira - 5 min')"
-        class="px-3.5 py-2.5 rounded-xl bg-neonCyan/15 hover:bg-neonCyan text-neonCyan hover:text-bgMain border border-neonCyan/40 font-display font-bold text-xs flex items-center gap-1.5 transition"
+        class="px-3.5 py-2.5 rounded-xl bg-accent2/15 hover:bg-accent2 text-accent2 hover:text-bgMain border border-accent2/40 font-display font-bold text-xs flex items-center gap-1.5 transition"
       >
         <i class="ph-fill ph-timer text-base"></i>
         <span>Abrir Timer 5 min</span>
@@ -71,7 +71,7 @@ export function renderCardioCards(plan, day) {
         onclick="toggleCardioCheck('${preKey}')"
         class="px-3.5 py-2.5 rounded-xl font-display font-bold text-xs flex items-center gap-1.5 transition ${
           preDone
-            ? "bg-neonGreen text-bgMain shadow-md shadow-neonGreen/25"
+            ? "bg-accent text-white shadow-md shadow-accent/25"
             : "bg-bgInput hover:bg-slate-800 text-slate-300 border border-borderSubtle"
         }"
       >
@@ -83,11 +83,11 @@ export function renderCardioCards(plan, day) {
 
   postCard.innerHTML = `
     <div class="flex items-start gap-3">
-      <div class="w-10 h-10 rounded-xl ${postDone ? "bg-neonGreen text-bgMain" : "bg-neonAmber/15 text-neonAmber border border-neonAmber/30"} flex items-center justify-center shrink-0 text-xl">
+      <div class="w-10 h-10 rounded-xl ${postDone ? "bg-success text-bgMain" : "bg-warning/15 text-warning border border-warning/30"} flex items-center justify-center shrink-0 text-xl">
         <i class="ph-fill ph-fire"></i>
       </div>
       <div>
-        <span class="text-[10px] font-bold uppercase tracking-wider text-neonAmber block">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-warning block">
           Cárdio Pós-Treino da Ficha • Meta: ${appState.userGoal || "Definição"}
         </span>
         <h3 class="text-sm sm:text-base font-display font-bold text-white">
@@ -101,7 +101,7 @@ export function renderCardioCards(plan, day) {
     <div class="flex items-center gap-2 shrink-0">
       <button
         onclick="startExerciseExecutionTimer('${postKey}', 0, ${postMinutes * 60}, 60, 'Cárdio Pós-Treino - ${postMinutes} min')"
-        class="px-3.5 py-2.5 rounded-xl bg-neonAmber/15 hover:bg-neonAmber text-neonAmber hover:text-bgMain border border-neonAmber/40 font-display font-bold text-xs flex items-center gap-1.5 transition"
+        class="px-3.5 py-2.5 rounded-xl bg-warning/15 hover:bg-warning text-warning hover:text-bgMain border border-warning/40 font-display font-bold text-xs flex items-center gap-1.5 transition"
       >
         <i class="ph-fill ph-timer text-base"></i>
         <span>Timer ${postMinutes} min</span>
@@ -110,7 +110,7 @@ export function renderCardioCards(plan, day) {
         onclick="toggleCardioCheck('${postKey}')"
         class="px-3.5 py-2.5 rounded-xl font-display font-bold text-xs flex items-center gap-1.5 transition ${
           postDone
-            ? "bg-neonGreen text-bgMain shadow-md shadow-neonGreen/25"
+            ? "bg-accent text-white shadow-md shadow-accent/25"
             : "bg-bgInput hover:bg-slate-800 text-slate-300 border border-borderSubtle"
         }"
       >

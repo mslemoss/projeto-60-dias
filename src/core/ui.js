@@ -19,13 +19,13 @@ export function switchTab(tabId) {
     if (t === targetTab) {
       sec.classList.remove("hidden");
       navBtn.className = t === "history"
-        ? "nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[#4772FF] bg-[#3B66F5]/15 font-semibold transition"
+        ? "nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl font-semibold transition text-accent bg-accent/15 ring-1 ring-accent/30"
         : t === "hiit"
-        ? "nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-neonAmber bg-neonAmber/15 font-semibold transition"
-        : "nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-neonGreen bg-neonGreen/10 font-semibold transition";
+        ? "nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl font-semibold transition text-warning bg-warning/15 ring-1 ring-warning/30"
+        : "nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl font-semibold transition text-accent bg-accent/15 ring-1 ring-accent/30";
     } else {
       sec.classList.add("hidden");
-      navBtn.className = "nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition";
+      navBtn.className = "nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/5 font-medium transition";
     }
   });
 
@@ -64,14 +64,14 @@ export function showToast(message, type = "success") {
   const container = document.getElementById("toastContainer");
   const toast = document.createElement("div");
   const colors = {
-    success: "bg-bgCard border-neonGreen text-white",
-    info: "bg-bgCard border-neonCyan text-white",
-    warning: "bg-bgCard border-neonAmber text-white"
+    success: "bg-bgCard border-success text-white",
+    info: "bg-bgCard border-accent2 text-white",
+    warning: "bg-bgCard border-warning text-white"
   };
   const icons = {
-    success: "ph-fill ph-check-circle text-neonGreen",
-    info: "ph-fill ph-info text-neonCyan",
-    warning: "ph-fill ph-warning text-neonAmber"
+    success: "ph-fill ph-check-circle text-success",
+    info: "ph-fill ph-info text-accent2",
+    warning: "ph-fill ph-warning text-warning"
   };
 
   toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border-l-4 shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.success}`;

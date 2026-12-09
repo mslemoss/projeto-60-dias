@@ -39,14 +39,14 @@ export function renderCatalog() {
       <div class="bg-bgCard border border-borderSubtle hover:border-slate-600 rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-lg bg-neonGreen/15 border border-neonGreen/30 text-neonGreen font-display font-bold text-xs">
+            <span class="px-2.5 py-0.5 rounded-lg bg-accent/15 border border-accent/30 text-accent font-display font-bold text-xs">
               #${ex.id}
             </span>
             <div class="flex items-center gap-1.5">
               <span class="px-2 py-0.5 rounded-md bg-bgInput text-slate-300 text-[11px] font-semibold border border-borderSubtle">
                 ${ex.muscle}
               </span>
-              <span class="px-2 py-0.5 rounded-md bg-neonAmber/15 text-neonAmber text-[11px] font-semibold border border-neonAmber/30">
+              <span class="px-2 py-0.5 rounded-md bg-warning/15 text-warning text-[11px] font-semibold border border-warning/30">
                 ${ex.equip}
               </span>
             </div>
@@ -56,7 +56,7 @@ export function renderCatalog() {
             <h3 class="text-base font-bold text-white leading-snug">${ex.name}</h3>
             <button
               onclick="openDemoModal('${ex.name.replace(/'/g, "\\'")}', '${ex.muscle}', '${ex.equip}')"
-              class="px-2.5 py-1 rounded-lg bg-neonCyan/15 hover:bg-neonCyan/25 text-neonCyan border border-neonCyan/30 text-[11px] font-bold flex items-center gap-1 shrink-0 transition"
+              class="px-2.5 py-1 rounded-lg bg-accent2/15 hover:bg-accent2/25 text-accent2 border border-accent2/30 text-[11px] font-bold flex items-center gap-1 shrink-0 transition"
             >
               <i class="ph-fill ph-play-circle text-sm"></i>
               <span>Ver Execução</span>
@@ -70,7 +70,7 @@ export function renderCatalog() {
           <div class="text-xs">
             ${
               hist
-                ? `<span class="text-slate-300">Última: <strong class="text-neonGreen">${hist.lastWeight} kg</strong> (${hist.lastReps}r)</span>`
+                ? `<span class="text-slate-300">Última: <strong class="text-accent">${hist.lastWeight} kg</strong> (${hist.lastReps}r)</span>`
                 : `<span class="text-slate-500">Sem carga anotada</span>`
             }
           </div>
@@ -81,11 +81,11 @@ export function renderCatalog() {
               placeholder="kg"
               id="catWeight_${ex.id}"
               value="${hist ? hist.lastWeight : ""}"
-              class="w-16 bg-bgInput border border-borderSubtle focus:border-neonGreen rounded-lg px-2 py-1 text-xs text-center font-bold text-white outline-none"
+              class="w-16 bg-bgInput border border-borderSubtle focus:border-accent rounded-lg px-2 py-1 text-xs text-center font-bold text-white outline-none"
             />
             <button
               onclick="saveQuickCatalogWeight(${ex.id}, '${ex.name.replace(/'/g, "\\'")}')"
-              class="px-2.5 py-1 rounded-lg bg-neonGreen/20 hover:bg-neonGreen text-neonGreen hover:text-bgMain text-xs font-bold transition"
+              class="px-2.5 py-1 rounded-lg bg-accent/20 hover:bg-accent text-accent hover:text-bgMain text-xs font-bold transition"
               title="Salvar carga atual deste exercício"
             >
               Salvar

@@ -76,11 +76,11 @@ function updateCloudAuthUI(user, statusMessage = null) {
 
   if (linkedEmail && appState.onboardingDone) {
     if (topBtnText) topBtnText.textContent = displayName;
-    if (topBtnIcon) topBtnIcon.className = "ph-fill ph-cloud-check text-neonGreen text-sm";
+    if (topBtnIcon) topBtnIcon.className = "ph-fill ph-cloud-check text-success text-sm";
     if (histTitle) histTitle.textContent = `Atleta Conectado: ${displayName} (${linkedEmail})`;
     if (histBadge) {
       histBadge.textContent = "Salvo na Planilha";
-      histBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-neonGreen/20 text-neonGreen border border-neonGreen/30";
+      histBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-accent/20 text-accent border border-accent/30";
     }
     if (histDesc) {
       histDesc.textContent = "Todos os seus treinos, cargas, evolução por exercício e registros de peso ficam salvos automaticamente na Planilha Google.";
@@ -94,7 +94,7 @@ function updateCloudAuthUI(user, statusMessage = null) {
     }
   } else {
     if (topBtnText) topBtnText.textContent = "Entrar Google";
-    if (topBtnIcon) topBtnIcon.className = "ph-fill ph-cloud-arrow-up text-neonCyan text-sm";
+    if (topBtnIcon) topBtnIcon.className = "ph-fill ph-cloud-arrow-up text-accent2 text-sm";
     if (histTitle) histTitle.textContent = "Sincronização Automática na Nuvem";
     if (histBtnLabel) histBtnLabel.textContent = "Entrar na Conta";
     if (loggedInPanel) loggedInPanel.classList.add("hidden");
@@ -108,7 +108,7 @@ function updateCloudAuthUI(user, statusMessage = null) {
   }
 
   if (syncBadge) {
-    syncBadge.innerHTML = `<i class="ph-fill ph-cloud-check text-neonGreen"></i><span>${
+    syncBadge.innerHTML = `<i class="ph-fill ph-cloud-check text-success"></i><span>${
       statusMessage || (linkedEmail ? `Nuvem: ${displayName} ✓` : "Não conectado")
     }</span>`;
   }

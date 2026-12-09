@@ -1,25 +1,25 @@
 <!-- ==========================================
      CRONÔMETRO FLUTUANTE DE DESCANSO E EXECUÇÃO
      ========================================== -->
-<div id="floatingTimerBar" class="fixed bottom-16 inset-x-0 z-40 px-3 pointer-events-none transition-all duration-300 translate-y-24 opacity-0">
-  <div id="floatingTimerCard" class="max-w-lg mx-auto bg-bgCard/95 backdrop-blur-xl border-2 border-neonGreen rounded-2xl p-3 shadow-2xl pointer-events-auto">
+<div id="floatingTimerBar" class="fixed bottom-24 inset-x-0 z-40 px-3 pointer-events-none transition-all duration-300 translate-y-24 opacity-0">
+  <div id="floatingTimerCard" class="max-w-lg mx-auto bg-bgCard/95 backdrop-blur-xl border border-accent/60 rounded-2xl p-3 shadow-2xl shadow-accent/20 pointer-events-auto">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-neonGreen/20 border border-neonGreen/40 flex flex-col items-center justify-center shrink-0">
-          <span id="timerStatusLabel" class="text-[8px] uppercase font-bold text-neonGreen leading-none">Descanso</span>
+        <div class="w-10 h-10 rounded-xl bg-accent/20 border border-accent/40 flex flex-col items-center justify-center shrink-0">
+          <span id="timerStatusLabel" class="text-[8px] uppercase font-bold text-accent leading-none">Descanso</span>
           <span id="timerDisplayFormatted" class="font-display font-bold text-sm text-white leading-tight">01:00</span>
         </div>
         <div class="min-w-0">
           <p id="timerExerciseContext" class="text-xs font-bold text-white truncate">Descanso entre séries</p>
           <div class="w-36 sm:w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
-            <div id="timerProgressBar" class="h-full bg-neonGreen transition-all duration-300" style="width: 100%"></div>
+            <div id="timerProgressBar" class="h-full bg-accent transition-all duration-300" style="width: 100%"></div>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
         <button onclick="adjustTimer(-15)" class="px-2 py-1.5 rounded-lg bg-bgInput border border-borderSubtle text-[10px] font-bold text-slate-300 hover:text-white">-15s</button>
-        <button onclick="adjustTimer(15)" class="px-2 py-1.5 rounded-lg bg-bgInput border border-borderSubtle text-[10px] font-bold text-neonGreen hover:text-white">+15s</button>
+        <button onclick="adjustTimer(15)" class="px-2 py-1.5 rounded-lg bg-bgInput border border-borderSubtle text-[10px] font-bold text-accent hover:text-white">+15s</button>
         <button onclick="togglePauseTimer()" class="w-8 h-8 rounded-lg bg-bgInput border border-borderSubtle text-white flex items-center justify-center">
           <i id="timerPauseIcon" class="ph-fill ph-pause text-base"></i>
         </button>

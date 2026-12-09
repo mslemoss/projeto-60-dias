@@ -6,7 +6,7 @@
   <details id="workoutMetaAccordion" class="bg-bgCard border border-borderSubtle rounded-2xl shadow-md overflow-hidden group">
     <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-2 select-none hover:bg-bgCardHover transition">
       <div class="flex items-center gap-2.5 min-w-0">
-        <span class="w-8 h-8 rounded-xl bg-neonGreen/15 border border-neonGreen/30 text-neonGreen flex items-center justify-center shrink-0">
+        <span class="w-8 h-8 rounded-xl bg-accent/15 border border-accent/30 text-accent flex items-center justify-center shrink-0">
           <i class="ph-fill ph-calendar-check text-base"></i>
         </span>
         <div class="min-w-0">
@@ -20,21 +20,21 @@
   <!-- Barra Resumo do Atleta + Status da Sincronização em Nuvem -->
   <div id="athleteQuickSummaryBar" class="bg-bgCard/90 border border-borderSubtle rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-      <span class="px-2.5 py-1 rounded-lg bg-neonCyan/15 text-neonCyan border border-neonCyan/30 text-xs font-bold flex items-center gap-1.5">
+      <span class="px-2.5 py-1 rounded-lg bg-accent2/15 text-accent2 border border-accent2/30 text-xs font-bold flex items-center gap-1.5">
         <i class="ph-fill ph-user-focus"></i>
         <span id="summaryGenderAndStats">Masculino • Configure seu Peso/Altura</span>
       </span>
       <span id="summaryCardioBadge" class="text-xs text-slate-300 flex items-center gap-1">
-        <i class="ph-fill ph-heartbeat text-neonGreen"></i>
+        <i class="ph-fill ph-heartbeat text-accent"></i>
         <span>Cardio da Ficha: 30 min (140-160 BPM)</span>
       </span>
     </div>
     <div class="flex items-center gap-3">
       <span id="cloudSyncStatusBadge" class="text-[11px] text-slate-400 flex items-center gap-1">
-        <i class="ph-fill ph-cloud-check text-neonCyan"></i>
+        <i class="ph-fill ph-cloud-check text-accent2"></i>
         <span>Sincronizando...</span>
       </span>
-      <button onclick="openOnboardingWizard(2)" class="text-xs font-bold text-neonGreen hover:underline flex items-center gap-1">
+      <button onclick="openOnboardingWizard(2)" class="text-xs font-bold text-accent hover:underline flex items-center gap-1">
         <i class="ph-bold ph-scales"></i>
         <span>Atualizar Peso/Medidas</span>
       </button>
@@ -42,15 +42,15 @@
   </div>
 
   <!-- PAINEL DE EVOLUÇÃO AUTOMÁTICA DA FICHA (CONTAGEM POR TREINOS EXECUTADOS, NÃO POR TEMPO CORRIDO) -->
-  <div class="bg-gradient-to-r from-bgCard via-bgCard to-slate-900 border border-neonGreen/30 rounded-2xl p-4 shadow-lg space-y-3">
+  <div class="bg-gradient-to-r from-bgCard via-bgCard to-slate-900 border border-accent/30 rounded-2xl p-4 shadow-lg space-y-3">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="flex items-start gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-neonGreen/15 border border-neonGreen/40 flex items-center justify-center shrink-0 text-neonGreen">
+        <div class="w-11 h-11 rounded-2xl bg-accent/15 border border-accent/40 flex items-center justify-center shrink-0 text-accent">
           <i class="ph-fill ph-trend-up text-2xl"></i>
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-neonGreen/20 text-neonGreen">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-accent/20 text-accent">
               Progressão Obrigatória por Execução
             </span>
             <span id="cycleWeeksLabel" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-bgInput text-slate-300 border border-borderSubtle">
@@ -70,14 +70,14 @@
       <div class="bg-bgInput border border-borderSubtle rounded-xl p-3 min-w-[230px]">
         <div class="flex items-center justify-between text-xs mb-1.5">
           <span class="text-slate-400 font-semibold">Treinos Feitos nesta Ficha</span>
-          <span id="cycleSessionsProgressText" class="font-display font-bold text-neonGreen">0 / 12 sessões</span>
+          <span id="cycleSessionsProgressText" class="font-display font-bold text-accent">0 / 12 sessões</span>
         </div>
         <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-          <div id="cycleSessionsProgressBar" class="h-full bg-gradient-to-r from-neonCyan to-neonGreen transition-all duration-500" style="width: 0%"></div>
+          <div id="cycleSessionsProgressBar" class="h-full bg-gradient-to-r from-accent2 to-accent transition-all duration-500" style="width: 0%"></div>
         </div>
         <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1.5">
           <span id="cycleEquivalentWeekText">Semana Equivalente: 1 de 4</span>
-          <span id="cycleNextUnlockBadge" class="text-neonAmber font-bold">Próximo: Iniciante 03</span>
+          <span id="cycleNextUnlockBadge" class="text-warning font-bold">Próximo: Iniciante 03</span>
         </div>
       </div>
     </div>
@@ -88,7 +88,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
       <!-- Bloco Último Treino Feito -->
       <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-neonGreen/15 border border-neonGreen/30 flex items-center justify-center shrink-0 text-neonGreen">
+        <div class="w-10 h-10 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center shrink-0 text-accent">
           <i class="ph-fill ph-calendar-check text-xl"></i>
         </div>
         <div>
@@ -105,16 +105,16 @@
       </div>
 
       <!-- Sugestão Automática do Próximo Treino do Ciclo -->
-      <div id="nextSuggestedDayBox" class="hidden bg-bgInput border border-neonAmber/40 rounded-xl p-2.5 flex items-center justify-between gap-3 shrink-0">
+      <div id="nextSuggestedDayBox" class="hidden bg-bgInput border border-warning/40 rounded-xl p-2.5 flex items-center justify-between gap-3 shrink-0">
         <div>
-          <span class="text-[9px] font-bold uppercase tracking-wider text-neonAmber block">
+          <span class="text-[9px] font-bold uppercase tracking-wider text-warning block">
             Status de Hoje
           </span>
           <strong id="nextSuggestedDayLabel" class="text-xs text-white font-display">
             Dia de Treino
           </strong>
         </div>
-        <button id="nextSuggestedDayBtn" class="px-3 py-1.5 rounded-lg bg-neonAmber text-bgMain font-display font-bold text-xs uppercase tracking-wider hover:opacity-90 transition">
+        <button id="nextSuggestedDayBtn" class="px-3 py-1.5 rounded-lg bg-warning text-bgMain font-display font-bold text-xs uppercase tracking-wider hover:opacity-90 transition">
           Ver
         </button>
       </div>
@@ -124,10 +124,10 @@
     <div class="pt-2.5 border-t border-borderSubtle/70">
       <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-          <i class="ph-fill ph-calendar-blank text-neonCyan"></i>
+          <i class="ph-fill ph-calendar-blank text-accent2"></i>
           Sua Agenda Dinâmica (Treinos & Descansos do PDF)
         </span>
-        <span id="weekWorkoutCountBadge" class="text-[11px] font-bold text-neonGreen">
+        <span id="weekWorkoutCountBadge" class="text-[11px] font-bold text-accent">
           Recálculo automático ativo
         </span>
       </div>
@@ -151,15 +151,15 @@
   <!-- CONTAINER DE EXECUÇÃO DO TREINO DO DIA (Ocultado automaticamente quando já malhou hoje) -->
   <div id="activeWorkoutExecutionWrapper" class="space-y-4">
     <!-- Banner Somente Leitura ao Espiar Próxima Ficha (impede 2 treinos no mesmo dia) -->
-    <div id="readOnlyPreviewBanner" class="hidden bg-neonAmber/15 border-2 border-neonAmber/50 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <div id="readOnlyPreviewBanner" class="hidden bg-warning/15 border-2 border-warning/50 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
       <div class="flex items-start gap-2.5">
-        <i class="ph-fill ph-eye text-neonAmber text-xl shrink-0 mt-0.5"></i>
+        <i class="ph-fill ph-eye text-warning text-xl shrink-0 mt-0.5"></i>
         <div>
           <strong class="text-xs sm:text-sm text-white block">Modo Visualização (Somente Leitura)</strong>
           <span class="text-[11px] text-amber-100/90">Você já concluiu seu treino de hoje! Pode espiar os exercícios abaixo, mas o registro do próximo treino só será liberado amanhã.</span>
         </div>
       </div>
-      <button onclick="lockTodayPreview()" class="px-3.5 py-2 rounded-xl bg-neonAmber text-bgMain font-display font-bold text-xs uppercase shrink-0">
+      <button onclick="lockTodayPreview()" class="px-3.5 py-2 rounded-xl bg-warning text-bgMain font-display font-bold text-xs uppercase shrink-0">
         Voltar ao Relatório de Hoje
       </button>
     </div>
@@ -168,7 +168,7 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span id="currentDayBadge" class="px-2.5 py-0.5 rounded-lg bg-neonAmber/15 text-neonAmber border border-neonAmber/30 font-display font-bold text-xs uppercase">
+            <span id="currentDayBadge" class="px-2.5 py-0.5 rounded-lg bg-warning/15 text-warning border border-warning/30 font-display font-bold text-xs uppercase">
               DIA 1
             </span>
             <h2 id="currentDayTitle" class="text-lg sm:text-xl font-bold text-white">
@@ -184,14 +184,14 @@
         <div class="bg-bgInput/90 border border-borderSubtle rounded-xl p-3 min-w-[210px]">
           <div class="flex items-center justify-between text-xs mb-1.5">
             <span class="text-slate-400 font-medium">Progresso do Treino</span>
-            <span id="workoutProgressText" class="font-bold text-neonGreen">0/0 séries (0%)</span>
+            <span id="workoutProgressText" class="font-bold text-accent">0/0 séries (0%)</span>
           </div>
           <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-            <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-neonGreen to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-accent to-accent2 transition-all duration-300" style="width: 0%"></div>
           </div>
           <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2">
             <span>Volume Hoje: <strong id="todayVolumeText" class="text-slate-200">0 kg</strong></span>
-            <span id="substitutedCountBadge" class="text-neonAmber hidden">0 trocas ativas</span>
+            <span id="substitutedCountBadge" class="text-warning hidden">0 trocas ativas</span>
           </div>
         </div>
       </div>
@@ -200,7 +200,7 @@
     <!-- Grid de Exercícios do Dia -->
     <div id="warmupAndExercisesWrapper" class="space-y-4">
       <!-- CARD DE CÁRDIO PRÉ-TREINO (AQUECIMENTO OBRIGATÓRIO DAS FICHAS) -->
-      <div id="preWorkoutCardioCard" class="bg-bgCard border border-neonCyan/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+      <div id="preWorkoutCardioCard" class="bg-bgCard border border-accent2/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
         <!-- Populado via JS -->
       </div>
 
@@ -210,23 +210,23 @@
       </div>
 
       <!-- CARD DE CÁRDIO PÓS-TREINO OFICIAL (30 A 60 MIN CONFORME FICHA E OBJETIVO) -->
-      <div id="postWorkoutCardioCard" class="bg-bgCard border border-neonAmber/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+      <div id="postWorkoutCardioCard" class="bg-bgCard border border-warning/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
         <!-- Populado via JS -->
       </div>
     </div>
 
     <!-- Card Finalizar Treino do Dia -->
-    <div id="finishWorkoutActionCard" class="bg-gradient-to-r from-bgCard via-bgCard to-emerald-950/40 border border-neonGreen/40 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+    <div id="finishWorkoutActionCard" class="bg-gradient-to-r from-bgCard via-bgCard to-success/10 border border-success/40 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
       <div class="text-center sm:text-left">
         <h3 class="text-base sm:text-lg font-bold text-white flex items-center justify-center sm:justify-start gap-2">
-          <i class="ph-fill ph-check-circle text-neonGreen text-xl"></i>
+          <i class="ph-fill ph-check-circle text-success text-xl"></i>
           Concluiu o treino de hoje?
         </h3>
         <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
           Salve a sessão para gerar o Relatório do Dia, calcular seus dias de descanso e registrar seu volume.
         </p>
       </div>
-      <button onclick="finishWorkoutSession()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-neonGreen hover:bg-neonGreenDark text-bgMain font-display font-bold text-sm sm:text-base tracking-wide uppercase shadow-lg shadow-neonGreen/25 transition flex items-center justify-center gap-2 shrink-0">
+      <button onclick="finishWorkoutSession()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-success hover:brightness-110 text-bgMain font-display font-bold text-sm sm:text-base tracking-wide uppercase shadow-lg shadow-success/25 transition flex items-center justify-center gap-2 shrink-0">
         <i class="ph-bold ph-flag-checkered text-xl"></i>
         <span>Finalizar Treino do Dia</span>
       </button>

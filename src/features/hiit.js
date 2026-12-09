@@ -63,19 +63,19 @@ export function renderHiitSection() {
     return `
       <div onclick="toggleHiitExercise('${ex.id}')" class="cursor-pointer p-3.5 rounded-2xl border transition flex items-start justify-between gap-2.5 ${
         isSel
-          ? "bg-neonAmber/15 border-neonAmber text-white shadow"
+          ? "bg-warning/15 border-warning text-white shadow"
           : "bg-bgInput border-borderSubtle hover:border-slate-500 text-slate-300"
       }">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 flex-wrap">
             <strong class="text-xs sm:text-sm font-bold text-white">${ex.name}</strong>
-            <span class="text-[9px] px-1.5 py-0.5 rounded bg-bgMain text-neonCyan border border-borderSubtle font-bold uppercase">${ex.level}</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-bgMain text-accent2 border border-borderSubtle font-bold uppercase">${ex.level}</span>
           </div>
-          <span class="text-[10px] text-neonAmber font-semibold block mt-0.5">${ex.focus}</span>
+          <span class="text-[10px] text-warning font-semibold block mt-0.5">${ex.focus}</span>
           <p class="text-[11px] text-slate-400 mt-1 leading-snug">${ex.tip}</p>
         </div>
         <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-          isSel ? "bg-neonAmber text-bgMain" : "bg-bgMain border border-borderSubtle text-slate-600"
+          isSel ? "bg-warning text-bgMain" : "bg-bgMain border border-borderSubtle text-slate-600"
         }">
           <i class="ph-bold ph-check text-xs"></i>
         </div>
@@ -94,12 +94,12 @@ export function setHiitMode(mode) {
   const cardCus = document.getElementById("hiitCustomOptionsCard");
 
   if (mode === "tabata") {
-    btnTab.className = "py-2.5 px-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider bg-neonAmber text-bgMain transition flex items-center justify-center gap-1.5 shadow";
+    btnTab.className = "py-2.5 px-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider bg-warning text-bgMain transition flex items-center justify-center gap-1.5 shadow";
     btnCus.className = "py-2.5 px-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5";
     cardTab.classList.remove("hidden");
     cardCus.classList.add("hidden");
   } else {
-    btnCus.className = "py-2.5 px-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider bg-neonCyan text-bgMain transition flex items-center justify-center gap-1.5 shadow";
+    btnCus.className = "py-2.5 px-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider bg-accent2 text-bgMain transition flex items-center justify-center gap-1.5 shadow";
     btnTab.className = "py-2.5 px-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5";
     cardCus.classList.remove("hidden");
     cardTab.classList.add("hidden");
@@ -112,7 +112,7 @@ export function selectTabataBlocks(blocks) {
   document.querySelectorAll(".tabata-block-btn").forEach(btn => {
     const b = Number(btn.dataset.tblocks);
     if (b === blocks) {
-      btn.className = "tabata-block-btn py-2.5 rounded-xl border-2 border-neonAmber bg-neonAmber/15 text-white font-display font-bold text-xs";
+      btn.className = "tabata-block-btn py-2.5 rounded-xl border-2 border-warning bg-warning/15 text-white font-display font-bold text-xs";
     } else {
       btn.className = "tabata-block-btn py-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 font-display font-bold text-xs";
     }
@@ -188,7 +188,7 @@ export function onHiitCustomConfigChange() {
 
   const cycleSec = workSec + restSec;
   const roundsCount = Math.max(1, Math.floor(totalHiitSeconds / cycleSec));
-  if (feedbackBox) feedbackBox.className = "bg-bgMain border border-neonGreen/40 rounded-2xl p-3 text-xs text-slate-200 flex items-center gap-2";
+  if (feedbackBox) feedbackBox.className = "bg-bgMain border border-accent/40 rounded-2xl p-3 text-xs text-slate-200 flex items-center gap-2";
   if (feedbackText) {
     feedbackText.innerHTML = `<strong>Treino pronto:</strong> ${roundsCount} rounds de ${workSec}s esforço + ${restSec}s descanso alternando ${exCount} exercícios (${totalMin} min).`;
   }
@@ -345,24 +345,24 @@ function renderHiitPlayerUI() {
   roundBadge.textContent = step.roundInfo;
 
   if (step.type === "work") {
-    card.className = "bg-gradient-to-br from-bgCard via-bgCard to-emerald-950/40 border-2 border-neonGreen rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4";
-    badge.className = "px-3 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-neonGreen text-bgMain";
-    bar.className = "h-full bg-neonGreen transition-all duration-200";
-    exName.className = "text-xl sm:text-2xl font-display font-bold text-neonGreen";
+    card.className = "bg-gradient-to-br from-bgCard via-bgCard to-accent/10 border-2 border-accent rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4";
+    badge.className = "px-3 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-accent text-white";
+    bar.className = "h-full bg-accent transition-all duration-200";
+    exName.className = "text-xl sm:text-2xl font-display font-bold text-accent";
     exName.textContent = step.exercise.name;
     exTip.textContent = step.exercise.tip;
   } else if (step.type === "rest") {
-    card.className = "bg-gradient-to-br from-bgCard via-bgCard to-cyan-950/40 border-2 border-neonCyan rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4";
-    badge.className = "px-3 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-neonCyan text-bgMain";
-    bar.className = "h-full bg-neonCyan transition-all duration-200";
-    exName.className = "text-xl sm:text-2xl font-display font-bold text-neonCyan";
+    card.className = "bg-gradient-to-br from-bgCard via-bgCard to-accent2/10 border-2 border-accent2 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4";
+    badge.className = "px-3 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-accent2 text-bgMain";
+    bar.className = "h-full bg-accent2 transition-all duration-200";
+    exName.className = "text-xl sm:text-2xl font-display font-bold text-accent2";
     exName.textContent = "Respire e Recupere";
     exTip.textContent = `Próximo movimento: ${step.exercise.name}`;
   } else {
-    card.className = "bg-gradient-to-br from-bgCard via-bgCard to-amber-950/40 border-2 border-neonAmber rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4";
-    badge.className = "px-3 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-neonAmber text-bgMain";
-    bar.className = "h-full bg-neonAmber transition-all duration-200";
-    exName.className = "text-xl sm:text-2xl font-display font-bold text-neonAmber";
+    card.className = "bg-gradient-to-br from-bgCard via-bgCard to-amber-950/40 border-2 border-warning rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4";
+    badge.className = "px-3 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-warning text-bgMain";
+    bar.className = "h-full bg-warning transition-all duration-200";
+    exName.className = "text-xl sm:text-2xl font-display font-bold text-warning";
     exName.textContent = `Prepare-se: ${step.exercise.name}`;
     exTip.textContent = step.exercise.tip;
   }
@@ -388,7 +388,7 @@ export function togglePauseHiit() {
   const icon = document.getElementById("hiitPauseIcon");
   const lbl = document.getElementById("hiitPauseLabel");
   if (hiitRuntime.paused) {
-    icon.className = "ph-fill ph-play text-base text-neonAmber";
+    icon.className = "ph-fill ph-play text-base text-warning";
     lbl.textContent = "Retomar";
   } else {
     hiitRuntime.stepEndTimestamp = Date.now() + hiitRuntime.stepRemainingSec * 1000;

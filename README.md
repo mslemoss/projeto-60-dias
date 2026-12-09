@@ -62,3 +62,4 @@ tailwind.config.js      Tema (cores e fontes)
 - **Tailwind.** As classes são geradas no build a partir de `index.html`, `partials/` e `src/`. Não monte nomes de classe por concatenação (`"bg-" + cor`): escreva a classe completa para o Tailwind encontrá-la.
 - **Service worker.** A lista de arquivos e o nome do cache são gerados no build; não precisa versionar manualmente.
 - **Admin.** Quem é administrador é decidido pelo Apps Script (`isAdmin` na resposta de login); nenhum e-mail de admin fica no código.
+- **Design.** As cores são tokens (`accent`, `accent2`, `success`, `warning`, `bgMain`, `bgCard`, `bgInput`, `borderSubtle`) definidos como variáveis CSS em `src/styles/main.css` e mapeados em `tailwind.config.js`. Use sempre os tokens (ex.: `bg-accent/15`), não cores fixas: o tema do usuário (`src/core/theme.js`) troca as variáveis em tempo de execução. Verde (`success`) é só para "concluído".

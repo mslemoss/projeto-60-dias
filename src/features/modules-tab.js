@@ -39,9 +39,9 @@ export function renderModulesTab() {
     return `
       <div class="bg-bgCard border ${
         isActive
-          ? "border-neonGreen shadow-lg shadow-neonGreen/15"
+          ? "border-accent shadow-lg shadow-accent/15"
           : isCompleted
-          ? "border-neonCyan/50"
+          ? "border-accent2/50"
           : "border-borderSubtle opacity-75"
       } rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden">
         <div>
@@ -49,9 +49,9 @@ export function renderModulesTab() {
             <div class="flex items-center gap-1.5">
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                 isActive
-                  ? "bg-neonGreen text-bgMain"
+                  ? "bg-accent text-white"
                   : isCompleted
-                  ? "bg-neonCyan/20 text-neonCyan border border-neonCyan/40"
+                  ? "bg-accent2/20 text-accent2 border border-accent2/40"
                   : "bg-slate-800 text-slate-400 border border-borderSubtle"
               }">
                 Etapa ${idx + 1} • ${mod.level}
@@ -62,7 +62,7 @@ export function renderModulesTab() {
             </div>
 
             <span class="text-xs font-bold flex items-center gap-1 ${
-              isActive ? "text-neonGreen" : isCompleted ? "text-neonCyan" : "text-slate-500"
+              isActive ? "text-accent" : isCompleted ? "text-accent2" : "text-slate-500"
             }">
               <i class="ph-fill ${isActive ? "ph-play-circle" : isCompleted ? "ph-check-circle" : "ph-lock-key"} text-base"></i>
               ${isActive ? "Em Execução" : isCompleted ? "Concluída" : "Bloqueada"}
@@ -76,10 +76,10 @@ export function renderModulesTab() {
           <div class="mt-3 bg-bgMain border border-borderSubtle rounded-xl p-3">
             <div class="flex items-center justify-between text-xs mb-1">
               <span class="text-slate-400">Progresso Obrigatório:</span>
-              <strong class="text-neonGreen font-display">${doneSess} / ${reqSess} treinos feitos (${pct}%)</strong>
+              <strong class="text-success font-display">${doneSess} / ${reqSess} treinos feitos (${pct}%)</strong>
             </div>
             <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-neonGreen transition-all duration-300" style="width: ${pct}%"></div>
+              <div class="h-full bg-accent transition-all duration-300" style="width: ${pct}%"></div>
             </div>
           </div>
 
@@ -87,7 +87,7 @@ export function renderModulesTab() {
           <div class="mt-3 space-y-1.5 bg-bgInput/80 border border-borderSubtle rounded-xl p-3">
             ${mod.days.map(d => `
               <div class="flex items-center justify-between text-xs">
-                <span class="text-slate-200 font-medium"><strong class="text-neonGreen">${d.label}:</strong> ${d.title}</span>
+                <span class="text-slate-200 font-medium"><strong class="text-accent">${d.label}:</strong> ${d.title}</span>
                 <span class="text-slate-400 text-[11px]">${d.exercises.length} ex.</span>
               </div>
             `).join("")}
@@ -98,12 +98,12 @@ export function renderModulesTab() {
           <span class="text-xs text-slate-400">${mod.days.length} dias na divisão • ${totalExercises} exercícios</span>
           ${
             isActive
-              ? `<button onclick="switchTab('workout')" class="px-4 py-2.5 rounded-xl bg-neonGreen text-bgMain font-display font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
+              ? `<button onclick="switchTab('workout')" class="px-4 py-2.5 rounded-xl bg-accent text-white font-display font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                    <i class="ph-bold ph-barbell"></i>
                    <span>Continuar Treinando</span>
                  </button>`
               : isCompleted
-              ? `<button onclick="selectModuleAndGo('${mod.id}')" class="px-3.5 py-2 rounded-xl bg-neonCyan/15 border border-neonCyan/40 text-neonCyan font-display font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
+              ? `<button onclick="selectModuleAndGo('${mod.id}')" class="px-3.5 py-2 rounded-xl bg-accent2/15 border border-accent2/40 text-accent2 font-display font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                    <i class="ph-bold ph-clock-counter-clockwise"></i>
                    <span>Rever Ficha Concluída</span>
                  </button>`

@@ -275,11 +275,11 @@ export function renderAdminAuditList(resetPage = false) {
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5 mb-1">
               <span class="px-1.5 py-0.5 rounded bg-bgInput text-[10px] font-bold text-slate-400">#${idx + 1}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">${escapeAdminHtml(item.muscle)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/15 text-accent border border-accent/30">${escapeAdminHtml(item.muscle)}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.isPdf ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-amber-500/15 text-amber-300 border border-amber-500/30"}">${item.isPdf ? "PDF Oficial" : "YouTube Extra"}</span>
             </div>
             <h3 class="text-sm font-extrabold text-white leading-snug">${escapeAdminHtml(item.name)}</h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">Padrão 2D: <span class="text-neonCyan font-semibold">${escapeAdminHtml(item.pattern)}</span> • ${escapeAdminHtml(item.patternTitle)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Padrão 2D: <span class="text-accent2 font-semibold">${escapeAdminHtml(item.pattern)}</span> • ${escapeAdminHtml(item.patternTitle)}</p>
           </div>
         </div>
 
@@ -290,11 +290,11 @@ export function renderAdminAuditList(resetPage = false) {
 
         <!-- Video Controls -->
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" onclick="toggleAdminInlineVideo(${safeNameJs})" class="px-2.5 py-1.5 rounded-lg ${isVideoOpen ? "bg-red-500/20 text-red-300 border-red-500/40" : "bg-bgInput text-slate-200 border-borderSubtle hover:border-neonGreen/60"} border text-[11px] font-bold flex items-center gap-1 transition">
-            <i class="ph-fill ${isVideoOpen ? "ph-stop-circle" : "ph-play-circle"} text-sm ${isVideoOpen ? "text-red-400" : "text-neonGreen"}"></i>
+          <button type="button" onclick="toggleAdminInlineVideo(${safeNameJs})" class="px-2.5 py-1.5 rounded-lg ${isVideoOpen ? "bg-red-500/20 text-red-300 border-red-500/40" : "bg-bgInput text-slate-200 border-borderSubtle hover:border-accent/60"} border text-[11px] font-bold flex items-center gap-1 transition">
+            <i class="ph-fill ${isVideoOpen ? "ph-stop-circle" : "ph-play-circle"} text-sm ${isVideoOpen ? "text-red-400" : "text-accent"}"></i>
             <span>${isVideoOpen ? "Fechar Vídeo" : "Assistir Vídeo Aqui"}</span>
           </button>
-          <a href="${escapeAdminHtml(item.videoUrl || "#")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-bgInput border border-borderSubtle hover:border-blue-400/60 text-blue-300 text-[11px] font-bold flex items-center gap-1 transition truncate max-w-[200px]">
+          <a href="${escapeAdminHtml(item.videoUrl || "#")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-bgInput border border-borderSubtle hover:border-accent text-accent text-[11px] font-bold flex items-center gap-1 transition truncate max-w-[200px]">
             <i class="ph-bold ph-arrow-square-out text-xs shrink-0"></i>
             <span class="truncate">${escapeAdminHtml(item.videoUrl ? item.videoUrl.replace("https://", "") : "Sem link")}</span>
           </a>

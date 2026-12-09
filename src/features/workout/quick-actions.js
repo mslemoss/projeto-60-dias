@@ -37,14 +37,14 @@ export async function toggleWakeLock() {
       wakeLockActive = false;
       if (icon) icon.className = "ph-fill ph-sun-dim text-base text-slate-400";
       if (text) text.textContent = "Tela";
-      if (btn) btn.classList.remove("border-neonGreen");
+      if (btn) btn.classList.remove("border-accent");
       showToast("Modo Tela Sempre Acesa desativado.", "info");
     } else {
       wakeLockSentinel = await navigator.wakeLock.request("screen");
       wakeLockActive = true;
-      if (icon) icon.className = "ph-fill ph-sun text-base text-neonAmber";
+      if (icon) icon.className = "ph-fill ph-sun text-base text-warning";
       if (text) text.textContent = "Acesa";
-      if (btn) btn.classList.add("border-neonGreen");
+      if (btn) btn.classList.add("border-accent");
       wakeLockSentinel.addEventListener("release", () => {
         wakeLockSentinel = null;
       });

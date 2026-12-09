@@ -91,7 +91,7 @@ export function updateGenderButtonsUI() {
     modBadge.textContent = `Trilha ${appState.genderProfile}`;
     modBadge.className = appState.genderProfile === "Feminino"
       ? "px-3 py-1.5 rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-400 text-xs font-bold"
-      : "px-3 py-1.5 rounded-xl bg-neonGreen/15 border border-neonGreen/30 text-neonGreen text-xs font-bold";
+      : "px-3 py-1.5 rounded-xl bg-accent/15 border border-accent/30 text-accent text-xs font-bold";
   }
 }
 

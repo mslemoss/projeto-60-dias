@@ -47,7 +47,7 @@ export function renderHistoryTab() {
   const sessContainer = document.getElementById("completedSessionsContainer");
   if (totalWorkouts === 0) {
     sessContainer.innerHTML = `
-      <div class="bg-[#181B24] border border-[#252A38] rounded-3xl p-6 text-center text-xs text-slate-400">
+      <div class="bg-bgCard border border-borderSubtle rounded-3xl p-6 text-center text-xs text-slate-400">
         Nenhum treino finalizado ainda. Ao concluir suas séries na aba <strong>Treino</strong>, toque em "Finalizar Treino do Dia".
       </div>
     `;
@@ -60,17 +60,17 @@ export function renderHistoryTab() {
       const volNum = (sess.totalVolume || 0).toLocaleString("pt-BR");
 
       return `
-        <div class="bg-[#181B24] border border-[#252A38] rounded-3xl p-4 sm:p-5 space-y-3 shadow-lg">
+        <div class="bg-bgCard border border-borderSubtle rounded-3xl p-4 sm:p-5 space-y-3 shadow-lg">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <h4 class="text-sm sm:text-base font-bold text-white truncate">${titleClean}</h4>
-              <span class="text-[11px] font-semibold text-[#4772FF]">${sess.weekdayName || sess.dayLabel || ""} • ${sess.planName || ""}</span>
+              <span class="text-[11px] font-semibold text-accent">${sess.weekdayName || sess.dayLabel || ""} • ${sess.planName || ""}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="openEditWorkoutModal('${sess.id}')" class="w-8 h-8 rounded-xl bg-[#202430] hover:bg-[#3B66F5] text-slate-300 hover:text-white flex items-center justify-center transition" title="Editar este treino passado">
+              <button onclick="openEditWorkoutModal('${sess.id}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-accent text-slate-300 hover:text-white flex items-center justify-center transition" title="Editar este treino passado">
                 <i class="ph-bold ph-pencil-simple text-xs"></i>
               </button>
-              <button onclick="confirmDeleteWorkoutSession('${sess.id}')" class="w-8 h-8 rounded-xl bg-[#202430] hover:bg-red-500/30 text-slate-400 hover:text-red-400 flex items-center justify-center transition" title="Excluir este treino">
+              <button onclick="confirmDeleteWorkoutSession('${sess.id}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-red-500/30 text-slate-400 hover:text-red-400 flex items-center justify-center transition" title="Excluir este treino">
                 <i class="ph-bold ph-trash text-xs"></i>
               </button>
             </div>
@@ -80,11 +80,11 @@ export function renderHistoryTab() {
               <strong class="text-xs sm:text-sm font-bold text-slate-100 block">${timeStr}</strong>
               <span class="text-[11px] text-slate-400">${dateShort} (${sess.setsDone || 0} séries)</span>
             </div>
-            <div class="border-l border-[#252A38] pl-3">
+            <div class="border-l border-borderSubtle pl-3">
               <strong class="text-xs sm:text-sm font-bold text-slate-100 block">${durStr}</strong>
               <span class="text-[11px] text-slate-400">Duração</span>
             </div>
-            <div class="border-l border-[#252A38] pl-3">
+            <div class="border-l border-borderSubtle pl-3">
               <strong class="text-xs sm:text-sm font-bold text-slate-100 block">${volNum} kg</strong>
               <span class="text-[11px] text-slate-400">Volume</span>
             </div>
@@ -112,7 +112,7 @@ export function renderHistoryTab() {
         .map(([exName, data]) => `
           <div class="bg-bgMain border border-borderSubtle rounded-xl p-2.5 flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-white truncate">${exName}</span>
-            <span class="text-xs text-[#4772FF] font-bold shrink-0">Última: ${data.lastWeight}kg • PR: ${data.maxWeight}kg</span>
+            <span class="text-xs text-accent font-bold shrink-0">Última: ${data.lastWeight}kg • PR: ${data.maxWeight}kg</span>
           </div>
         `).join("");
     }
@@ -173,7 +173,7 @@ function renderWeeklyBarChart(workouts) {
             ${wk.count > 0 ? `<span class="text-[10px] font-bold text-white mb-1">${wk.count}</span>` : ""}
             <div
               class="w-3 sm:w-4 rounded-full transition-all duration-500 ${
-                wk.isCurrent ? "bg-[#5482FF]" : "bg-[#3B66F5]"
+                wk.isCurrent ? "bg-accent" : "bg-accent"
               }"
               style="height: ${wk.count > 0 ? Math.max(12, pctHeight) : 0}%"
             ></div>
@@ -227,10 +227,10 @@ function renderReportThisWeekSection(workouts) {
         <span class="text-xs text-slate-400">${labels[i]}</span>
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-display font-bold text-xs sm:text-sm transition ${
           didTrain
-            ? "bg-[#3B66F5] text-white shadow-lg shadow-blue-600/30"
+            ? "bg-accent text-white shadow-lg shadow-accent/30"
             : iso === todayIso
-            ? "bg-[#252A38] text-white border border-[#4772FF]"
-            : "bg-[#252A38] text-slate-300"
+            ? "bg-bgCardHover text-white border border-accent"
+            : "bg-bgCardHover text-slate-300"
         }">
           ${d.getDate()}
         </div>
@@ -371,8 +371,8 @@ function renderAnatomicalMuscleMap(workouts) {
       .map(([m, c]) => `
         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${
           c > 0
-            ? "bg-[#3B66F5]/20 border-[#4772FF] text-white"
-            : "bg-[#202430] border-[#2E3648] text-slate-500"
+            ? "bg-accent/20 border-accent text-white"
+            : "bg-bgCardHover border-borderSubtle text-slate-500"
         }">
           ${m}: ${c} séries
         </span>

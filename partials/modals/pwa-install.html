@@ -2,12 +2,12 @@
      MODAL DE INSTALAÇÃO DO APLICATIVO (PWA NATIVO)
      ========================================== -->
 <div id="pwaInstallModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
-  <div class="bg-bgCard border border-neonGreen/40 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+  <div class="bg-bgCard border border-accent/40 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
     <div class="flex items-center justify-between border-b border-borderSubtle pb-3">
       <div class="flex items-center gap-3">
-        <img src="/icons/icon-192.png" alt="Ícone Projeto 60D" class="w-12 h-12 rounded-2xl border border-neonGreen/40 shadow-md" />
+        <img src="/icons/icon-192.png" alt="Ícone Projeto 60D" class="w-12 h-12 rounded-2xl border border-accent/40 shadow-md" />
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-neonGreen block">Aplicativo Instalável (PWA)</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-accent block">Aplicativo Instalável (PWA)</span>
           <h3 class="text-base font-display font-bold text-white">Instalar no Celular</h3>
         </div>
       </div>
@@ -17,9 +17,9 @@
     </div>
 
     <!-- Botão de Instalação Automática (Quando o Chrome/Android libera o prompt nativo) -->
-    <div id="pwaNativePromptBox" class="hidden bg-neonGreen/10 border border-neonGreen/40 rounded-2xl p-4 text-center space-y-2.5">
+    <div id="pwaNativePromptBox" class="hidden bg-accent/10 border border-accent/40 rounded-2xl p-4 text-center space-y-2.5">
       <p class="text-xs text-slate-200 font-semibold">Seu navegador suporta instalação direta com 1 toque!</p>
-      <button onclick="triggerNativePwaInstall()" class="w-full py-3 rounded-xl bg-neonGreen hover:bg-neonGreenDark text-bgMain font-display font-bold text-xs sm:text-sm uppercase tracking-wider shadow-lg transition flex items-center justify-center gap-2">
+      <button onclick="triggerNativePwaInstall()" class="w-full py-3 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-xs sm:text-sm uppercase tracking-wider shadow-lg transition flex items-center justify-center gap-2">
         <i class="ph-bold ph-download-simple text-lg"></i>
         <span>Instalar Aplicativo Agora</span>
       </button>
@@ -27,7 +27,7 @@
 
     <div class="space-y-2.5 text-xs">
       <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3.5 space-y-1.5">
-        <strong class="text-neonCyan flex items-center gap-1.5">
+        <strong class="text-accent2 flex items-center gap-1.5">
           <i class="ph-fill ph-android-logo text-base"></i>
           Android (Chrome / Samsung Internet):
         </strong>

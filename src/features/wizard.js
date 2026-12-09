@@ -83,7 +83,7 @@ function renderWizardWeekdaysSelector() {
     return `
       <button type="button" onclick="toggleWizardWeekday(${idx})" class="py-2 rounded-xl border text-[11px] font-bold transition ${
         isSel
-          ? "border-neonGreen bg-neonGreen text-bgMain shadow"
+          ? "border-accent bg-accent text-white shadow"
           : "border-borderSubtle bg-bgMain text-slate-300 hover:border-slate-500"
       }">
         ${lbl}
@@ -131,7 +131,7 @@ export function renderProfileWeekdaysSelector() {
     return `
       <button type="button" onclick="toggleProfileWeekday(${idx})" class="py-2 rounded-xl border text-[11px] font-bold transition ${
         isSel
-          ? "border-neonGreen bg-neonGreen text-bgMain shadow"
+          ? "border-accent bg-accent text-white shadow"
           : "border-borderSubtle bg-bgMain text-slate-300 hover:border-slate-500"
       }">
         ${lbl}
@@ -251,7 +251,7 @@ export function goToWizardStep(stepNumber) {
     }
     if (bar) {
       bar.className = n <= stepNumber
-        ? "h-1.5 rounded-full bg-neonGreen transition-all"
+        ? "h-1.5 rounded-full bg-accent transition-all"
         : "h-1.5 rounded-full bg-slate-800 transition-all";
     }
   });
@@ -284,9 +284,9 @@ export function selectWizardGender(gender, autoAdvance = false) {
 
   if (gender === "Feminino") {
     cardFem.className = "p-5 rounded-2xl border-2 border-pink-500 bg-pink-500/15 text-left transition flex flex-col justify-between gap-3 group shadow-lg";
-    cardMasc.className = "p-5 rounded-2xl border-2 border-borderSubtle bg-bgInput hover:border-neonGreen/50 text-left transition flex flex-col justify-between gap-3 group";
+    cardMasc.className = "p-5 rounded-2xl border-2 border-borderSubtle bg-bgInput hover:border-accent/50 text-left transition flex flex-col justify-between gap-3 group";
   } else {
-    cardMasc.className = "p-5 rounded-2xl border-2 border-neonGreen bg-neonGreen/10 text-left transition flex flex-col justify-between gap-3 group shadow-lg";
+    cardMasc.className = "p-5 rounded-2xl border-2 border-accent bg-accent/10 text-left transition flex flex-col justify-between gap-3 group shadow-lg";
     cardFem.className = "p-5 rounded-2xl border-2 border-borderSubtle bg-bgInput hover:border-pink-500/50 text-left transition flex flex-col justify-between gap-3 group";
   }
 
@@ -305,7 +305,7 @@ export function selectWizardGoal(goal) {
     const btn = document.getElementById(elId);
     if (!btn) return;
     btn.className = gKey === goal
-      ? "wiz-goal-btn p-2.5 rounded-xl border border-neonGreen bg-neonGreen/15 text-neonGreen text-xs font-bold text-center transition"
+      ? "wiz-goal-btn p-2.5 rounded-xl border border-accent bg-accent/15 text-accent text-xs font-bold text-center transition"
       : "wiz-goal-btn p-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 text-xs font-bold text-center transition";
   });
   updateWizardBmiPreview();
@@ -327,7 +327,7 @@ export function updateWizardBmiPreview() {
     else if (bmi >= 25 && bmi < 30) status = "Sobrepeso / Recomposição Corporal";
     else if (bmi >= 30) status = "Foco em Redução de % de Gordura";
 
-    bmiText.innerHTML = `Peso: <span class="text-neonGreen">${w} kg</span> • Altura: <span class="text-neonCyan">${h} cm</span> • IMC: <span class="text-neonAmber">${bmi}</span> (${status})`;
+    bmiText.innerHTML = `Peso: <span class="text-accent">${w} kg</span> • Altura: <span class="text-accent2">${h} cm</span> • IMC: <span class="text-warning">${bmi}</span> (${status})`;
   } else {
     bmiText.textContent = "Informe seu peso (kg) e altura (cm) para calcular seu perfil.";
   }
@@ -349,7 +349,7 @@ export function selectWizardLevel(level) {
   document.querySelectorAll(".wiz-lvl-btn").forEach(btn => {
     const isCurrent = btn.dataset.wizlevel === level;
     btn.className = isCurrent
-      ? "wiz-lvl-btn p-3 rounded-xl border-2 border-neonGreen bg-neonGreen/15 text-left transition shadow"
+      ? "wiz-lvl-btn p-3 rounded-xl border-2 border-accent bg-accent/15 text-left transition shadow"
       : "wiz-lvl-btn p-3 rounded-xl border border-borderSubtle bg-bgInput hover:border-slate-500 text-left transition";
   });
   wizardState.selectedWeekdays = null;
@@ -387,32 +387,32 @@ function renderWizardPlansList() {
         onclick="selectWizardStartDay('${d.id}')"
         class="w-full px-3 py-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
           isSel
-            ? "border-neonGreen bg-neonGreen/15 text-white"
+            ? "border-accent bg-accent/15 text-white"
             : "border-borderSubtle bg-bgInput hover:border-slate-500 text-slate-300"
         }"
       >
         <span class="text-xs font-bold">${getShortWorkoutName(d)}</span>
         <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
-          isSel ? "border-neonGreen bg-neonGreen text-bgMain" : "border-slate-600"
+          isSel ? "border-accent bg-accent text-white" : "border-slate-600"
         }">${isSel ? '<i class="ph-bold ph-check text-[10px]"></i>' : ""}</span>
       </button>
     `;
   }).join("");
 
   container.innerHTML = `
-    <div class="p-4 rounded-2xl border-2 border-neonGreen bg-neonGreen/10 text-left space-y-2">
+    <div class="p-4 rounded-2xl border-2 border-accent bg-accent/10 text-left space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs sm:text-sm font-display font-bold text-neonGreen flex items-center gap-1.5">
+        <span class="text-xs sm:text-sm font-display font-bold text-accent flex items-center gap-1.5">
           <i class="ph-fill ph-play-circle text-base"></i>
           Ficha de Entrada: ${plan.name}
         </span>
-        <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded bg-bgMain text-neonAmber border border-neonAmber/30">
+        <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded bg-bgMain text-warning border border-warning/30">
           Meta: ${rule.weeks} Semanas (${rule.requiredSessions} treinos)
         </span>
       </div>
       <p class="text-xs text-slate-300">${plan.description}</p>
       <div class="pt-2 border-t border-borderSubtle/60 flex items-center justify-between text-[11px] text-slate-300">
-        <span><i class="ph-fill ph-arrow-circle-right text-neonCyan"></i> Próxima evolução automática:</span>
+        <span><i class="ph-fill ph-arrow-circle-right text-accent2"></i> Próxima evolução automática:</span>
         <strong class="text-white">${nextPlan ? nextPlan.name : "Ciclo Máximo Avançado PRO"}</strong>
       </div>
     </div>

@@ -194,7 +194,7 @@ export function togglePauseTimer() {
   const icon = document.getElementById("timerPauseIcon");
   const status = document.getElementById("timerStatusLabel");
   if (timerIsPaused) {
-    icon.className = "ph-fill ph-play text-base text-neonAmber";
+    icon.className = "ph-fill ph-play text-base text-warning";
     status.textContent = "Pausado";
   } else {
     timerTargetTimestamp = Date.now() + timerRemainingSeconds * 1000;

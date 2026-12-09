@@ -104,7 +104,7 @@ export function switchDemoBisetPart(idx) {
   if (vidSec && !vidSec.classList.contains("hidden")) { switchDemoView("video"); }
   document.querySelectorAll(".demo-biset-btn").forEach((btn, i) => {
     if (i === idx) {
-      btn.className = "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-neonGreen text-bgMain font-bold text-[11px] truncate transition";
+      btn.className = "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-accent text-white font-bold text-[11px] truncate transition";
     } else {
       btn.className = "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-bgMain text-slate-300 border border-borderSubtle font-semibold text-[11px] truncate hover:text-white transition";
     }
@@ -123,7 +123,7 @@ export function openDemoModal(exerciseName, muscleGroup = "Costas", equipName = 
     if (bisetParts.length > 1) {
       bisetBox.classList.remove("hidden");
       bisetBox.innerHTML = bisetParts.map((part, i) => `
-        <button type="button" onclick="switchDemoBisetPart(${i})" class="${i === 0 ? "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-neonGreen text-bgMain font-bold text-[11px] truncate transition" : "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-bgMain text-slate-300 border border-borderSubtle font-semibold text-[11px] truncate hover:text-white transition"}">
+        <button type="button" onclick="switchDemoBisetPart(${i})" class="${i === 0 ? "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-accent text-white font-bold text-[11px] truncate transition" : "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-bgMain text-slate-300 border border-borderSubtle font-semibold text-[11px] truncate hover:text-white transition"}">
           Bi-Set ${i + 1}: ${part}
         </button>
       `).join("");
@@ -249,7 +249,7 @@ export function switchDemoView(viewMode) {
                 onclick="forceInlineYoutubeIframe('${ytId}')"
                 class="px-3 py-2 rounded-xl bg-bgCard/90 hover:bg-bgCard border border-borderSubtle text-slate-300 hover:text-white font-semibold text-xs flex items-center gap-1.5 transition"
               >
-                <i class="ph ph-CornersOut text-sm text-neonCyan"></i>
+                <i class="ph ph-CornersOut text-sm text-accent2"></i>
                 <span>Tentar Player Interno</span>
               </button>
             </div>
@@ -269,7 +269,7 @@ export function switchDemoView(viewMode) {
     vidSec.classList.add("hidden");
     bioSec.classList.remove("hidden");
     embedWrapper.innerHTML = ""; // Pausa o vídeo ao sair da aba
-    btnBio.className = "px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-neonGreen text-neonGreen bg-neonGreen/10 flex items-center gap-1.5 transition";
+    btnBio.className = "px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-accent text-accent bg-accent/10 flex items-center gap-1.5 transition";
     btnVid.className = "px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition";
   }
 }
@@ -296,10 +296,10 @@ export function setBioSpeed(mode) {
   const btnNorm = document.getElementById("bioSpeedNormal");
   const btnSlow = document.getElementById("bioSpeedSlow");
   if (mode === "slow") {
-    btnSlow.className = "px-2 py-0.5 rounded bg-neonGreen text-bgMain text-[10px] font-bold";
+    btnSlow.className = "px-2 py-0.5 rounded bg-accent text-white text-[10px] font-bold";
     btnNorm.className = "px-2 py-0.5 rounded bg-bgInput text-slate-300 border border-borderSubtle text-[10px] font-semibold";
   } else {
-    btnNorm.className = "px-2 py-0.5 rounded bg-neonGreen text-bgMain text-[10px] font-bold";
+    btnNorm.className = "px-2 py-0.5 rounded bg-accent text-white text-[10px] font-bold";
     btnSlow.className = "px-2 py-0.5 rounded bg-bgInput text-slate-300 border border-borderSubtle text-[10px] font-semibold";
   }
   const svgBox = document.getElementById("demoSvgContainer");

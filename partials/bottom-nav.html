@@ -1,23 +1,23 @@
 <!-- ==========================================
-     BARRA DE NAVEGAÇÃO INFERIOR FIXA (SIMPLIFICADA: TREINO | RELATÓRIO | MEU PERFIL)
+     BARRA DE NAVEGAÇÃO INFERIOR FLUTUANTE (TREINO | HIIT | RELATÓRIO | MEU PERFIL)
      ========================================== -->
-<nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0B0F17]/95 backdrop-blur-xl border-t border-borderSubtle px-3 py-1.5">
-  <div class="max-w-lg mx-auto grid grid-cols-4 gap-1.5">
-    <button onclick="switchTab('workout')" id="nav-workout" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-neonGreen bg-neonGreen/10 font-semibold transition">
+<nav class="app-nav fixed bottom-3 inset-x-3 max-w-lg mx-auto z-40 rounded-2xl p-1.5 mb-[env(safe-area-inset-bottom)]" aria-label="Navegação principal">
+  <div class="grid grid-cols-4 gap-1">
+    <button onclick="switchTab('workout')" id="nav-workout" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-accent bg-accent/15 ring-1 ring-accent/30 font-semibold transition">
       <i class="ph-fill ph-barbell text-xl"></i>
-      <span class="text-[11px] mt-0.5">Treino</span>
+      <span class="text-[11px]">Treino</span>
     </button>
-    <button onclick="switchTab('hiit')" id="nav-hiit" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition">
+    <button onclick="switchTab('hiit')" id="nav-hiit" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/5 font-medium transition">
       <i class="ph-fill ph-flame text-xl"></i>
-      <span class="text-[11px] mt-0.5">HIIT</span>
+      <span class="text-[11px]">HIIT</span>
     </button>
-    <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition">
+    <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/5 font-medium transition">
       <i class="ph-fill ph-chart-bar text-xl"></i>
-      <span class="text-[11px] mt-0.5">Relatório</span>
+      <span class="text-[11px]">Relatório</span>
     </button>
-    <button onclick="openOnboardingWizard(2)" id="nav-profile" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition">
+    <button onclick="openOnboardingWizard(2)" id="nav-profile" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/5 font-medium transition">
       <i class="ph-fill ph-user text-xl"></i>
-      <span class="text-[11px] mt-0.5">Meu Perfil</span>
+      <span class="text-[11px]">Meu Perfil</span>
     </button>
   </div>
 </nav>

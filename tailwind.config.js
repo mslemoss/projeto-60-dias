@@ -9,19 +9,26 @@ export default {
   theme: {
     extend: {
       colors: {
-        bgMain: "#0B0F17",
-        bgCard: "#151C28",
-        bgCardHover: "#1C2536",
-        bgInput: "#0E131D",
-        neonGreen: "#10B981",
-        neonGreenDark: "#059669",
-        neonAmber: "#F59E0B",
-        neonCyan: "#06B6D4",
-        borderSubtle: "#232F42"
+        // Cores vêm de variáveis CSS (canais RGB), definidas em main.css e sobrescritas
+        // pelo tema do usuário em core/theme.js. Assim "bg-accent/20" etc. funcionam.
+        bgMain: "rgb(var(--c-bg) / <alpha-value>)",
+        bgCard: "rgb(var(--c-card) / <alpha-value>)",
+        bgCardHover: "rgb(var(--c-card-hover) / <alpha-value>)",
+        bgInput: "rgb(var(--c-input) / <alpha-value>)",
+        borderSubtle: "rgb(var(--c-border) / <alpha-value>)",
+        accent: "rgb(var(--c-accent) / <alpha-value>)",
+        accentDark: "rgb(var(--c-accent-dark) / <alpha-value>)",
+        accent2: "rgb(var(--c-accent2) / <alpha-value>)",
+        success: "rgb(var(--c-success) / <alpha-value>)",
+        warning: "rgb(var(--c-warning) / <alpha-value>)"
       },
       fontFamily: {
-        sans: ["Inter", "sans-serif"],
-        display: ["Chakra Petch", "sans-serif"]
+        sans: ["Inter", "system-ui", "sans-serif"],
+        display: ["Manrope", "Inter", "system-ui", "sans-serif"]
+      },
+      boxShadow: {
+        glow: "0 8px 24px -8px rgb(var(--c-accent) / 0.55)",
+        card: "0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 10px 30px -18px rgb(0 0 0 / 0.8)"
       }
     }
   },

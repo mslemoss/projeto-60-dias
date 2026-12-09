@@ -31,10 +31,10 @@ export function renderWeeklyAndLastWorkoutTracker() {
   const todaySlot = dynamicSchedule[0];
 
   if (todayWorkout) {
-    mainTextEl.innerHTML = `<span class="text-neonGreen">Treino de Hoje Concluído (${todayWorkout.weekdayName})</span> • ${todayWorkout.dayTitle}`;
+    mainTextEl.innerHTML = `<span class="text-success">Treino de Hoje Concluído (${todayWorkout.weekdayName})</span> • ${todayWorkout.dayTitle}`;
     const nextTrainSlot = dynamicSchedule.slice(1).find(s => s.status === "train");
     const tomorrowSlot = dynamicSchedule[1];
-    subTextEl.innerHTML = `Duração: <strong>${todayWorkout.durationMin || 50} min</strong> • Volume: <strong>${(todayWorkout.totalVolume || 0).toLocaleString("pt-BR")} kg</strong> • Amanhã (${tomorrowSlot.fullWeek}): <strong class="${tomorrowSlot.status === "rest" ? "text-neonCyan" : "text-neonAmber"}">${tomorrowSlot.status === "rest" ? "Dia de Descanso" : tomorrowSlot.label}</strong>`;
+    subTextEl.innerHTML = `Duração: <strong>${todayWorkout.durationMin || 50} min</strong> • Volume: <strong>${(todayWorkout.totalVolume || 0).toLocaleString("pt-BR")} kg</strong> • Amanhã (${tomorrowSlot.fullWeek}): <strong class="${tomorrowSlot.status === "rest" ? "text-accent2" : "text-warning"}">${tomorrowSlot.status === "rest" ? "Dia de Descanso" : tomorrowSlot.label}</strong>`;
     suggestBox.classList.remove("hidden");
     suggestLabel.textContent = `Concluído Hoje! Próximo: ${nextTrainSlot ? `${nextTrainSlot.shortWeek} (${nextTrainSlot.label})` : "Descanso"}`;
     suggestBtn.textContent = "Ver Relatório";
@@ -44,15 +44,15 @@ export function renderWeeklyAndLastWorkoutTracker() {
     const relLabel = getRelativeDaysLabel(lastWorkout.isoDate);
     const relBadge = relLabel ? ` (${relLabel})` : "";
 
-    mainTextEl.innerHTML = `Último: <span class="text-neonGreen">${wDayName}${relBadge}</span> • ${lastWorkout.dayTitle}`;
-    subTextEl.innerHTML = `Hoje (${todaySlot.fullWeek}): <strong class="${todaySlot.status === "rest" ? "text-neonCyan" : "text-neonAmber"}">${todaySlot.status === "rest" ? "Descanso Programado pelo PDF (ou treine se preferir)" : `Dia de malhar ${todaySlot.title}`}</strong>`;
+    mainTextEl.innerHTML = `Último: <span class="text-accent">${wDayName}${relBadge}</span> • ${lastWorkout.dayTitle}`;
+    subTextEl.innerHTML = `Hoje (${todaySlot.fullWeek}): <strong class="${todaySlot.status === "rest" ? "text-accent2" : "text-warning"}">${todaySlot.status === "rest" ? "Descanso Programado pelo PDF (ou treine se preferir)" : `Dia de malhar ${todaySlot.title}`}</strong>`;
 
     suggestBox.classList.remove("hidden");
     suggestLabel.textContent = todaySlot.status === "rest" ? "Hoje: Descanso" : `Hoje: ${todaySlot.label}`;
     suggestBtn.textContent = "Ver Relatório";
     suggestBtn.onclick = () => switchTab("history");
   } else {
-    mainTextEl.innerHTML = `Começando Hoje (<span class="text-neonGreen">${todaySlot.fullWeek}</span>) • ${todaySlot.title}`;
+    mainTextEl.innerHTML = `Começando Hoje (<span class="text-accent">${todaySlot.fullWeek}</span>) • ${todaySlot.title}`;
     subTextEl.textContent = "Se você começar hoje, os dias de treino e descanso da semana já estão calculados abaixo conforme o PDF!";
     suggestBox.classList.add("hidden");
   }
@@ -64,16 +64,16 @@ export function renderWeeklyAndLastWorkoutTracker() {
     return `
       <div class="rounded-xl p-2 text-center border transition flex flex-col items-center justify-between min-h-[72px] ${
         isDone
-          ? "bg-emerald-950/60 border-neonGreen text-white shadow-sm shadow-neonGreen/20"
+          ? "bg-success/10 border-success/70 text-white"
           : slot.isToday
-          ? "bg-blue-950/50 border-[#4772FF] text-white ring-1 ring-[#4772FF]/50"
+          ? "bg-accent/15 border-accent text-white ring-1 ring-accent/50"
           : isRest
           ? "bg-bgMain/60 border-borderSubtle text-slate-400"
-          : "bg-bgInput border-neonAmber/30 text-slate-200"
+          : "bg-bgInput border-warning/30 text-slate-200"
       }" title="${slot.fullWeek} (${slot.dayNum}): ${slot.title}">
         <div class="flex items-center gap-1">
           <span class="text-[10px] font-bold uppercase ${
-            isDone ? "text-neonGreen" : slot.isToday ? "text-[#4772FF]" : isRest ? "text-slate-500" : "text-neonAmber"
+            isDone ? "text-success" : slot.isToday ? "text-accent" : isRest ? "text-slate-500" : "text-warning"
           }">
             ${slot.shortWeek}
           </span>
@@ -83,15 +83,15 @@ export function renderWeeklyAndLastWorkoutTracker() {
         <div class="my-1">
           ${
             isDone
-              ? `<i class="ph-fill ph-check-circle text-neonGreen text-base"></i>`
+              ? `<i class="ph-fill ph-check-circle text-success text-base"></i>`
               : isRest
-              ? `<i class="ph-fill ph-moon-stars text-neonCyan/80 text-sm"></i>`
-              : `<i class="ph-fill ph-barbell text-neonAmber text-sm"></i>`
+              ? `<i class="ph-fill ph-moon-stars text-accent2/80 text-sm"></i>`
+              : `<i class="ph-fill ph-barbell text-warning text-sm"></i>`
           }
         </div>
 
         <span class="text-[9px] font-display font-bold uppercase tracking-tight truncate w-full ${
-          isDone ? "text-neonGreen" : isRest ? "text-neonCyan/80" : "text-white"
+          isDone ? "text-success" : isRest ? "text-accent2/80" : "text-white"
         }">
           ${isDone ? "Feito ✓" : slot.label}
         </span>
@@ -137,12 +137,12 @@ export function updateAthleteSummaryBanner() {
     cardioText = "Cardio (Definição): 45 min (140 a 160 BPM)";
   }
   if (cardioEl) {
-    cardioEl.innerHTML = `<i class="ph-fill ph-heartbeat text-neonGreen"></i><span>${cardioText}</span>`;
+    cardioEl.innerHTML = `<i class="ph-fill ph-heartbeat text-accent"></i><span>${cardioText}</span>`;
   }
 
   if (focusBtn) {
     focusBtn.className = appState.focusMode
-      ? "flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-neonGreen/20 border border-neonGreen text-neonGreen text-xs font-bold flex items-center gap-1.5 shrink-0 transition"
-      : "flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-borderSubtle text-slate-200 hover:text-neonGreen text-xs font-bold flex items-center gap-1.5 shrink-0 transition";
+      ? "flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-accent/20 border border-accent text-accent text-xs font-bold flex items-center gap-1.5 shrink-0 transition"
+      : "flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-borderSubtle text-slate-200 hover:text-accent text-xs font-bold flex items-center gap-1.5 shrink-0 transition";
   }
 }

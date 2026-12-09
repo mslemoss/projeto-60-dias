@@ -62,7 +62,7 @@ export function renderHeaderSelectors() {
   }
   if (nextSubtitleEl) {
     if (nextPlanObj) {
-      nextSubtitleEl.innerHTML = `Faltam <strong class="text-neonGreen">${remaining} ${remaining === 1 ? "treino concluído" : "treinos concluídos"}</strong> para avançar automaticamente para <strong class="text-white">${nextPlanObj.name}</strong>. Dias sem treinar não avançam a semana sem execução!`;
+      nextSubtitleEl.innerHTML = `Faltam <strong class="text-success">${remaining} ${remaining === 1 ? "treino concluído" : "treinos concluídos"}</strong> para avançar automaticamente para <strong class="text-white">${nextPlanObj.name}</strong>. Dias sem treinar não avançam a semana sem execução!`;
     } else {
       nextSubtitleEl.innerHTML = `Você está no topo da trilha (<strong>${plan.level}</strong>)! Complete ciclos de ${reqSessions} sessões para registrar sua maestria.`;
     }
@@ -82,7 +82,7 @@ export function renderHeaderSelectors() {
       return `
       <button onclick="handleDayChange('${d.id}')" class="px-3.5 py-2 rounded-xl text-xs font-display font-bold uppercase tracking-wider shrink-0 transition flex items-center gap-1.5 ${
         active
-          ? "bg-neonGreen text-bgMain shadow-md shadow-neonGreen/20"
+          ? "bg-accent text-white shadow-md shadow-accent/20"
           : "bg-bgCard text-slate-300 border border-borderSubtle hover:border-slate-500"
       }">
         <span>${shortWorkoutTitle}</span>

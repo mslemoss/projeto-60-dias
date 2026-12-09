@@ -87,7 +87,7 @@ export function populateExerciseLoadSelector() {
 
   selectEl.innerHTML = allNames.map(name => {
     const hasData = trackedNames.includes(name);
-    return `<option value="${name}" class="bg-[#181B24]">${hasData ? "⭐ " : ""}${name}</option>`;
+    return `<option value="${name}" class="bg-bgCard">${hasData ? "⭐ " : ""}${name}</option>`;
   }).join("");
 
   if (currentVal && allNames.includes(currentVal)) {
