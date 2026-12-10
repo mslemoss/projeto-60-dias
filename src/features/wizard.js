@@ -12,6 +12,7 @@ import { getShortWorkoutName } from "../core/schedule.js";
 import { appState } from "../core/state.js";
 import { saveState } from "../core/storage.js";
 import { showToast, switchTab } from "../core/ui.js";
+import { isValidHeightCm, isValidWeightKg } from "../core/utils.js";
 import { getEntryPlanIdForLevel, getProgressionRule } from "../data/progression-rules.js";
 import { WORKOUT_MODULES } from "../data/workout-modules.js";
 import { pushStateToCloud } from "./cloud-sync.js";
@@ -431,10 +432,18 @@ export function selectWizardStartDay(dayId) {
 export function finishOnboardingWizard() {
   const newW = document.getElementById("wizWeightInput").value.trim();
   const newH = document.getElementById("wizHeightInput").value.trim();
+  if (newW && !isValidWeightKg(newW)) {
+    showToast("Informe um peso válido em kg (entre 25 e 300).", "warning");
+    return;
+  }
+  if (newH && !isValidHeightCm(newH)) {
+    showToast("Informe uma altura válida em cm (entre 100 e 250).", "warning");
+    return;
+  }
   appState.userHeight = newH;
   appState.userGoal = wizardState.goal;
 
-  if (newW && parseFloat(newW) > 0) {
+  if (newW) {
     const isFirst = !appState.weightTimeline || appState.weightTimeline.length === 0;
     recordBodyWeightInTimeline(newW, isFirst ? "Peso Inicial" : "Atualização de Perfil");
   }

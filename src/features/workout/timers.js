@@ -120,6 +120,7 @@ export function startExerciseExecutionTimer(slotId, setIndex, durationSeconds, r
     triggerVibration([300, 120, 300]);
     if (appState.activeSessionLogs[slotId] && appState.activeSessionLogs[slotId][setIndex]) {
       appState.activeSessionLogs[slotId][setIndex].done = true;
+      if (!appState.workoutSessionStartTime) appState.workoutSessionStartTime = Date.now();
       saveState();
       renderActiveWorkout();
     }

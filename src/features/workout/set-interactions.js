@@ -3,11 +3,7 @@
  */
 
 import { playTimerBeep } from "../../core/audio.js";
-import {
-  ensurePlanProgressIntegrity,
-  getActivePlan,
-  updateExerciseHistoryRecord
-} from "../../core/profile.js";
+import { ensurePlanProgressIntegrity, getActivePlan } from "../../core/profile.js";
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
@@ -54,12 +50,8 @@ export function handleSetInputChange(slotId, setIndex, field, value, cleanExerci
     });
   }
 
-  // Se já estava marcada como concluída, atualiza o histórico imediatamente
-  const currentSet = appState.activeSessionLogs[slotId][setIndex];
-  if (currentSet.done && currentSet.weight) {
-    updateExerciseHistoryRecord(cleanExerciseName, currentSet.weight, currentSet.reps);
-  }
-
+  // Recordes/histórico de carga só são gravados ao finalizar o treino (finish-session.js):
+  // gravar a cada tecla fixava erros de digitação (ex.: 1000 em vez de 100) como recorde.
   saveState();
 }
 
@@ -77,10 +69,6 @@ export function toggleSetCheck(slotId, setIndex, restSeconds, cleanExerciseName)
       appState.workoutSessionStartTime = Date.now();
     }
     playTimerBeep("check");
-    // Atualiza histórico de carga do exercício se houver peso preenchido
-    if (setItem.weight && parseFloat(setItem.weight) > 0) {
-      updateExerciseHistoryRecord(cleanExerciseName, setItem.weight, setItem.reps);
-    }
     // Dispara automaticamente o Cronômetro de Descanso
     startRestTimer(restSeconds, `Descanso: ${cleanExerciseName} (${setIndex + 1}ª Série)`);
   }

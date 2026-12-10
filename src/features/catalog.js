@@ -100,7 +100,7 @@ export function renderCatalog() {
 export function saveQuickCatalogWeight(id, exName) {
   const input = document.getElementById(`catWeight_${id}`);
   if (!input || !input.value) return;
-  updateExerciseHistoryRecord(exName, input.value, "12");
+  updateExerciseHistoryRecord(exName, input.value, "12", true);
   saveState();
   renderCatalog();
   renderActiveWorkout();

@@ -3,7 +3,7 @@
  */
 
 import { playTimerBeep } from "../../core/audio.js";
-import { getActiveDay, updateExerciseHistoryRecord } from "../../core/profile.js";
+import { getActiveDay } from "../../core/profile.js";
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
@@ -89,7 +89,6 @@ export function copyFirstSetWeightToAll(slotId, cleanExerciseName) {
     s.weight = firstWeight;
     if (firstReps) s.reps = firstReps;
   });
-  updateExerciseHistoryRecord(cleanExerciseName, firstWeight, firstReps);
   saveState();
   renderActiveWorkout();
   showToast(`Carga de ${firstWeight}kg copiada para todas as séries!`, "success");
@@ -98,16 +97,10 @@ export function copyFirstSetWeightToAll(slotId, cleanExerciseName) {
 export function bumpAllSetsWeight(slotId, deltaKg, cleanExerciseName) {
   const logs = appState.activeSessionLogs[slotId];
   if (!logs || logs.length === 0) return;
-  let lastValidW = 0;
   logs.forEach(s => {
     const cur = parseFloat(s.weight) || 0;
-    const nextW = Math.max(0, cur + deltaKg);
-    s.weight = String(nextW);
-    lastValidW = nextW;
+    s.weight = String(Math.max(0, cur + deltaKg));
   });
-  if (lastValidW > 0) {
-    updateExerciseHistoryRecord(cleanExerciseName, lastValidW, logs[0].reps);
-  }
   saveState();
   renderActiveWorkout();
   showToast(`+${deltaKg}kg aplicado em todas as séries de ${cleanExerciseName}!`, "success");
@@ -127,9 +120,6 @@ export function completeAllSetsForSlot(slotId, restSeconds, cleanExerciseName) {
   }
   logs.forEach(s => {
     s.done = nextState;
-    if (nextState && s.weight && parseFloat(s.weight) > 0) {
-      updateExerciseHistoryRecord(cleanExerciseName, s.weight, s.reps);
-    }
   });
   if (nextState) {
     playTimerBeep("check");

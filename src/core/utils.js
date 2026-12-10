@@ -11,6 +11,26 @@ export function normalizeStr(str) {
     .trim();
 }
 
+// Aceita vírgula decimal ("78,5"), comum no teclado brasileiro; parseFloat("78,5") daria 78.
+export function parseDecimal(value) {
+  return parseFloat(String(value ?? "").trim().replace(",", "."));
+}
+
+export function isValidWeightKg(value) {
+  const n = parseDecimal(value);
+  return n >= 25 && n <= 300;
+}
+
+export function isValidHeightCm(value) {
+  const n = parseDecimal(value);
+  return n >= 100 && n <= 250;
+}
+
+// Escapa texto digitado pelo usuário antes de colocá-lo em innerHTML
+export function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
 export const WEEKDAYS_FULL_PT = [
   "Domingo",
   "Segunda-feira",

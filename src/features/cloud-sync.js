@@ -9,10 +9,11 @@ import {
 } from "../core/profile.js";
 import { isAdminSession, setAdminSession } from "../core/admin-session.js";
 import { appState, setAppState } from "../core/state.js";
-import { saveState } from "../core/storage.js";
+import { persistLocal, saveState } from "../core/storage.js";
 import { applyUserTheme } from "../core/theme.js";
 import { openCustomDialog, showToast } from "../core/ui.js";
 import { GAS_URL } from "../config.js";
+import { escapeHtml, isValidHeightCm, isValidWeightKg } from "../core/utils.js";
 import { renderCatalog } from "./catalog.js";
 import { renderModulesTab } from "./modules-tab.js";
 import { renderHistoryTab } from "./report/report-tab.js";
@@ -34,6 +35,11 @@ let cloudAuth = null;
 let currentCloudUser = null;
 let isApplyingCloudUpdate = false;
 let syncDebounceTimer = null;
+// Enquanto o app confere a nuvem na abertura, nada é enviado: senão os dados locais (possivelmente
+// antigos) sobrescreveriam o que outro aparelho já salvou.
+let initialSyncPending = false;
+let pushQueuedWhilePending = false;
+let lastSyncErrorToastAt = 0;
 
 function getConfiguredGasUrl() {
   return GAS_URL;
@@ -109,7 +115,7 @@ function updateCloudAuthUI(user, statusMessage = null) {
 
   if (syncBadge) {
     syncBadge.innerHTML = `<i class="ph-fill ph-cloud-check text-success"></i><span>${
-      statusMessage || (linkedEmail ? `Nuvem: ${displayName} ✓` : "Não conectado")
+      escapeHtml(statusMessage || (linkedEmail ? `Nuvem: ${displayName} ✓` : "Não conectado"))
     }</span>`;
   }
 }
@@ -147,6 +153,15 @@ export async function pushStateToCloud(stateObj) {
         updateCloudAuthUI(currentCloudUser, "Salvo na Planilha ✓");
         return;
       }
+      // O servidor recusou (PIN inválido, bloqueio por tentativas, estado grande demais...)
+      updateCloudAuthUI(currentCloudUser, "Não salvo na Planilha");
+      if (Date.now() - lastSyncErrorToastAt > 30000) {
+        lastSyncErrorToastAt = Date.now();
+        showToast(
+          `Seus dados estão salvos só neste aparelho. A Planilha recusou: ${(resJson && resJson.error) || "erro desconhecido"}`,
+          "warning"
+        );
+      }
     } catch (err) {
       console.warn("Aviso ao sincronizar com Google Planilhas:", err);
       updateCloudAuthUI(currentCloudUser, "Salvo Localmente");
@@ -155,6 +170,10 @@ export async function pushStateToCloud(stateObj) {
 }
 
 window.syncStateToCloud = function (stateObj) {
+  if (initialSyncPending) {
+    pushQueuedWhilePending = true;
+    return;
+  }
   if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
   syncDebounceTimer = setTimeout(() => {
     pushStateToCloud(stateObj);
@@ -194,10 +213,18 @@ window.saveQuickProfileMeasures = async function () {
   const hVal = document.getElementById("quickProfileHeightInput")?.value.trim();
   const gVal = document.getElementById("quickProfileGoalSelect")?.value || "Definição";
 
+  if (wVal && !isValidWeightKg(wVal)) {
+    showToast("Informe um peso válido em kg (entre 25 e 300).", "warning");
+    return;
+  }
+  if (hVal && !isValidHeightCm(hVal)) {
+    showToast("Informe uma altura válida em cm (entre 100 e 250).", "warning");
+    return;
+  }
   if (hVal) appState.userHeight = hVal;
   appState.userGoal = gVal;
 
-  if (wVal && parseFloat(wVal) > 0) {
+  if (wVal) {
     recordBodyWeightInTimeline(wVal, "Atualização no Perfil");
   }
 
@@ -219,7 +246,6 @@ window.logoutOrSwitchAccount = function () {
       setAppState({
         onboardingDone: false,
         levelLocked: false,
-        gasWebAppUrl: GAS_URL,
         userName: "",
         cloudAccountEmail: "",
         cloudAccountKey: "",
@@ -325,13 +351,13 @@ window.handleEmailCloudSyncLogin = async function (source = "wizard") {
           userName: resJson.userName || resJson.state.userName || userName,
           cloudAccountEmail: email,
           cloudAccountKey: vaultKey,
-          gasWebAppUrl: gasUrl,
           onboardingDone: true,
           levelLocked: true
         });
         ensurePlanProgressIntegrity();
-        saveState(true);
+        persistLocal();
         isApplyingCloudUpdate = false;
+        applyUserTheme();
 
         updateCloudAuthUI(currentCloudUser, "Sincronizado da Planilha ✓");
         closeCloudLoginModal();
@@ -344,13 +370,28 @@ window.handleEmailCloudSyncLogin = async function (source = "wizard") {
         return;
       } else {
         // O USUÁRIO NÃO EXISTE NA PLANILHA (OU FOI RESETADO PELO ADMIN NA PLANILHA)!
-        // Limpa qualquer cache local antigo deste e-mail e abre as etapas de Masculino/Feminino, Peso/Altura e Nível do zero.
+        // Se o aparelho já tinha um treino configurado sem conta (uso sem nuvem ou backup importado),
+        // esses dados passam para a conta nova em vez de serem apagados.
+        if (!appState.cloudAccountEmail && appState.onboardingDone && appState.levelLocked) {
+          setIsNewUserSetupFlow(false);
+          setAppState({ ...appState, userName, cloudAccountEmail: email, cloudAccountKey: vaultKey });
+          saveState();
+          updateCloudAuthUI(currentCloudUser, "Salvando na Planilha...");
+          closeCloudLoginModal();
+          closeOnboardingWizard();
+          renderActiveWorkout();
+          renderModulesTab();
+          renderCatalog();
+          renderHistoryTab();
+          showToast(`Conta criada! Os treinos deste aparelho agora estão na sua conta, ${userName}.`, "success");
+          return;
+        }
+        // Caso contrário, limpa qualquer cache local antigo deste e-mail e abre as etapas de Masculino/Feminino, Peso/Altura e Nível do zero.
         try { localStorage.removeItem(`BALESTRIN_60D_USER_${email}`); } catch (e) {}
         setIsNewUserSetupFlow(true);
         setAppState({
           onboardingDone: false,
           levelLocked: false,
-          gasWebAppUrl: gasUrl,
           userName: userName,
           cloudAccountEmail: email,
           cloudAccountKey: vaultKey,
@@ -439,13 +480,13 @@ window.handleEmailCloudSyncLogin = async function (source = "wizard") {
 
 export async function initCloudFirebase() {
   const gasUrl = getConfiguredGasUrl();
-  appState.gasWebAppUrl = gasUrl;
   updateCloudAuthUI(null, appState.cloudAccountEmail ? `Nuvem: ${appState.userName || appState.cloudAccountEmail.split("@")[0]} ✓` : "Aguardando Login");
 
   // Se o usuário já estava logado neste aparelho, verifica na Planilha Google ao abrir o app:
   // - Se o Admin apagou a linha dele (ou limpou a coluna L JSON_Estado_Completo), reseta o aparelho na hora e abre a escolha de Gênero/Medidas/Nível!
   // - Se os dados existem na planilha, sincroniza a versão mais recente.
   if (gasUrl && appState.cloudAccountEmail && appState.cloudAccountKey && appState.onboardingDone) {
+    initialSyncPending = true;
     try {
       const savedEmail = appState.cloudAccountEmail;
       const savedName = appState.userName || savedEmail.split("@")[0];
@@ -483,7 +524,6 @@ export async function initCloudFirebase() {
           setAppState({
             onboardingDone: false,
             levelLocked: false,
-            gasWebAppUrl: gasUrl,
             userName: savedName,
             cloudAccountEmail: savedEmail,
             cloudAccountKey: savedKey,
@@ -513,12 +553,15 @@ export async function initCloudFirebase() {
           renderHistoryTab();
           openOnboardingWizard(1);
           showToast("Seu perfil foi resetado pelo administrador. Preencha seus dados iniciais novamente!", "info");
+          pushQueuedWhilePending = false; // não envia de volta o estado em branco
           return;
         }
 
+        // Vence o mais recente. O carimbo local só muda em edições reais (ver persistLocal),
+        // então um aparelho com dados antigos nunca "parece" mais novo que a nuvem.
         const cloudTime = resJson.state.updatedAtTimestamp || 0;
         const localTime = appState.updatedAtTimestamp || 0;
-        if (cloudTime >= localTime) {
+        if (cloudTime > localTime) {
           isApplyingCloudUpdate = true;
           setAppState({
             ...appState,
@@ -529,13 +572,29 @@ export async function initCloudFirebase() {
             levelLocked: true
           });
           ensurePlanProgressIntegrity();
-          saveState(true);
+          persistLocal();
           isApplyingCloudUpdate = false;
+          applyUserTheme();
           renderActiveWorkout();
+          renderModulesTab();
+          renderCatalog();
           renderHistoryTab();
+          updateCloudAuthUI(null, "Sincronizado da Planilha ✓");
+        } else if (localTime > cloudTime) {
+          // Este aparelho tem edições mais novas que a nuvem: envia depois de liberar a fila
+          pushQueuedWhilePending = true;
+        } else {
           updateCloudAuthUI(null, "Sincronizado da Planilha ✓");
         }
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn("Não foi possível conferir a Planilha ao abrir (segue com os dados locais):", e);
+    } finally {
+      initialSyncPending = false;
+      if (pushQueuedWhilePending) {
+        pushQueuedWhilePending = false;
+        pushStateToCloud(appState);
+      }
+    }
   }
 }

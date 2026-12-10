@@ -3,7 +3,7 @@
  */
 
 import { appState } from "../../core/state.js";
-import { toLocalIsoDate } from "../../core/utils.js";
+import { escapeHtml, toLocalIsoDate } from "../../core/utils.js";
 import { populateExerciseLoadSelector } from "./load-chart.js";
 import { renderWeightTimelineSection } from "./weight-timeline.js";
 
@@ -54,7 +54,7 @@ export function renderHistoryTab() {
   } else {
     sessContainer.innerHTML = workouts.map(sess => {
       const titleClean = (sess.dayTitle || "Treino").replace(/^Dia \d+\s*-\s*/i, "");
-      const timeStr = sess.timeFormatted || (sess.date && sess.date.split(" ")[1]) || "06:00 AM";
+      const timeStr = sess.timeFormatted || (sess.date && sess.date.split(" ")[1]) || "--:--";
       const dateShort = sess.shortMonthDay || (sess.date && sess.date.split(",")[0]) || "hoje";
       const durStr = sess.durationDisplay || `${sess.durationMin || 45}:00`;
       const volNum = (sess.totalVolume || 0).toLocaleString("pt-BR");
@@ -63,8 +63,8 @@ export function renderHistoryTab() {
         <div class="bg-bgCard border border-borderSubtle rounded-3xl p-4 sm:p-5 space-y-3 shadow-lg">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <h4 class="text-sm sm:text-base font-bold text-white truncate">${titleClean}</h4>
-              <span class="text-[11px] font-semibold text-accent">${sess.weekdayName || sess.dayLabel || ""} • ${sess.planName || ""}</span>
+              <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(titleClean)}</h4>
+              <span class="text-[11px] font-semibold text-accent">${escapeHtml(sess.weekdayName || sess.dayLabel || "")} • ${sess.planName || ""}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="openEditWorkoutModal('${sess.id}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-accent text-slate-300 hover:text-white flex items-center justify-center transition" title="Editar este treino passado">

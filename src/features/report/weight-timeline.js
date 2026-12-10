@@ -6,6 +6,7 @@ import { ensurePlanProgressIntegrity, recordBodyWeightInTimeline } from "../../c
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
+import { parseDecimal } from "../../core/utils.js";
 import { renderHistoryTab } from "./report-tab.js";
 import { renderActiveWorkout } from "../workout/active-workout.js";
 
@@ -31,9 +32,23 @@ export function renderWeightTimelineSection() {
     return;
   }
 
-  const firstLog = logs[0];
   const latestLog = logs[logs.length - 1];
-  const diff = Number((latestLog.weight - firstLog.weight).toFixed(1));
+  // "Últimos 30 dias": compara com a pesagem de ~30 dias antes da última (ou a primeira dentro
+  // da janela, se não houver nenhuma mais antiga).
+  const logTime = entry => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(entry.isoDate || "") || /^(\d{2})\/(\d{2})\/(\d{4})/.exec(entry.date || "");
+    if (!m) return null;
+    return entry.isoDate ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : new Date(+m[3], +m[2] - 1, +m[1]).getTime();
+  };
+  const latestTime = logTime(latestLog);
+  let baselineLog = logs[0];
+  if (latestTime !== null) {
+    const windowStart = latestTime - 30 * 24 * 60 * 60 * 1000;
+    const before = logs.filter(l => { const t = logTime(l); return t !== null && t < windowStart; });
+    const inWindow = logs.filter(l => { const t = logTime(l); return t !== null && t >= windowStart; });
+    baselineLog = before.length ? before[before.length - 1] : (inWindow[0] || logs[0]);
+  }
+  const diff = Number((latestLog.weight - baselineLog.weight).toFixed(1));
   const diffSign = diff > 0 ? `+${diff}` : `${diff}`;
 
   if (currentBigEl) currentBigEl.textContent = latestLog.weight.toFixed(1);
@@ -133,7 +148,7 @@ export function addNewBodyWeightEntry() {
     showToast("Digite o peso em kg para adicionar na linha do tempo!", "warning");
     return;
   }
-  const wVal = parseFloat(wInput.value);
+  const wVal = parseDecimal(wInput.value);
   if (isNaN(wVal) || wVal < 25 || wVal > 300) {
     showToast("Informe um peso válido em kg (ex: 78.5).", "warning");
     return;
@@ -153,9 +168,10 @@ export function addNewBodyWeightEntry() {
 export function deleteWeightTimelineEntry(entryId) {
   if (!Array.isArray(appState.weightTimeline)) return;
   appState.weightTimeline = appState.weightTimeline.filter(e => e.id !== entryId);
-  if (appState.weightTimeline.length > 0) {
-    appState.userWeight = String(appState.weightTimeline[appState.weightTimeline.length - 1].weight);
-  }
+  // Sem nenhuma pesagem, limpa o peso do perfil: senão ensurePlanProgressIntegrity recria "Peso Inicial"
+  appState.userWeight = appState.weightTimeline.length > 0
+    ? String(appState.weightTimeline[appState.weightTimeline.length - 1].weight)
+    : "";
   saveState();
   renderActiveWorkout();
   renderHistoryTab();

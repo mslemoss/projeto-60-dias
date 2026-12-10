@@ -10,9 +10,9 @@ import {
 } from "../../core/profile.js";
 import { buildDynamic7DaySchedule, getShortWorkoutName } from "../../core/schedule.js";
 import { appState } from "../../core/state.js";
-import { saveState } from "../../core/storage.js";
+import { persistLocal, saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
-import { toLocalIsoDate } from "../../core/utils.js";
+import { escapeHtml, toLocalIsoDate } from "../../core/utils.js";
 import { getProgressionRule } from "../../data/progression-rules.js";
 import { renderCardioCards } from "./cardio.js";
 import { renderHeaderSelectors } from "./header.js";
@@ -91,7 +91,7 @@ export function renderActiveWorkout() {
                   Treino de Hoje Concluído • ${wToday.weekdayName}
                 </span>
                 <h2 class="text-lg sm:text-2xl font-display font-bold text-white mt-1">
-                  Relatório do Dia: ${wToday.dayTitle}
+                  Relatório do Dia: ${escapeHtml(wToday.dayTitle)}
                 </h2>
                 <p class="text-xs text-slate-400">Finalizado às ${wToday.timeFormatted || wToday.date.split(" ")[1] || "hoje"} • ${wToday.planName}</p>
               </div>
@@ -150,7 +150,7 @@ export function renderActiveWorkout() {
         </div>
       `;
     }
-    saveState();
+    persistLocal();
     return;
   } else {
     if (summaryWrapper) summaryWrapper.classList.add("hidden");
@@ -576,7 +576,8 @@ export function renderActiveWorkout() {
     subBadge.classList.add("hidden");
   }
 
-  saveState();
+  // Render não é edição do usuário: só persiste local (ver persistLocal em storage.js)
+  persistLocal();
 }
 
 // Renderiza os Cards de Cárdio Pré-Treino (Aquecimento 5 min na Esteira) e Pós-Treino (30, 45 ou 60 min conforme o PDF)

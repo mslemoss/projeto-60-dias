@@ -92,7 +92,8 @@ export function finishWorkoutSession() {
       durationSeconds = elapsedSec;
     }
   }
-  const durationMin = Math.max(15, Math.round(durationSeconds / 60));
+  // minutos inteiros (sem arredondar para cima) + segundos restantes: o texto exibido bate com o valor
+  const durationMin = Math.max(1, Math.floor(durationSeconds / 60));
   const remSec = durationSeconds % 60;
   const durationDisplay = `${durationMin}:${String(remSec).padStart(2, "0")}`;
   appState.workoutSessionStartTime = null;
@@ -117,7 +118,7 @@ export function finishWorkoutSession() {
   const doneSessions = appState.planProgress[plan.id].completedSessions;
   const reqSessions = rule.requiredSessions;
 
-  const timeFormatted = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+  const timeFormatted = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   const shortMonthDay = now.toLocaleDateString("pt-BR", { month: "short", day: "2-digit" });
   const workoutShortName = getShortWorkoutName(day);
 

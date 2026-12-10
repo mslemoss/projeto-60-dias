@@ -6,7 +6,7 @@ import { getActivePlan } from "../../core/profile.js";
 import { buildDynamic7DaySchedule } from "../../core/schedule.js";
 import { appState } from "../../core/state.js";
 import { switchTab } from "../../core/ui.js";
-import { getRelativeDaysLabel, toLocalIsoDate } from "../../core/utils.js";
+import { escapeHtml, getRelativeDaysLabel, toLocalIsoDate } from "../../core/utils.js";
 
 export function renderWeeklyAndLastWorkoutTracker() {
   const mainTextEl = document.getElementById("lastWorkoutMainText");
@@ -31,7 +31,7 @@ export function renderWeeklyAndLastWorkoutTracker() {
   const todaySlot = dynamicSchedule[0];
 
   if (todayWorkout) {
-    mainTextEl.innerHTML = `<span class="text-success">Treino de Hoje Concluído (${todayWorkout.weekdayName})</span> • ${todayWorkout.dayTitle}`;
+    mainTextEl.innerHTML = `<span class="text-success">Treino de Hoje Concluído (${todayWorkout.weekdayName})</span> • ${escapeHtml(todayWorkout.dayTitle)}`;
     const nextTrainSlot = dynamicSchedule.slice(1).find(s => s.status === "train");
     const tomorrowSlot = dynamicSchedule[1];
     subTextEl.innerHTML = `Duração: <strong>${todayWorkout.durationMin || 50} min</strong> • Volume: <strong>${(todayWorkout.totalVolume || 0).toLocaleString("pt-BR")} kg</strong> • Amanhã (${tomorrowSlot.fullWeek}): <strong class="${tomorrowSlot.status === "rest" ? "text-accent2" : "text-warning"}">${tomorrowSlot.status === "rest" ? "Dia de Descanso" : tomorrowSlot.label}</strong>`;
@@ -44,7 +44,7 @@ export function renderWeeklyAndLastWorkoutTracker() {
     const relLabel = getRelativeDaysLabel(lastWorkout.isoDate);
     const relBadge = relLabel ? ` (${relLabel})` : "";
 
-    mainTextEl.innerHTML = `Último: <span class="text-accent">${wDayName}${relBadge}</span> • ${lastWorkout.dayTitle}`;
+    mainTextEl.innerHTML = `Último: <span class="text-accent">${wDayName}${relBadge}</span> • ${escapeHtml(lastWorkout.dayTitle)}`;
     subTextEl.innerHTML = `Hoje (${todaySlot.fullWeek}): <strong class="${todaySlot.status === "rest" ? "text-accent2" : "text-warning"}">${todaySlot.status === "rest" ? "Descanso Programado pelo PDF (ou treine se preferir)" : `Dia de malhar ${todaySlot.title}`}</strong>`;
 
     suggestBox.classList.remove("hidden");

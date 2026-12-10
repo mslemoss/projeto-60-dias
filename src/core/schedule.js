@@ -141,7 +141,11 @@ export function buildDynamic7DaySchedule(plan) {
   const schedule7Days = [];
   let simStreak = consecutiveTrainDays;
   let restPending = 0;
-  let restBlockNumber = 0; // Alterna entre 1 dia de descanso e 2 dias de descanso nos treinos AB/ABCD
+  // Alterna entre 1 e 2 dias de descanso nos treinos AB/ABCD. A fase vem do histórico (blocos de treino
+  // já concluídos e seguidos de descanso), senão o padrão recomeçaria do zero a cada abertura do app.
+  const sessionsInPlan = (appState.planProgress && appState.planProgress[plan.id] && appState.planProgress[plan.id].completedSessions) || 0;
+  let restBlockNumber = Math.max(0, Math.floor((sessionsInPlan - consecutiveTrainDays) / maxStreakBeforeRest));
+  const restDaysForBlock = n => ((numDays === 2 || numDays === 4) && n % 2 === 1 ? 2 : 1);
 
   for (let offset = 0; offset < 7; offset++) {
     const dObj = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
@@ -163,7 +167,7 @@ export function buildDynamic7DaySchedule(plan) {
         title: trainedToday.dayTitle
       });
       if (simStreak >= maxStreakBeforeRest) {
-        restPending = (numDays === 2 || numDays === 4) && restBlockNumber % 2 === 1 ? 2 : 1;
+        restPending = restDaysForBlock(restBlockNumber);
         restBlockNumber++;
         simStreak = 0;
       }
@@ -172,7 +176,8 @@ export function buildDynamic7DaySchedule(plan) {
 
     // Se já atingiu a sequência de dias de treino (ex: malhou Quinta e Sexta na Adaptação), Sábado é Descanso!
     if (offset === 0 && !trainedToday && simStreak >= maxStreakBeforeRest) {
-      restPending = 1;
+      restPending = restDaysForBlock(restBlockNumber);
+      restBlockNumber++;
       simStreak = 0;
     }
 
@@ -206,7 +211,7 @@ export function buildDynamic7DaySchedule(plan) {
       nextDayIndex = (nextDayIndex + 1) % plan.days.length;
       simStreak++;
       if (simStreak >= maxStreakBeforeRest) {
-        restPending = (numDays === 2 || numDays === 4) ? (restBlockNumber % 2 === 0 ? 1 : 2) : 1;
+        restPending = restDaysForBlock(restBlockNumber);
         restBlockNumber++;
         simStreak = 0;
       }

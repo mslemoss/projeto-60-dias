@@ -2,6 +2,7 @@
  * Navegação entre abas, diálogo de confirmação e toasts
  */
 
+import { escapeHtml } from "./utils.js";
 import { renderHiitSection } from "../features/hiit.js";
 import { renderHistoryTab } from "../features/report/report-tab.js";
 import { renderActiveWorkout } from "../features/workout/active-workout.js";
@@ -77,7 +78,7 @@ export function showToast(message, type = "success") {
   toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border-l-4 shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.success}`;
   toast.innerHTML = `
     <i class="${icons[type] || icons.success} text-lg shrink-0"></i>
-    <span>${message}</span>
+    <span>${escapeHtml(message)}</span>
   `;
   container.appendChild(toast);
 

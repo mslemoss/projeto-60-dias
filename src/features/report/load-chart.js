@@ -202,7 +202,7 @@ export function addExerciseLoadPointFromChart() {
     showToast("Informe um peso válido maior que zero.", "warning");
     return;
   }
-  updateExerciseHistoryRecord(exName, wVal, rVal);
+  updateExerciseHistoryRecord(exName, wVal, rVal, true);
   wInput.value = "";
   saveState();
   renderHistoryTab();
