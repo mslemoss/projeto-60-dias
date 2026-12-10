@@ -123,7 +123,7 @@ export function openDemoModal(exerciseName, muscleGroup = "Costas", equipName = 
     if (bisetParts.length > 1) {
       bisetBox.classList.remove("hidden");
       bisetBox.innerHTML = bisetParts.map((part, i) => `
-        <button type="button" onclick="switchDemoBisetPart(${i})" class="${i === 0 ? "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-accent text-white font-bold text-[11px] truncate transition" : "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-bgMain text-slate-300 border border-borderSubtle font-semibold text-[11px] truncate hover:text-white transition"}">
+        <button type="button" data-onclick="switchDemoBisetPart(${i})" class="${i === 0 ? "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-accent text-white font-bold text-[11px] truncate transition" : "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-bgMain text-slate-300 border border-borderSubtle font-semibold text-[11px] truncate hover:text-white transition"}">
           Bi-Set ${i + 1}: ${part}
         </button>
       `).join("");
@@ -211,7 +211,7 @@ export function switchDemoView(viewMode) {
           <!-- Thumbnail Oficial de Alta Resolução do Vídeo -->
           <img
             src="https://i.ytimg.com/vi/${ytId}/hqdefault.jpg"
-            onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22360%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%230B0F17%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2310B981%22 font-family=%22sans-serif%22 font-size=%2224%22>Demonstração de Execução</text></svg>';"
+            data-onerror="imageFallbackPlaceholder(this)"
             alt="${activeDemoExercise.name}"
             class="w-full h-full object-cover opacity-55 group-hover:scale-105 group-hover:opacity-40 transition duration-500"
           />
@@ -246,10 +246,10 @@ export function switchDemoView(viewMode) {
                 <span>Assistir no YouTube</span>
               </a>
               <button
-                onclick="forceInlineYoutubeIframe('${ytId}')"
+                data-onclick="forceInlineYoutubeIframe('${ytId}')"
                 class="px-3 py-2 rounded-xl bg-bgCard/90 hover:bg-bgCard border border-borderSubtle text-slate-300 hover:text-white font-semibold text-xs flex items-center gap-1.5 transition"
               >
-                <i class="ph ph-CornersOut text-sm text-accent2"></i>
+                <i class="ph ph-CornersOut text-sm text-accent2Fg"></i>
                 <span>Tentar Player Interno</span>
               </button>
             </div>
@@ -269,7 +269,7 @@ export function switchDemoView(viewMode) {
     vidSec.classList.add("hidden");
     bioSec.classList.remove("hidden");
     embedWrapper.innerHTML = ""; // Pausa o vídeo ao sair da aba
-    btnBio.className = "px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-accent text-accent bg-accent/10 flex items-center gap-1.5 transition";
+    btnBio.className = "px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-accent text-accentFg bg-accent/10 flex items-center gap-1.5 transition";
     btnVid.className = "px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition";
   }
 }

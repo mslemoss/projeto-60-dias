@@ -33,7 +33,7 @@
       <div id="hiitTimerClock" class="text-5xl sm:text-6xl font-display font-bold text-white tracking-wider">
         00:20
       </div>
-      <h3 id="hiitCurrentExerciseName" class="text-xl sm:text-2xl font-display font-bold text-accent">
+      <h3 id="hiitCurrentExerciseName" class="text-xl sm:text-2xl font-display font-bold text-accentFg">
         Burpee Completo
       </h3>
       <p id="hiitCurrentExerciseTip" class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
@@ -54,15 +54,15 @@
 
     <!-- Controles do Player HIIT -->
     <div class="grid grid-cols-3 gap-2 pt-2">
-      <button onclick="togglePauseHiit()" id="hiitPauseBtn" class="py-3 rounded-xl bg-bgInput border border-borderSubtle hover:border-white text-white font-display font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition">
+      <button data-onclick="togglePauseHiit()" id="hiitPauseBtn" class="py-3 rounded-xl bg-bgInput border border-borderSubtle hover:border-white text-white font-display font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition">
         <i id="hiitPauseIcon" class="ph-fill ph-pause text-base"></i>
         <span id="hiitPauseLabel">Pausar</span>
       </button>
-      <button onclick="skipHiitStep()" class="py-3 rounded-xl bg-bgInput border border-accent2/40 text-accent2 hover:bg-accent2/10 font-display font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition">
+      <button data-onclick="skipHiitStep()" class="py-3 rounded-xl bg-bgInput border border-accent2/40 text-accent2Fg hover:bg-accent2/10 font-display font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition">
         <i class="ph-bold ph-skip-forward text-base"></i>
         <span>Pular</span>
       </button>
-      <button onclick="stopHiitWorkout(false)" class="py-3 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400 hover:bg-red-500/30 font-display font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition">
+      <button data-onclick="stopHiitWorkout(false)" class="py-3 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400 hover:bg-red-500/30 font-display font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition">
         <i class="ph-bold ph-stop text-base"></i>
         <span>Encerrar</span>
       </button>
@@ -73,11 +73,11 @@
   <div id="hiitSetupContainer" class="space-y-4">
     <!-- Escolha do Modo: Tabata Clássico vs Personalizado -->
     <div class="grid grid-cols-2 gap-2 bg-bgCard p-1.5 rounded-2xl border border-borderSubtle">
-      <button onclick="setHiitMode('tabata')" id="hiitModeBtnTabata" class="py-2.5 px-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider bg-warning text-bgMain transition flex items-center justify-center gap-1.5 shadow">
+      <button data-onclick="setHiitMode('tabata')" id="hiitModeBtnTabata" class="py-2.5 px-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider bg-warning text-bgMain transition flex items-center justify-center gap-1.5 shadow">
         <i class="ph-fill ph-lightning text-base"></i>
         <span>Tabata (20s / 10s)</span>
       </button>
-      <button onclick="setHiitMode('custom')" id="hiitModeBtnCustom" class="py-2.5 px-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+      <button data-onclick="setHiitMode('custom')" id="hiitModeBtnCustom" class="py-2.5 px-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
         <i class="ph-bold ph-sliders text-base"></i>
         <span>Personalizar Tempo</span>
       </button>
@@ -100,16 +100,16 @@
       <div class="space-y-1.5">
         <label class="text-[11px] font-bold uppercase text-slate-300 block">Quantos blocos Tabata deseja fazer?</label>
         <div class="grid grid-cols-4 gap-2">
-          <button onclick="selectTabataBlocks(1)" data-tblocks="1" class="tabata-block-btn py-2.5 rounded-xl border-2 border-warning bg-warning/15 text-white font-display font-bold text-xs">
+          <button data-onclick="selectTabataBlocks(1)" data-tblocks="1" class="tabata-block-btn py-2.5 rounded-xl border-2 border-warning bg-warning/15 text-white font-display font-bold text-xs">
             1 Bloco<span class="block text-[10px] text-warning font-normal">4 min</span>
           </button>
-          <button onclick="selectTabataBlocks(2)" data-tblocks="2" class="tabata-block-btn py-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 font-display font-bold text-xs">
+          <button data-onclick="selectTabataBlocks(2)" data-tblocks="2" class="tabata-block-btn py-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 font-display font-bold text-xs">
             2 Blocos<span class="block text-[10px] text-slate-400 font-normal">8 min</span>
           </button>
-          <button onclick="selectTabataBlocks(3)" data-tblocks="3" class="tabata-block-btn py-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 font-display font-bold text-xs">
+          <button data-onclick="selectTabataBlocks(3)" data-tblocks="3" class="tabata-block-btn py-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 font-display font-bold text-xs">
             3 Blocos<span class="block text-[10px] text-slate-400 font-normal">12 min</span>
           </button>
-          <button onclick="selectTabataBlocks(4)" data-tblocks="4" class="tabata-block-btn py-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 font-display font-bold text-xs">
+          <button data-onclick="selectTabataBlocks(4)" data-tblocks="4" class="tabata-block-btn py-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 font-display font-bold text-xs">
             4 Blocos<span class="block text-[10px] text-slate-400 font-normal">16 min</span>
           </button>
         </div>
@@ -130,25 +130,25 @@
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3">
           <label class="text-[10px] font-bold uppercase text-slate-400 block">Tempo Total HIIT (min)</label>
-          <input type="number" min="1" max="60" step="1" id="hiitTotalMinutesInput" value="10" oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-accent2 rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
+          <input type="number" min="1" max="60" step="1" id="hiitTotalMinutesInput" value="10" data-oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-accent2 rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
         </div>
         <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3">
           <label class="text-[10px] font-bold uppercase text-slate-400 block">Qtd. Exercícios</label>
-          <input type="number" min="1" max="12" step="1" id="hiitExerciseCountInput" value="5" oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-accent2 rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
+          <input type="number" min="1" max="12" step="1" id="hiitExerciseCountInput" value="5" data-oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-accent2 rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
         </div>
         <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3">
-          <label class="text-[10px] font-bold uppercase text-accent block">Tempo Exercício (seg)</label>
-          <input type="number" min="5" max="3600" step="5" id="hiitWorkSecondsInput" value="30" oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-accent rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
+          <label class="text-[10px] font-bold uppercase text-accentFg block">Tempo Exercício (seg)</label>
+          <input type="number" min="5" max="3600" step="5" id="hiitWorkSecondsInput" value="30" data-oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-accent rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
         </div>
         <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3">
           <label class="text-[10px] font-bold uppercase text-warning block">Descanso (seg)</label>
-          <input type="number" min="5" max="300" step="5" id="hiitRestSecondsInput" value="30" oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-warning rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
+          <input type="number" min="5" max="300" step="5" id="hiitRestSecondsInput" value="30" data-oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-warning rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
         </div>
       </div>
 
       <!-- Aviso de Validação (Tempo do exercício não pode ser maior que o HIIT) -->
       <div id="hiitValidationFeedback" class="bg-bgMain border border-borderSubtle rounded-2xl p-3 text-xs text-slate-300 flex items-center gap-2">
-        <i class="ph-fill ph-info text-accent2 text-base shrink-0"></i>
+        <i class="ph-fill ph-info text-accent2Fg text-base shrink-0"></i>
         <span id="hiitValidationText">Resumo: 10 ciclos de 30s esforço + 30s descanso (10 min totais).</span>
       </div>
     </div>
@@ -158,11 +158,11 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm sm:text-base font-display font-bold text-white">
-            Exercícios sem Aparelhos (<span id="hiitSelectedCountLabel" class="text-accent">5</span> selecionados)
+            Exercícios sem Aparelhos (<span id="hiitSelectedCountLabel" class="text-accentFg">5</span> selecionados)
           </h3>
           <p class="text-[11px] text-slate-400">Toque para selecionar ou sortear os movimentos da sua sessão</p>
         </div>
-        <button onclick="randomizeHiitSelection()" class="px-3 py-2 rounded-xl bg-bgInput border border-accent2/40 hover:border-accent2 text-accent2 text-xs font-bold flex items-center gap-1.5 transition">
+        <button data-onclick="randomizeHiitSelection()" class="px-3 py-2 rounded-xl bg-bgInput border border-accent2/40 hover:border-accent2 text-accent2Fg text-xs font-bold flex items-center gap-1.5 transition">
           <i class="ph-bold ph-shuffle"></i>
           <span>Sortear</span>
         </button>
@@ -174,7 +174,7 @@
     </div>
 
     <!-- BOTÃO INICIAR TREINO HIIT -->
-    <button onclick="startHiitWorkout()" id="startHiitBtn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-warning to-orange-500 hover:opacity-95 text-bgMain font-display font-bold text-base uppercase tracking-wider shadow-xl shadow-warning/20 flex items-center justify-center gap-2 transition active:scale-98">
+    <button data-onclick="startHiitWorkout()" id="startHiitBtn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-warning to-orange-500 hover:opacity-95 text-bgMain font-display font-bold text-base uppercase tracking-wider shadow-xl shadow-warning/20 flex items-center justify-center gap-2 transition active:scale-98">
       <i class="ph-fill ph-play-circle text-2xl"></i>
       <span id="startHiitBtnText">Iniciar Treino HIIT Agora</span>
     </button>

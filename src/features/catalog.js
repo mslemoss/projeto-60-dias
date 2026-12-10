@@ -39,7 +39,7 @@ export function renderCatalog() {
       <div class="bg-bgCard border border-borderSubtle hover:border-slate-600 rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-lg bg-accent/15 border border-accent/30 text-accent font-display font-bold text-xs">
+            <span class="px-2.5 py-0.5 rounded-lg bg-accent/15 border border-accent/30 text-accentFg font-display font-bold text-xs">
               #${ex.id}
             </span>
             <div class="flex items-center gap-1.5">
@@ -55,8 +55,8 @@ export function renderCatalog() {
           <div class="flex items-start justify-between gap-2 mt-2">
             <h3 class="text-base font-bold text-white leading-snug">${ex.name}</h3>
             <button
-              onclick="openDemoModal('${ex.name.replace(/'/g, "\\'")}', '${ex.muscle}', '${ex.equip}')"
-              class="px-2.5 py-1 rounded-lg bg-accent2/15 hover:bg-accent2/25 text-accent2 border border-accent2/30 text-[11px] font-bold flex items-center gap-1 shrink-0 transition"
+              data-onclick="openDemoModal('${ex.name.replace(/'/g, "\\'")}', '${ex.muscle}', '${ex.equip}')"
+              class="px-2.5 py-1 rounded-lg bg-accent2/15 hover:bg-accent2/25 text-accent2Fg border border-accent2/30 text-[11px] font-bold flex items-center gap-1 shrink-0 transition"
             >
               <i class="ph-fill ph-play-circle text-sm"></i>
               <span>Ver Execução</span>
@@ -70,22 +70,23 @@ export function renderCatalog() {
           <div class="text-xs">
             ${
               hist
-                ? `<span class="text-slate-300">Última: <strong class="text-accent">${hist.lastWeight} kg</strong> (${hist.lastReps}r)</span>`
-                : `<span class="text-slate-500">Sem carga anotada</span>`
+                ? `<span class="text-slate-300">Última: <strong class="text-accentFg">${hist.lastWeight} kg</strong> (${hist.lastReps}r)</span>`
+                : `<span class="text-slate-400">Sem carga anotada</span>`
             }
           </div>
           <div class="flex items-center gap-1">
             <input
-              type="number"
-              step="0.5"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
               placeholder="kg"
               id="catWeight_${ex.id}"
               value="${hist ? hist.lastWeight : ""}"
               class="w-16 bg-bgInput border border-borderSubtle focus:border-accent rounded-lg px-2 py-1 text-xs text-center font-bold text-white outline-none"
             />
             <button
-              onclick="saveQuickCatalogWeight(${ex.id}, '${ex.name.replace(/'/g, "\\'")}')"
-              class="px-2.5 py-1 rounded-lg bg-accent/20 hover:bg-accent text-accent hover:text-bgMain text-xs font-bold transition"
+              data-onclick="saveQuickCatalogWeight(${ex.id}, '${ex.name.replace(/'/g, "\\'")}')"
+              class="px-2.5 py-1 rounded-lg bg-accent/20 hover:bg-accent text-accentFg hover:text-bgMain text-xs font-bold transition"
               title="Salvar carga atual deste exercício"
             >
               Salvar

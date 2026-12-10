@@ -19,6 +19,9 @@ export default {
         accent: "rgb(var(--c-accent) / <alpha-value>)",
         accentDark: "rgb(var(--c-accent-dark) / <alpha-value>)",
         accent2: "rgb(var(--c-accent2) / <alpha-value>)",
+        // Versões de destaque para TEXTO (ajustadas ao contraste do fundo; ver src/core/color.js)
+        accentFg: "rgb(var(--c-accent-fg) / <alpha-value>)",
+        accent2Fg: "rgb(var(--c-accent2-fg) / <alpha-value>)",
         success: "rgb(var(--c-success) / <alpha-value>)",
         warning: "rgb(var(--c-warning) / <alpha-value>)"
       },

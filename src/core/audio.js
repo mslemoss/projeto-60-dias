@@ -69,7 +69,7 @@ export function updateSoundUI() {
   const btn = document.getElementById("soundToggleBtn");
   if (!icon) return;
   if (appState.soundEnabled) {
-    icon.className = "ph-fill ph-speaker-high text-base text-accent";
+    icon.className = "ph-fill ph-speaker-high text-base text-accentFg";
     if (label) label.textContent = "Som";
     if (btn) btn.classList.remove("opacity-60");
   } else {

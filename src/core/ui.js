@@ -17,13 +17,14 @@ export function switchTab(tabId) {
     const sec = document.getElementById(`tab-${t}`);
     const navBtn = document.getElementById(`nav-${t}`);
     if (!sec || !navBtn) return;
+    navBtn.setAttribute("aria-current", t === targetTab ? "page" : "false");
     if (t === targetTab) {
       sec.classList.remove("hidden");
       navBtn.className = t === "history"
-        ? "nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl font-semibold transition text-accent bg-accent/15 ring-1 ring-accent/30"
+        ? "nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl font-semibold transition text-accentFg bg-accent/15 ring-1 ring-accent/30"
         : t === "hiit"
         ? "nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl font-semibold transition text-warning bg-warning/15 ring-1 ring-warning/30"
-        : "nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl font-semibold transition text-accent bg-accent/15 ring-1 ring-accent/30";
+        : "nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl font-semibold transition text-accentFg bg-accent/15 ring-1 ring-accent/30";
     } else {
       sec.classList.add("hidden");
       navBtn.className = "nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/5 font-medium transition";
@@ -71,7 +72,7 @@ export function showToast(message, type = "success") {
   };
   const icons = {
     success: "ph-fill ph-check-circle text-success",
-    info: "ph-fill ph-info text-accent2",
+    info: "ph-fill ph-info text-accent2Fg",
     warning: "ph-fill ph-warning text-warning"
   };
 

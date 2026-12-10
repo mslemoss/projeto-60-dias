@@ -8,11 +8,12 @@ import {
   recordBodyWeightInTimeline,
   updateGenderButtonsUI
 } from "../core/profile.js";
+import { callAction } from "../core/dom-actions.js";
 import { getShortWorkoutName } from "../core/schedule.js";
 import { appState } from "../core/state.js";
 import { saveState } from "../core/storage.js";
 import { showToast, switchTab } from "../core/ui.js";
-import { isValidHeightCm, isValidWeightKg } from "../core/utils.js";
+import { isValidHeightCm, isValidWeightKg, parseDecimal } from "../core/utils.js";
 import { getEntryPlanIdForLevel, getProgressionRule } from "../data/progression-rules.js";
 import { WORKOUT_MODULES } from "../data/workout-modules.js";
 import { pushStateToCloud } from "./cloud-sync.js";
@@ -82,7 +83,7 @@ function renderWizardWeekdaysSelector() {
   box.innerHTML = WEEKDAY_MINI_LABELS.map((lbl, idx) => {
     const isSel = wizardState.selectedWeekdays.includes(idx);
     return `
-      <button type="button" onclick="toggleWizardWeekday(${idx})" class="py-2 rounded-xl border text-[11px] font-bold transition ${
+      <button type="button" data-onclick="toggleWizardWeekday(${idx})" class="py-2 rounded-xl border text-[11px] font-bold transition ${
         isSel
           ? "border-accent bg-accent text-white shadow"
           : "border-borderSubtle bg-bgMain text-slate-300 hover:border-slate-500"
@@ -130,7 +131,7 @@ export function renderProfileWeekdaysSelector() {
   box.innerHTML = WEEKDAY_MINI_LABELS.map((lbl, idx) => {
     const isSel = currentDays.includes(idx);
     return `
-      <button type="button" onclick="toggleProfileWeekday(${idx})" class="py-2 rounded-xl border text-[11px] font-bold transition ${
+      <button type="button" data-onclick="toggleProfileWeekday(${idx})" class="py-2 rounded-xl border text-[11px] font-bold transition ${
         isSel
           ? "border-accent bg-accent text-white shadow"
           : "border-borderSubtle bg-bgMain text-slate-300 hover:border-slate-500"
@@ -171,7 +172,7 @@ export function toggleProfileWeekday(dayIndex) {
 export function openOnboardingWizard(startStep = 0) {
   // Se o usuário já existe e já concluiu o cadastro inicial, nunca mais exibe as telas de Masculino/Feminino ou Nível: abre apenas o modal rápido de Perfil/Medidas!
   if (appState.onboardingDone && appState.levelLocked && appState.cloudAccountEmail && !isNewUserSetupFlow) {
-    handleGoogleAuthAction();
+    callAction("handleGoogleAuthAction");
     return;
   }
   // Se ainda não fez login, força sempre começar no Passo 0 (Login na Planilha)
@@ -211,14 +212,10 @@ export function closeOnboardingWizard() {
 }
 
 async function handleWizardGoogleLogin() {
-  if (typeof window.handleGoogleAuthAction === "function") {
-    await window.handleGoogleAuthAction();
-    // Se após o login na nuvem os dados já vieram preenchidos, fecha o wizard; senão avança para o Passo 1
-    if (appState.onboardingDone && appState.levelLocked) {
-      closeOnboardingWizard();
-    } else {
-      goToWizardStep(1);
-    }
+  await callAction("handleGoogleAuthAction");
+  // Se após o login na nuvem os dados já vieram preenchidos, fecha o wizard; senão avança para o Passo 1
+  if (appState.onboardingDone && appState.levelLocked) {
+    closeOnboardingWizard();
   } else {
     goToWizardStep(1);
   }
@@ -306,15 +303,15 @@ export function selectWizardGoal(goal) {
     const btn = document.getElementById(elId);
     if (!btn) return;
     btn.className = gKey === goal
-      ? "wiz-goal-btn p-2.5 rounded-xl border border-accent bg-accent/15 text-accent text-xs font-bold text-center transition"
+      ? "wiz-goal-btn p-2.5 rounded-xl border border-accent bg-accent/15 text-accentFg text-xs font-bold text-center transition"
       : "wiz-goal-btn p-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 text-xs font-bold text-center transition";
   });
   updateWizardBmiPreview();
 }
 
 export function updateWizardBmiPreview() {
-  const w = parseFloat(document.getElementById("wizWeightInput").value);
-  const h = parseFloat(document.getElementById("wizHeightInput").value);
+  const w = parseDecimal(document.getElementById("wizWeightInput").value);
+  const h = parseDecimal(document.getElementById("wizHeightInput").value);
   wizardState.weight = w > 0 ? String(w) : "";
   wizardState.height = h > 0 ? String(h) : "";
 
@@ -328,7 +325,7 @@ export function updateWizardBmiPreview() {
     else if (bmi >= 25 && bmi < 30) status = "Sobrepeso / Recomposição Corporal";
     else if (bmi >= 30) status = "Foco em Redução de % de Gordura";
 
-    bmiText.innerHTML = `Peso: <span class="text-accent">${w} kg</span> • Altura: <span class="text-accent2">${h} cm</span> • IMC: <span class="text-warning">${bmi}</span> (${status})`;
+    bmiText.innerHTML = `Peso: <span class="text-accentFg">${w} kg</span> • Altura: <span class="text-accent2Fg">${h} cm</span> • IMC: <span class="text-warning">${bmi}</span> (${status})`;
   } else {
     bmiText.textContent = "Informe seu peso (kg) e altura (cm) para calcular seu perfil.";
   }
@@ -385,7 +382,7 @@ function renderWizardPlansList() {
     return `
       <button
         type="button"
-        onclick="selectWizardStartDay('${d.id}')"
+        data-onclick="selectWizardStartDay('${d.id}')"
         class="w-full px-3 py-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
           isSel
             ? "border-accent bg-accent/15 text-white"
@@ -403,7 +400,7 @@ function renderWizardPlansList() {
   container.innerHTML = `
     <div class="p-4 rounded-2xl border-2 border-accent bg-accent/10 text-left space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs sm:text-sm font-display font-bold text-accent flex items-center gap-1.5">
+        <span class="text-xs sm:text-sm font-display font-bold text-accentFg flex items-center gap-1.5">
           <i class="ph-fill ph-play-circle text-base"></i>
           Ficha de Entrada: ${plan.name}
         </span>
@@ -413,7 +410,7 @@ function renderWizardPlansList() {
       </div>
       <p class="text-xs text-slate-300">${plan.description}</p>
       <div class="pt-2 border-t border-borderSubtle/60 flex items-center justify-between text-[11px] text-slate-300">
-        <span><i class="ph-fill ph-arrow-circle-right text-accent2"></i> Próxima evolução automática:</span>
+        <span><i class="ph-fill ph-arrow-circle-right text-accent2Fg"></i> Próxima evolução automática:</span>
         <strong class="text-white">${nextPlan ? nextPlan.name : "Ciclo Máximo Avançado PRO"}</strong>
       </div>
     </div>

@@ -6,7 +6,7 @@ import { getActivePlan } from "../../core/profile.js";
 import { buildDynamic7DaySchedule } from "../../core/schedule.js";
 import { appState } from "../../core/state.js";
 import { switchTab } from "../../core/ui.js";
-import { escapeHtml, getRelativeDaysLabel, toLocalIsoDate } from "../../core/utils.js";
+import { escapeHtml, getRelativeDaysLabel, parseDecimal, toLocalIsoDate } from "../../core/utils.js";
 
 export function renderWeeklyAndLastWorkoutTracker() {
   const mainTextEl = document.getElementById("lastWorkoutMainText");
@@ -34,7 +34,7 @@ export function renderWeeklyAndLastWorkoutTracker() {
     mainTextEl.innerHTML = `<span class="text-success">Treino de Hoje Concluído (${todayWorkout.weekdayName})</span> • ${escapeHtml(todayWorkout.dayTitle)}`;
     const nextTrainSlot = dynamicSchedule.slice(1).find(s => s.status === "train");
     const tomorrowSlot = dynamicSchedule[1];
-    subTextEl.innerHTML = `Duração: <strong>${todayWorkout.durationMin || 50} min</strong> • Volume: <strong>${(todayWorkout.totalVolume || 0).toLocaleString("pt-BR")} kg</strong> • Amanhã (${tomorrowSlot.fullWeek}): <strong class="${tomorrowSlot.status === "rest" ? "text-accent2" : "text-warning"}">${tomorrowSlot.status === "rest" ? "Dia de Descanso" : tomorrowSlot.label}</strong>`;
+    subTextEl.innerHTML = `Duração: <strong>${todayWorkout.durationMin || 50} min</strong> • Volume: <strong>${(todayWorkout.totalVolume || 0).toLocaleString("pt-BR")} kg</strong> • Amanhã (${tomorrowSlot.fullWeek}): <strong class="${tomorrowSlot.status === "rest" ? "text-accent2Fg" : "text-warning"}">${tomorrowSlot.status === "rest" ? "Dia de Descanso" : tomorrowSlot.label}</strong>`;
     suggestBox.classList.remove("hidden");
     suggestLabel.textContent = `Concluído Hoje! Próximo: ${nextTrainSlot ? `${nextTrainSlot.shortWeek} (${nextTrainSlot.label})` : "Descanso"}`;
     suggestBtn.textContent = "Ver Relatório";
@@ -44,15 +44,15 @@ export function renderWeeklyAndLastWorkoutTracker() {
     const relLabel = getRelativeDaysLabel(lastWorkout.isoDate);
     const relBadge = relLabel ? ` (${relLabel})` : "";
 
-    mainTextEl.innerHTML = `Último: <span class="text-accent">${wDayName}${relBadge}</span> • ${escapeHtml(lastWorkout.dayTitle)}`;
-    subTextEl.innerHTML = `Hoje (${todaySlot.fullWeek}): <strong class="${todaySlot.status === "rest" ? "text-accent2" : "text-warning"}">${todaySlot.status === "rest" ? "Descanso Programado pelo PDF (ou treine se preferir)" : `Dia de malhar ${todaySlot.title}`}</strong>`;
+    mainTextEl.innerHTML = `Último: <span class="text-accentFg">${wDayName}${relBadge}</span> • ${escapeHtml(lastWorkout.dayTitle)}`;
+    subTextEl.innerHTML = `Hoje (${todaySlot.fullWeek}): <strong class="${todaySlot.status === "rest" ? "text-accent2Fg" : "text-warning"}">${todaySlot.status === "rest" ? "Descanso Programado pelo PDF (ou treine se preferir)" : `Dia de malhar ${todaySlot.title}`}</strong>`;
 
     suggestBox.classList.remove("hidden");
     suggestLabel.textContent = todaySlot.status === "rest" ? "Hoje: Descanso" : `Hoje: ${todaySlot.label}`;
     suggestBtn.textContent = "Ver Relatório";
     suggestBtn.onclick = () => switchTab("history");
   } else {
-    mainTextEl.innerHTML = `Começando Hoje (<span class="text-accent">${todaySlot.fullWeek}</span>) • ${todaySlot.title}`;
+    mainTextEl.innerHTML = `Começando Hoje (<span class="text-accentFg">${todaySlot.fullWeek}</span>) • ${todaySlot.title}`;
     subTextEl.textContent = "Se você começar hoje, os dias de treino e descanso da semana já estão calculados abaixo conforme o PDF!";
     suggestBox.classList.add("hidden");
   }
@@ -73,11 +73,11 @@ export function renderWeeklyAndLastWorkoutTracker() {
       }" title="${slot.fullWeek} (${slot.dayNum}): ${slot.title}">
         <div class="flex items-center gap-1">
           <span class="text-[10px] font-bold uppercase ${
-            isDone ? "text-success" : slot.isToday ? "text-accent" : isRest ? "text-slate-500" : "text-warning"
+            isDone ? "text-success" : slot.isToday ? "text-accentFg" : isRest ? "text-slate-400" : "text-warning"
           }">
             ${slot.shortWeek}
           </span>
-          <span class="text-[9px] text-slate-500">${slot.dayNum}</span>
+          <span class="text-[9px] text-slate-400">${slot.dayNum}</span>
         </div>
 
         <div class="my-1">
@@ -85,13 +85,13 @@ export function renderWeeklyAndLastWorkoutTracker() {
             isDone
               ? `<i class="ph-fill ph-check-circle text-success text-base"></i>`
               : isRest
-              ? `<i class="ph-fill ph-moon-stars text-accent2/80 text-sm"></i>`
+              ? `<i class="ph-fill ph-moon-stars text-accent2Fg/80 text-sm"></i>`
               : `<i class="ph-fill ph-barbell text-warning text-sm"></i>`
           }
         </div>
 
         <span class="text-[9px] font-display font-bold uppercase tracking-tight truncate w-full ${
-          isDone ? "text-success" : isRest ? "text-accent2/80" : "text-white"
+          isDone ? "text-success" : isRest ? "text-accent2Fg/80" : "text-white"
         }">
           ${isDone ? "Feito ✓" : slot.label}
         </span>
@@ -112,8 +112,8 @@ export function updateAthleteSummaryBanner() {
   const headerChip = document.getElementById("headerUserStatsChip");
   const focusBtn = document.getElementById("focusModeBtn");
 
-  const w = parseFloat(appState.userWeight);
-  const h = parseFloat(appState.userHeight);
+  const w = parseDecimal(appState.userWeight);
+  const h = parseDecimal(appState.userHeight);
   let bmiInfo = "";
   if (w > 0 && h > 0) {
     const bmi = (w / Math.pow(h / 100, 2)).toFixed(1);
@@ -137,12 +137,12 @@ export function updateAthleteSummaryBanner() {
     cardioText = "Cardio (Definição): 45 min (140 a 160 BPM)";
   }
   if (cardioEl) {
-    cardioEl.innerHTML = `<i class="ph-fill ph-heartbeat text-accent"></i><span>${cardioText}</span>`;
+    cardioEl.innerHTML = `<i class="ph-fill ph-heartbeat text-accentFg"></i><span>${cardioText}</span>`;
   }
 
   if (focusBtn) {
     focusBtn.className = appState.focusMode
-      ? "flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-accent/20 border border-accent text-accent text-xs font-bold flex items-center gap-1.5 shrink-0 transition"
-      : "flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-borderSubtle text-slate-200 hover:text-accent text-xs font-bold flex items-center gap-1.5 shrink-0 transition";
+      ? "flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-accent/20 border border-accent text-accentFg text-xs font-bold flex items-center gap-1.5 shrink-0 transition"
+      : "flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-borderSubtle text-slate-200 hover:text-accentFg text-xs font-bold flex items-center gap-1.5 shrink-0 transition";
   }
 }

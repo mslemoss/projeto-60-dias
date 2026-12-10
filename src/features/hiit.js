@@ -61,7 +61,7 @@ export function renderHiitSection() {
   grid.innerHTML = HIIT_BODYWEIGHT_EXERCISES.map(ex => {
     const isSel = hiitConfig.selectedIds.includes(ex.id);
     return `
-      <div onclick="toggleHiitExercise('${ex.id}')" class="cursor-pointer p-3.5 rounded-2xl border transition flex items-start justify-between gap-2.5 ${
+      <div data-onclick="toggleHiitExercise('${ex.id}')" class="cursor-pointer p-3.5 rounded-2xl border transition flex items-start justify-between gap-2.5 ${
         isSel
           ? "bg-warning/15 border-warning text-white shadow"
           : "bg-bgInput border-borderSubtle hover:border-slate-500 text-slate-300"
@@ -69,13 +69,13 @@ export function renderHiitSection() {
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 flex-wrap">
             <strong class="text-xs sm:text-sm font-bold text-white">${ex.name}</strong>
-            <span class="text-[9px] px-1.5 py-0.5 rounded bg-bgMain text-accent2 border border-borderSubtle font-bold uppercase">${ex.level}</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-bgMain text-accent2Fg border border-borderSubtle font-bold uppercase">${ex.level}</span>
           </div>
           <span class="text-[10px] text-warning font-semibold block mt-0.5">${ex.focus}</span>
           <p class="text-[11px] text-slate-400 mt-1 leading-snug">${ex.tip}</p>
         </div>
         <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-          isSel ? "bg-warning text-bgMain" : "bg-bgMain border border-borderSubtle text-slate-600"
+          isSel ? "bg-warning text-bgMain" : "bg-bgMain border border-borderSubtle text-slate-400"
         }">
           <i class="ph-bold ph-check text-xs"></i>
         </div>
@@ -348,14 +348,14 @@ function renderHiitPlayerUI() {
     card.className = "bg-gradient-to-br from-bgCard via-bgCard to-accent/10 border-2 border-accent rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4";
     badge.className = "px-3 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-accent text-white";
     bar.className = "h-full bg-accent transition-all duration-200";
-    exName.className = "text-xl sm:text-2xl font-display font-bold text-accent";
+    exName.className = "text-xl sm:text-2xl font-display font-bold text-accentFg";
     exName.textContent = step.exercise.name;
     exTip.textContent = step.exercise.tip;
   } else if (step.type === "rest") {
     card.className = "bg-gradient-to-br from-bgCard via-bgCard to-accent2/10 border-2 border-accent2 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4";
     badge.className = "px-3 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-accent2 text-bgMain";
     bar.className = "h-full bg-accent2 transition-all duration-200";
-    exName.className = "text-xl sm:text-2xl font-display font-bold text-accent2";
+    exName.className = "text-xl sm:text-2xl font-display font-bold text-accent2Fg";
     exName.textContent = "Respire e Recupere";
     exTip.textContent = `Próximo movimento: ${step.exercise.name}`;
   } else {

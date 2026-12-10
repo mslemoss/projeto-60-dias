@@ -1,7 +1,7 @@
 <!-- ==========================================
      WIZARD PASSO A PASSO DE CONFIGURAÇÃO INICIAL (4 ETAPAS COM LOGIN NO PASSO 1)
      ========================================== -->
-<div id="onboardingWizardModal" class="fixed inset-0 z-50 bg-bgMain/95 backdrop-blur-xl hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+<div id="onboardingWizardModal" data-no-escape role="dialog" aria-modal="true" aria-label="Configuração inicial" class="fixed inset-0 z-50 bg-bgMain/95 backdrop-blur-xl hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
   <div class="bg-bgCard border border-borderSubtle rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl space-y-6 my-auto">
     <!-- Topo do Wizard com Barra de Passos -->
     <div class="space-y-3">
@@ -10,11 +10,11 @@
           <span class="w-8 h-8 rounded-xl bg-accent text-white font-display font-bold flex items-center justify-center text-sm">
             <i class="ph-fill ph-lightning"></i>
           </span>
-          <span class="text-xs font-bold uppercase tracking-wider text-accent" id="wizardStepIndicator">
+          <span class="text-xs font-bold uppercase tracking-wider text-accentFg" id="wizardStepIndicator">
             Passo 1 de 4 • Conta & Nuvem
           </span>
         </div>
-        <button onclick="closeOnboardingWizard()" id="wizardCloseBtn" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-bgInput border border-borderSubtle">
+        <button data-onclick="closeOnboardingWizard()" id="wizardCloseBtn" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-bgInput border border-borderSubtle">
           <span>Fechar</span>
           <i class="ph-bold ph-x"></i>
         </button>
@@ -40,7 +40,7 @@
       </div>
 
       <div class="bg-bgInput border border-accent2/40 rounded-2xl p-5 space-y-4 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-accent2/15 border border-accent2/30 text-accent2 flex items-center justify-center text-3xl mx-auto">
+        <div class="w-14 h-14 rounded-2xl bg-accent2/15 border border-accent2/30 text-accent2Fg flex items-center justify-center text-3xl mx-auto">
           <i class="ph-fill ph-cloud-arrow-up"></i>
         </div>
         <div class="space-y-1">
@@ -79,7 +79,7 @@
               class="w-full bg-bgMain border border-borderSubtle focus:border-accent2 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
             />
           </div>
-          <button onclick="handleEmailCloudSyncLogin('wizard')" class="w-full py-3.5 px-5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition">
+          <button data-onclick="handleEmailCloudSyncLogin('wizard')" class="w-full py-3.5 px-5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition">
             <i class="ph-bold ph-cloud-check text-lg"></i>
             <span>Entrar / Recuperar Meus Treinos da Nuvem</span>
           </button>
@@ -90,9 +90,9 @@
           <label class="cursor-pointer text-warning hover:underline font-semibold flex items-center gap-1">
             <i class="ph-bold ph-upload-simple"></i>
             <span>Importar arquivo Backup (.JSON)</span>
-            <input type="file" accept=".json,application/json" onchange="importBackupFromFile(event); closeOnboardingWizard();" class="hidden" />
+            <input type="file" accept=".json,application/json" data-onchange="importBackupFromFile(event); closeOnboardingWizard();" class="hidden" aria-label="Importar backup (.json)" />
           </label>
-          <button onclick="goToWizardStep(1)" class="hidden text-slate-300 hover:text-white font-semibold items-center gap-1">
+          <button data-onclick="goToWizardStep(1)" class="hidden text-slate-300 hover:text-white font-semibold items-center gap-1">
             <span>Primeiro acesso sem nuvem</span>
             <i class="ph-bold ph-arrow-right"></i>
           </button>
@@ -112,12 +112,12 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-        <button onclick="selectWizardGender('Masculino')" id="wizGenderCardMasc" class="p-5 rounded-2xl border-2 border-accent bg-accent/10 text-left transition flex flex-col justify-between gap-3 group">
+        <button data-onclick="selectWizardGender('Masculino')" id="wizGenderCardMasc" class="p-5 rounded-2xl border-2 border-accent bg-accent/10 text-left transition flex flex-col justify-between gap-3 group">
           <div class="flex items-center justify-between">
             <div class="w-12 h-12 rounded-2xl bg-accent text-white flex items-center justify-center text-2xl shadow-lg">
               <i class="ph-bold ph-gender-male"></i>
             </div>
-            <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-accent/20 text-accent">Padrão Masculino</span>
+            <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-accent/20 text-accentFg">Padrão Masculino</span>
           </div>
           <div>
             <h3 class="text-lg font-display font-bold text-white">Treino Masculino</h3>
@@ -127,7 +127,7 @@
           </div>
         </button>
 
-        <button onclick="selectWizardGender('Feminino')" id="wizGenderCardFem" class="p-5 rounded-2xl border-2 border-borderSubtle bg-bgInput hover:border-pink-500/60 text-left transition flex flex-col justify-between gap-3 group">
+        <button data-onclick="selectWizardGender('Feminino')" id="wizGenderCardFem" class="p-5 rounded-2xl border-2 border-borderSubtle bg-bgInput hover:border-pink-500/60 text-left transition flex flex-col justify-between gap-3 group">
           <div class="flex items-center justify-between">
             <div class="w-12 h-12 rounded-2xl bg-pink-500/20 text-pink-400 flex items-center justify-center text-2xl">
               <i class="ph-bold ph-gender-female"></i>
@@ -144,10 +144,10 @@
       </div>
 
       <div class="pt-2 flex items-center justify-between gap-2">
-        <button onclick="goToWizardStep(0)" class="px-4 py-3 rounded-xl bg-bgInput border border-borderSubtle text-slate-300 text-xs font-bold flex items-center gap-1.5">
+        <button data-onclick="goToWizardStep(0)" class="px-4 py-3 rounded-xl bg-bgInput border border-borderSubtle text-slate-300 text-xs font-bold flex items-center gap-1.5">
           <i class="ph-bold ph-arrow-left"></i> Voltar
         </button>
-        <button onclick="goToWizardStep(2)" class="px-6 py-3.5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-accent/20">
+        <button data-onclick="goToWizardStep(2)" class="px-6 py-3.5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-accent/20">
           <span>Continuar para Medidas</span>
           <i class="ph-bold ph-arrow-right"></i>
         </button>
@@ -168,13 +168,12 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="bg-bgInput border border-borderSubtle rounded-2xl p-4">
           <label class="text-xs font-bold text-slate-300 uppercase flex items-center gap-1.5">
-            <i class="ph-fill ph-scales text-accent"></i> Peso Atual (kg)
+            <i class="ph-fill ph-scales text-accentFg"></i> Peso Atual (kg)
           </label>
           <input
-            type="number"
-            step="0.1"
+            type="text" inputmode="decimal" autocomplete="off"
             id="wizWeightInput"
-            oninput="updateWizardBmiPreview()"
+            data-oninput="updateWizardBmiPreview()"
             placeholder="Ex: 78.5"
             class="mt-2 w-full bg-bgMain border border-borderSubtle focus:border-accent rounded-xl px-4 py-3 text-lg font-display font-bold text-white outline-none"
           />
@@ -182,13 +181,13 @@
 
         <div class="bg-bgInput border border-borderSubtle rounded-2xl p-4">
           <label class="text-xs font-bold text-slate-300 uppercase flex items-center gap-1.5">
-            <i class="ph-fill ph-ruler text-accent2"></i> Altura (cm)
+            <i class="ph-fill ph-ruler text-accent2Fg"></i> Altura (cm)
           </label>
           <input
             type="number"
             step="1"
             id="wizHeightInput"
-            oninput="updateWizardBmiPreview()"
+            data-oninput="updateWizardBmiPreview()"
             placeholder="Ex: 175"
             class="mt-2 w-full bg-bgMain border border-borderSubtle focus:border-accent rounded-xl px-4 py-3 text-lg font-display font-bold text-white outline-none"
           />
@@ -199,13 +198,13 @@
       <div class="space-y-1.5">
         <label class="text-xs font-bold text-slate-300 uppercase">Objetivo Principal da Fase:</label>
         <div class="grid grid-cols-3 gap-2">
-          <button onclick="selectWizardGoal('Ganho de Massa')" id="wizGoalMassa" class="wiz-goal-btn p-2.5 rounded-xl border border-accent bg-accent/15 text-accent text-xs font-bold text-center transition">
+          <button data-onclick="selectWizardGoal('Ganho de Massa')" id="wizGoalMassa" class="wiz-goal-btn p-2.5 rounded-xl border border-accent bg-accent/15 text-accentFg text-xs font-bold text-center transition">
             💪 Ganho de Massa
           </button>
-          <button onclick="selectWizardGoal('Definição')" id="wizGoalDef" class="wiz-goal-btn p-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 text-xs font-bold text-center transition">
+          <button data-onclick="selectWizardGoal('Definição')" id="wizGoalDef" class="wiz-goal-btn p-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 text-xs font-bold text-center transition">
             🔥 Definição (15-20% BF)
           </button>
-          <button onclick="selectWizardGoal('Emagrecimento')" id="wizGoalEmag" class="wiz-goal-btn p-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 text-xs font-bold text-center transition">
+          <button data-onclick="selectWizardGoal('Emagrecimento')" id="wizGoalEmag" class="wiz-goal-btn p-2.5 rounded-xl border border-borderSubtle bg-bgInput text-slate-300 text-xs font-bold text-center transition">
             ⚡ Secar (+21% BF)
           </button>
         </div>
@@ -214,7 +213,7 @@
       <!-- Preview de IMC + Prescrição de Cardio da Ficha -->
       <div id="wizBmiPreviewCard" class="bg-bgMain border border-borderSubtle rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-accent2 block">Diagnóstico Rápido & Cardio da Ficha</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-accent2Fg block">Diagnóstico Rápido & Cardio da Ficha</span>
           <p id="wizBmiText" class="text-xs sm:text-sm font-bold text-white mt-0.5">
             Preencha seu peso e altura acima
           </p>
@@ -225,10 +224,10 @@
       </div>
 
       <div class="pt-2 flex items-center justify-between gap-2">
-        <button onclick="goToWizardStep(1)" class="px-4 py-3 rounded-xl bg-bgInput border border-borderSubtle text-slate-300 text-xs font-bold flex items-center gap-1.5">
+        <button data-onclick="goToWizardStep(1)" class="px-4 py-3 rounded-xl bg-bgInput border border-borderSubtle text-slate-300 text-xs font-bold flex items-center gap-1.5">
           <i class="ph-bold ph-arrow-left"></i> Voltar
         </button>
-        <button onclick="goToWizardStep(3)" class="px-6 py-3.5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-sm uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-accent/20">
+        <button data-onclick="goToWizardStep(3)" class="px-6 py-3.5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-sm uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-accent/20">
           <span>Escolher Meu Nível</span>
           <i class="ph-bold ph-arrow-right"></i>
         </button>
@@ -257,22 +256,22 @@
 
       <!-- Botões de Nível Inicial -->
       <div id="wizardLevelButtonsContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <button onclick="selectWizardLevel('Adaptação')" data-wizlevel="Adaptação" class="wiz-lvl-btn p-3 rounded-xl border border-borderSubtle bg-bgInput text-left transition">
-          <span class="text-[10px] uppercase font-bold text-accent2 block">Nível 1</span>
+        <button data-onclick="selectWizardLevel('Adaptação')" data-wizlevel="Adaptação" class="wiz-lvl-btn p-3 rounded-xl border border-borderSubtle bg-bgInput text-left transition">
+          <span class="text-[10px] uppercase font-bold text-accent2Fg block">Nível 1</span>
           <strong class="text-xs sm:text-sm text-white font-display">Adaptação</strong>
           <span class="text-[10px] text-slate-400 block mt-0.5">Começando do zero (2 semanas / 6 treinos)</span>
         </button>
-        <button onclick="selectWizardLevel('Iniciante')" data-wizlevel="Iniciante" class="wiz-lvl-btn p-3 rounded-xl border border-accent bg-accent/15 text-left transition">
-          <span class="text-[10px] uppercase font-bold text-accent block">Nível 2</span>
+        <button data-onclick="selectWizardLevel('Iniciante')" data-wizlevel="Iniciante" class="wiz-lvl-btn p-3 rounded-xl border border-accent bg-accent/15 text-left transition">
+          <span class="text-[10px] uppercase font-bold text-accentFg block">Nível 2</span>
           <strong class="text-xs sm:text-sm text-white font-display">Iniciante</strong>
           <span class="text-[10px] text-slate-300 block mt-0.5">1 a 6 meses (Começa no Iniciante 01)</span>
         </button>
-        <button onclick="selectWizardLevel('Intermediário')" data-wizlevel="Intermediário" class="wiz-lvl-btn p-3 rounded-xl border border-borderSubtle bg-bgInput text-left transition">
+        <button data-onclick="selectWizardLevel('Intermediário')" data-wizlevel="Intermediário" class="wiz-lvl-btn p-3 rounded-xl border border-borderSubtle bg-bgInput text-left transition">
           <span class="text-[10px] uppercase font-bold text-warning block">Nível 3</span>
           <strong class="text-xs sm:text-sm text-white font-display">Intermediário</strong>
           <span class="text-[10px] text-slate-400 block mt-0.5">+6 meses (Começa no Interm. 01/04)</span>
         </button>
-        <button onclick="selectWizardLevel('Avançado')" data-wizlevel="Avançado" class="wiz-lvl-btn p-3 rounded-xl border border-borderSubtle bg-bgInput text-left transition">
+        <button data-onclick="selectWizardLevel('Avançado')" data-wizlevel="Avançado" class="wiz-lvl-btn p-3 rounded-xl border border-borderSubtle bg-bgInput text-left transition">
           <span class="text-[10px] uppercase font-bold text-red-400 block">Nível 4</span>
           <strong class="text-xs sm:text-sm text-white font-display">Avançado PRO</strong>
           <span class="text-[10px] text-slate-400 block mt-0.5">+1 ano intenso (RIR 0 / Rest-Pause)</span>
@@ -286,12 +285,12 @@
         <div id="wizardWeekdaysSelectorBox" class="bg-bgInput border border-borderSubtle rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-[11px] font-bold uppercase text-accent2 block">Seus Dias de Treino na Semana</span>
+              <span class="text-[11px] font-bold uppercase text-accent2Fg block">Seus Dias de Treino na Semana</span>
               <p id="wizardWeekdaysHint" class="text-[11px] text-slate-300 mt-0.5 leading-snug">
                 Para o nível Adaptação você vai precisar de 4 dias na semana (ex: 2 seguidos, descansa 1, 2 seguidos, descansa 2). Quais serão esses dias?
               </p>
             </div>
-            <span id="wizardWeekdaysCountBadge" class="px-2 py-0.5 rounded-lg bg-accent/15 border border-accent/40 text-accent text-[10px] font-bold shrink-0">
+            <span id="wizardWeekdaysCountBadge" class="px-2 py-0.5 rounded-lg bg-accent/15 border border-accent/40 text-accentFg text-[10px] font-bold shrink-0">
               4/4 dias
             </span>
           </div>
@@ -306,10 +305,10 @@
       </div>
 
       <div class="pt-2 flex items-center justify-between gap-2">
-        <button onclick="goToWizardStep(2)" class="px-4 py-3 rounded-xl bg-bgInput border border-borderSubtle text-slate-300 text-xs font-bold flex items-center gap-1.5">
+        <button data-onclick="goToWizardStep(2)" class="px-4 py-3 rounded-xl bg-bgInput border border-borderSubtle text-slate-300 text-xs font-bold flex items-center gap-1.5">
           <i class="ph-bold ph-arrow-left"></i> Voltar
         </button>
-        <button onclick="finishOnboardingWizard()" class="px-6 py-3.5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-sm uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-accent/25">
+        <button data-onclick="finishOnboardingWizard()" class="px-6 py-3.5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-sm uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-accent/25">
           <i class="ph-bold ph-lock-key text-lg"></i>
           <span id="wizardFinishBtnText">Confirmar Nível & Trancar Trilha</span>
         </button>

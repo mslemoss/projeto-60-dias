@@ -39,6 +39,8 @@ export function handleDayChange(newDayId) {
 
 export function handleSetInputChange(slotId, setIndex, field, value, cleanExerciseName) {
   if (!appState.activeSessionLogs[slotId]) return;
+  // Carga: só dígitos e separador decimal (o campo é texto para aceitar a vírgula do teclado brasileiro)
+  if (field === "weight") value = String(value).replace(/[^0-9.,]/g, "");
   appState.activeSessionLogs[slotId][setIndex][field] = value;
 
   // Se o usuário digitou o peso na 1ª série e as próximas estão vazias, preenche automaticamente para agilizar no celular

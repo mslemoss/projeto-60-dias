@@ -49,5 +49,10 @@ import "./features/pwa.js";
 import "./features/admin-audit.js";
 import "./app.js";
 
-// Handlers inline do HTML (onclick="...")
+// Ações chamadas pelo HTML (data-onclick="...") e o ouvinte único que as dispara
 import "./expose-globals.js";
+import { installDialogA11y } from "./core/a11y.js";
+import { installDomActions } from "./core/dom-actions.js";
+
+installDomActions();
+installDialogA11y();

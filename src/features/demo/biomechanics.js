@@ -778,7 +778,7 @@ export function buildBiomechanicsSVG(pattern, exName) {
     const safeAlt = String(exName || pattern || "Exercício").replace(/"/g, "&quot;");
     return `
       <div class="w-full flex flex-col items-center justify-center gap-1">
-        <img src="${gifUrl}" alt="${safeAlt}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-[205px] object-contain rounded-xl bg-white p-1.5 shadow-inner" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" />
+        <img src="${gifUrl}" alt="${safeAlt}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-[205px] object-contain rounded-xl bg-white p-1.5 shadow-inner" data-onerror="imageFailedShowNext(this)" />
         <div class="hidden w-full">${svgMarkup}</div>
         <span class="text-[10px] text-slate-400 font-semibold">GIF animado • ${gifUrl.includes("gymvisual.com") ? "gymvisual.com" : "gifdotreino.com"}</span>
       </div>

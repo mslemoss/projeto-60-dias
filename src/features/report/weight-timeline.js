@@ -27,7 +27,7 @@ export function renderWeightTimelineSection() {
   if (logs.length === 0) {
     if (currentBigEl) currentBigEl.textContent = appState.userWeight || "--";
     if (diff30El) diff30El.innerHTML = `Últimos 30 dias: <span class="text-slate-400">Sem registros</span>`;
-    chartEl.innerHTML = `<p class="text-xs text-slate-500">Digite seu peso e toque em REGISTRAR para gerar o gráfico.</p>`;
+    chartEl.innerHTML = `<p class="text-xs text-slate-400">Digite seu peso e toque em REGISTRAR para gerar o gráfico.</p>`;
     if (listEl) listEl.innerHTML = "";
     return;
   }
@@ -53,7 +53,7 @@ export function renderWeightTimelineSection() {
 
   if (currentBigEl) currentBigEl.textContent = latestLog.weight.toFixed(1);
   if (diff30El) {
-    diff30El.innerHTML = `Últimos 30 dias <span class="text-accent font-bold ml-1">${diff <= 0 ? "▾" : "▴"} ${diffSign}</span>`;
+    diff30El.innerHTML = `Últimos 30 dias <span class="text-accentFg font-bold ml-1">${diff <= 0 ? "▾" : "▴"} ${diffSign}</span>`;
   }
 
   // Gráfico de Área Azul com Balão de Destaque no Ponto Atual
@@ -133,7 +133,7 @@ export function renderWeightTimelineSection() {
     listEl.innerHTML = [...logs].reverse().map(entry => `
       <div class="bg-bgMain border border-borderSubtle rounded-xl p-2 flex items-center justify-between text-xs">
         <span class="text-white font-bold">${entry.weight} kg <span class="text-slate-400 font-normal">em ${entry.date}</span></span>
-        <button onclick="deleteWeightTimelineEntry('${entry.id}')" class="text-slate-500 hover:text-red-400">
+        <button data-onclick="deleteWeightTimelineEntry('${entry.id}')" class="text-slate-400 hover:text-red-400" aria-label="Excluir esta pesagem">
           <i class="ph ph-trash"></i>
         </button>
       </div>
@@ -168,6 +168,7 @@ export function addNewBodyWeightEntry() {
 export function deleteWeightTimelineEntry(entryId) {
   if (!Array.isArray(appState.weightTimeline)) return;
   appState.weightTimeline = appState.weightTimeline.filter(e => e.id !== entryId);
+  appState.deletedWeightIds = [...(appState.deletedWeightIds || []), entryId].slice(-300); // lápide para o merge
   // Sem nenhuma pesagem, limpa o peso do perfil: senão ensurePlanProgressIntegrity recria "Peso Inicial"
   appState.userWeight = appState.weightTimeline.length > 0
     ? String(appState.weightTimeline[appState.weightTimeline.length - 1].weight)

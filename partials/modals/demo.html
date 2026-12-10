@@ -1,28 +1,28 @@
 <!-- ==========================================
      MODAL DE DEMONSTRAÇÃO BIOMECÂNICA E VÍDEO
      ========================================== -->
-<div id="demoModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+<div id="demoModal" role="dialog" aria-modal="true" aria-label="Demonstração do exercício" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
   <div class="bg-bgCard border border-borderSubtle rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
     <div class="flex items-start justify-between gap-2">
       <div>
         <div class="flex flex-wrap items-center gap-1.5 mb-1">
-          <span id="demoModalBadgeMuscle" class="px-2 py-0.5 rounded bg-accent/15 text-accent text-[10px] font-bold uppercase">Músculo</span>
+          <span id="demoModalBadgeMuscle" class="px-2 py-0.5 rounded bg-accent/15 text-accentFg text-[10px] font-bold uppercase">Músculo</span>
           <span id="demoModalBadgeEquip" class="px-2 py-0.5 rounded bg-bgInput text-slate-300 text-[10px] font-semibold">Aparelho</span>
-          <span id="demoModalBadgePattern" class="px-2 py-0.5 rounded bg-accent2/15 text-accent2 text-[10px] font-semibold">Padrão</span>
+          <span id="demoModalBadgePattern" class="px-2 py-0.5 rounded bg-accent2/15 text-accent2Fg text-[10px] font-semibold">Padrão</span>
         </div>
         <h3 id="demoModalTitle" class="text-lg sm:text-xl font-display font-bold text-white">Execução do Exercício</h3>
       </div>
-      <button onclick="closeDemoModal()" class="w-8 h-8 rounded-xl bg-bgInput border border-borderSubtle text-slate-400 hover:text-white flex items-center justify-center">
+      <button data-onclick="closeDemoModal()" class="w-8 h-8 rounded-xl bg-bgInput border border-borderSubtle text-slate-400 hover:text-white flex items-center justify-center" aria-label="Fechar">
         <i class="ph-bold ph-x"></i>
       </button>
     </div>
 
     <div id="demoBisetSwitcher" class="hidden flex flex-wrap items-center gap-1.5 bg-bgInput border border-borderSubtle rounded-xl p-1.5"></div>
     <div class="flex items-center gap-2 border-b border-borderSubtle">
-      <button id="demoTabBtnBio" onclick="switchDemoView('biomechanics')" class="px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-accent text-accent bg-accent/10 flex items-center gap-1.5 transition">
+      <button id="demoTabBtnBio" data-onclick="switchDemoView('biomechanics')" class="px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-accent text-accentFg bg-accent/10 flex items-center gap-1.5 transition">
         <i class="ph-fill ph-person-simple-run"></i> Simulador 2D & Técnica
       </button>
-      <button id="demoTabBtnVideo" onclick="switchDemoView('video')" class="px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition">
+      <button id="demoTabBtnVideo" data-onclick="switchDemoView('video')" class="px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition">
         <i class="ph-fill ph-youtube-logo text-red-500"></i> Vídeo da Metodologia
       </button>
     </div>
@@ -34,17 +34,17 @@
           <div id="demoSvgContainer" class="w-full h-48 flex items-center justify-center"></div>
           <div class="flex items-center gap-2 mt-2">
             <span class="text-[10px] text-slate-400">Cadência:</span>
-            <button id="bioSpeedNormal" onclick="setBioSpeed('normal')" class="px-2 py-0.5 rounded bg-accent text-white text-[10px] font-bold">Normal (2-1-2)</button>
-            <button id="bioSpeedSlow" onclick="setBioSpeed('slow')" class="px-2 py-0.5 rounded bg-bgInput text-slate-300 border border-borderSubtle text-[10px] font-semibold">Controlada (3-1-1)</button>
+            <button id="bioSpeedNormal" data-onclick="setBioSpeed('normal')" class="px-2 py-0.5 rounded bg-accent text-white text-[10px] font-bold">Normal (2-1-2)</button>
+            <button id="bioSpeedSlow" data-onclick="setBioSpeed('slow')" class="px-2 py-0.5 rounded bg-bgInput text-slate-300 border border-borderSubtle text-[10px] font-semibold">Controlada (3-1-1)</button>
           </div>
         </div>
         <div class="space-y-2.5 text-xs">
           <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
-            <span class="text-[10px] font-bold uppercase text-accent block">Músculo Alvo Primário</span>
+            <span class="text-[10px] font-bold uppercase text-accentFg block">Músculo Alvo Primário</span>
             <strong id="demoPrimaryMuscle" class="text-white"></strong>
           </div>
           <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
-            <span class="text-[10px] font-bold uppercase text-accent2 block">Sinergistas / Estabilizadores</span>
+            <span class="text-[10px] font-bold uppercase text-accent2Fg block">Sinergistas / Estabilizadores</span>
             <span id="demoSecondaryMuscle" class="text-slate-300"></span>
           </div>
           <div class="bg-bgInput border border-warning/30 rounded-xl p-3">
@@ -56,11 +56,11 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
         <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
-          <strong class="text-accent2 block mb-1">1. Posição Inicial (Setup)</strong>
+          <strong class="text-accent2Fg block mb-1">1. Posição Inicial (Setup)</strong>
           <p id="demoStepSetup" class="text-slate-300"></p>
         </div>
         <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
-          <strong class="text-accent block mb-1">2. Fase Concêntrica (Subida/Pico)</strong>
+          <strong class="text-accentFg block mb-1">2. Fase Concêntrica (Subida/Pico)</strong>
           <p id="demoStepConcentric" class="text-slate-300"></p>
         </div>
         <div class="bg-bgInput border border-borderSubtle rounded-xl p-3">
@@ -78,14 +78,14 @@
     <div id="demoViewVideo" class="hidden space-y-3">
       <div class="flex items-center justify-between text-xs">
         <span id="demoVideoSourceBadge" class="text-slate-400 font-semibold">Vídeo Verificado • YouTube</span>
-        <button onclick="toggleCustomVideoInput()" class="text-accent2 hover:underline font-bold">Trocar Link</button>
+        <button data-onclick="toggleCustomVideoInput()" class="text-accent2Fg hover:underline font-bold">Trocar Link</button>
       </div>
 
       <div id="customVideoEditorBox" class="hidden bg-bgInput border border-borderSubtle rounded-xl p-3 space-y-2">
         <input type="text" id="customVideoUrlInput" placeholder="Cole o link do vídeo do YouTube..." class="w-full bg-bgMain border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white outline-none" />
         <div class="flex items-center gap-2">
-          <button onclick="saveCustomVideoForExercise()" class="px-3 py-1.5 rounded-lg bg-accent text-white font-bold text-xs">Salvar Vídeo</button>
-          <button onclick="resetCustomVideoForExercise()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs">Restaurar Padrão</button>
+          <button data-onclick="saveCustomVideoForExercise()" class="px-3 py-1.5 rounded-lg bg-accent text-white font-bold text-xs">Salvar Vídeo</button>
+          <button data-onclick="resetCustomVideoForExercise()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs">Restaurar Padrão</button>
         </div>
       </div>
 

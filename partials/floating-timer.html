@@ -6,7 +6,7 @@
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-accent/20 border border-accent/40 flex flex-col items-center justify-center shrink-0">
-          <span id="timerStatusLabel" class="text-[8px] uppercase font-bold text-accent leading-none">Descanso</span>
+          <span id="timerStatusLabel" class="text-[8px] uppercase font-bold text-accentFg leading-none">Descanso</span>
           <span id="timerDisplayFormatted" class="font-display font-bold text-sm text-white leading-tight">01:00</span>
         </div>
         <div class="min-w-0">
@@ -18,12 +18,12 @@
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <button onclick="adjustTimer(-15)" class="px-2 py-1.5 rounded-lg bg-bgInput border border-borderSubtle text-[10px] font-bold text-slate-300 hover:text-white">-15s</button>
-        <button onclick="adjustTimer(15)" class="px-2 py-1.5 rounded-lg bg-bgInput border border-borderSubtle text-[10px] font-bold text-accent hover:text-white">+15s</button>
-        <button onclick="togglePauseTimer()" class="w-8 h-8 rounded-lg bg-bgInput border border-borderSubtle text-white flex items-center justify-center">
+        <button data-onclick="adjustTimer(-15)" class="px-2 py-1.5 rounded-lg bg-bgInput border border-borderSubtle text-[10px] font-bold text-slate-300 hover:text-white">-15s</button>
+        <button data-onclick="adjustTimer(15)" class="px-2 py-1.5 rounded-lg bg-bgInput border border-borderSubtle text-[10px] font-bold text-accentFg hover:text-white">+15s</button>
+        <button data-onclick="togglePauseTimer()" class="w-8 h-8 rounded-lg bg-bgInput border border-borderSubtle text-white flex items-center justify-center" aria-label="Pausar ou retomar o cronômetro">
           <i id="timerPauseIcon" class="ph-fill ph-pause text-base"></i>
         </button>
-        <button onclick="stopTimer()" class="w-8 h-8 rounded-lg bg-red-500/20 border border-red-500/40 text-red-400 flex items-center justify-center">
+        <button data-onclick="stopTimer()" class="w-8 h-8 rounded-lg bg-red-500/20 border border-red-500/40 text-red-400 flex items-center justify-center" aria-label="Parar o cronômetro">
           <i class="ph-bold ph-x text-sm"></i>
         </button>
       </div>

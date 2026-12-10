@@ -1,5 +1,12 @@
 /**
  * Sincronização multiusuário com Google Planilhas
+ *
+ * Regras (ver também src/core/merge-state.js e apps-script/Code.gs):
+ *  - Abrir o app confere a nuvem ANTES de enviar qualquer coisa; dados dos dois lados são UNIDOS.
+ *  - Todo envio leva o carimbo da última versão da nuvem que este aparelho viu (baseTimestamp):
+ *    se outro aparelho salvou depois, o servidor devolve conflict, o app une e reenvia.
+ *  - Sem rede (ou servidor ocupado) o envio é repetido sozinho, com intervalos crescentes, ao
+ *    voltar a conexão e ao voltar para o app.
  */
 
 import {
@@ -8,12 +15,14 @@ import {
   recordBodyWeightInTimeline
 } from "../core/profile.js";
 import { isAdminSession, setAdminSession } from "../core/admin-session.js";
+import { differsFromCloud, mergeStates } from "../core/merge-state.js";
+import { buildLegacyVaultKey, derivePinKeyV2 } from "../core/pin-hash.js";
 import { appState, setAppState } from "../core/state.js";
 import { persistLocal, saveState } from "../core/storage.js";
 import { applyUserTheme } from "../core/theme.js";
 import { openCustomDialog, showToast } from "../core/ui.js";
-import { GAS_URL } from "../config.js";
 import { escapeHtml, isValidHeightCm, isValidWeightKg } from "../core/utils.js";
+import { callCloud, isCloudConfigured, isRetryableCloudError, retryDelaySeconds } from "./cloud-api.js";
 import { renderCatalog } from "./catalog.js";
 import { renderModulesTab } from "./modules-tab.js";
 import { renderHistoryTab } from "./report/report-tab.js";
@@ -30,8 +39,6 @@ import { renderActiveWorkout } from "./workout/active-workout.js";
  * 16. MOTOR MULTI-USUÁRIO GOOGLE PLANILHAS (INTEGRADO E TRANSPARENTE)
  *************************************************************************/
 
-let cloudDb = null;
-let cloudAuth = null;
 let currentCloudUser = null;
 let isApplyingCloudUpdate = false;
 let syncDebounceTimer = null;
@@ -40,21 +47,92 @@ let syncDebounceTimer = null;
 let initialSyncPending = false;
 let pushQueuedWhilePending = false;
 let lastSyncErrorToastAt = 0;
+let pushInFlight = false;
+let pushAgain = false;
+let needsRetry = false;
+// Só vira true depois de conferir a nuvem neste aparelho (login ou abertura do app). Antes disso nada é
+// enviado: sem ter visto a nuvem, um envio poderia sobrescrever dados de outro aparelho.
+let cloudSyncReady = false;
+// A conta já migrou para o PIN forte e este aparelho só tem a chave antiga: só um novo login resolve
+let needsRelogin = false;
+let retryAttempt = 0;
+let retryTimer = null;
 
-function getConfiguredGasUrl() {
-  return GAS_URL;
+// Carimbo da última versão da nuvem que ESTE aparelho viu (por conta)
+const baseTsKey = email => `p60_cloud_base_ts:${email}`;
+function getBaseTs(email) {
+  try {
+    const v = Number(localStorage.getItem(baseTsKey(email)));
+    return Number.isFinite(v) && v > 0 ? v : undefined;
+  } catch (e) {
+    return undefined;
+  }
+}
+function setBaseTs(email, ts) {
+  try {
+    if (Number(ts) > 0) localStorage.setItem(baseTsKey(email), String(ts));
+    else localStorage.removeItem(baseTsKey(email));
+  } catch (e) {}
 }
 
-function buildCloudVaultKey(email, pin) {
-  const cleanEmail = String(email || "").trim().toLowerCase().replace(/[^a-z0-9@._-]/g, "");
-  const cleanPin = String(pin || "").trim();
-  let hash = 5381;
-  const combined = `${cleanEmail}::balestrin60d::${cleanPin}`;
-  for (let i = 0; i < combined.length; i++) {
-    hash = (hash * 33) ^ combined.charCodeAt(i);
+function blankState(extra = {}) {
+  return {
+    onboardingDone: false,
+    levelLocked: false,
+    userName: "",
+    cloudAccountEmail: "",
+    cloudAccountKey: "",
+    cloudAccountKeyV2: "",
+    genderProfile: "Masculino",
+    userWeight: "",
+    userHeight: "",
+    userGoal: "Definição",
+    weightTimeline: [],
+    focusMode: false,
+    collapsedSlots: {},
+    activePlanId: "inic_01",
+    activeDayId: "d1",
+    planProgress: {},
+    soundEnabled: true,
+    substitutions: {},
+    customVideos: {},
+    activeSessionLogs: {},
+    exerciseHistory: {},
+    exerciseLoadHistory: {},
+    completedWorkouts: [],
+    deletedWorkoutIds: [],
+    deletedWeightIds: [],
+    workoutSessionStartTime: null,
+    reviewTodayAnyway: false,
+    updatedAtTimestamp: Date.now(),
+    ...extra
+  };
+}
+
+function accountParams(state = appState) {
+  return {
+    email: state.cloudAccountEmail,
+    userName: state.userName,
+    key: state.cloudAccountKey,
+    keyV2: state.cloudAccountKeyV2
+  };
+}
+
+// Aplica um estado inteiro (vindo da nuvem ou de um merge) e redesenha as telas
+function applyAndRender(newState) {
+  isApplyingCloudUpdate = true;
+  try {
+    setAppState(newState);
+    ensurePlanProgressIntegrity();
+    persistLocal();
+  } finally {
+    isApplyingCloudUpdate = false;
   }
-  const safeEmailPrefix = cleanEmail.replace(/[^a-z0-9]/g, "_").slice(0, 28);
-  return `vault_${safeEmailPrefix}_${(hash >>> 0).toString(16)}`;
+  applyUserTheme();
+  renderActiveWorkout();
+  renderModulesTab();
+  renderCatalog();
+  renderHistoryTab();
 }
 
 function updateCloudAuthUI(user, statusMessage = null) {
@@ -86,7 +164,7 @@ function updateCloudAuthUI(user, statusMessage = null) {
     if (histTitle) histTitle.textContent = `Atleta Conectado: ${displayName} (${linkedEmail})`;
     if (histBadge) {
       histBadge.textContent = "Salvo na Planilha";
-      histBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-accent/20 text-accent border border-accent/30";
+      histBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-accent/20 text-accentFg border border-accent/30";
     }
     if (histDesc) {
       histDesc.textContent = "Todos os seus treinos, cargas, evolução por exercício e registros de peso ficam salvos automaticamente na Planilha Google.";
@@ -100,7 +178,7 @@ function updateCloudAuthUI(user, statusMessage = null) {
     }
   } else {
     if (topBtnText) topBtnText.textContent = "Entrar Google";
-    if (topBtnIcon) topBtnIcon.className = "ph-fill ph-cloud-arrow-up text-accent2 text-sm";
+    if (topBtnIcon) topBtnIcon.className = "ph-fill ph-cloud-arrow-up text-accent2Fg text-sm";
     if (histTitle) histTitle.textContent = "Sincronização Automática na Nuvem";
     if (histBtnLabel) histBtnLabel.textContent = "Entrar na Conta";
     if (loggedInPanel) loggedInPanel.classList.add("hidden");
@@ -125,49 +203,123 @@ export async function pushStateToCloud(stateObj) {
 
   if (stateObj.cloudAccountEmail) {
     try {
-      localStorage.setItem(
-        `BALESTRIN_60D_USER_${stateObj.cloudAccountEmail}`,
-        JSON.stringify(stateObj)
-      );
+      localStorage.setItem(`BALESTRIN_60D_USER_${stateObj.cloudAccountEmail}`, JSON.stringify(stateObj));
     } catch (e) {}
   }
 
-  const gasUrl = getConfiguredGasUrl();
-  if (gasUrl && stateObj.cloudAccountEmail && stateObj.cloudAccountKey) {
-    try {
-      updateCloudAuthUI(currentCloudUser, "Salvando na Planilha...");
-      const resp = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "save",
-          email: stateObj.cloudAccountEmail,
-          userName: stateObj.userName || stateObj.cloudAccountEmail.split("@")[0],
-          pinHash: stateObj.cloudAccountKey,
-          state: stateObj
-        }),
-        redirect: "follow"
-      });
-      const resJson = await resp.json();
-      if (resJson && resJson.ok) {
+  if (!isCloudConfigured() || !stateObj.cloudAccountEmail || !stateObj.cloudAccountKey) return;
+  if (needsRelogin) return;
+  if (!cloudSyncReady) {
+    scheduleRetry(); // ainda não conferiu a nuvem (ex.: abriu sem internet): confere primeiro, depois envia
+    return;
+  }
+  if (pushInFlight) {
+    pushAgain = true; // há edição nova durante o envio: manda de novo quando terminar
+    return;
+  }
+
+  pushInFlight = true;
+  const email = stateObj.cloudAccountEmail;
+  try {
+    updateCloudAuthUI(currentCloudUser, "Salvando na Planilha...");
+    for (let round = 0; round < 3; round++) {
+      const state = appState;
+      const sentTs = state.updatedAtTimestamp;
+      const res = await callCloud("save", { ...accountParams(state), state, baseTimestamp: getBaseTs(email) });
+
+      if (res && res.ok) {
+        setBaseTs(email, sentTs);
+        needsRetry = false;
+        retryAttempt = 0;
         updateCloudAuthUI(currentCloudUser, "Salvo na Planilha ✓");
         return;
       }
-      // O servidor recusou (PIN inválido, bloqueio por tentativas, estado grande demais...)
-      updateCloudAuthUI(currentCloudUser, "Não salvo na Planilha");
-      if (Date.now() - lastSyncErrorToastAt > 30000) {
-        lastSyncErrorToastAt = Date.now();
-        showToast(
-          `Seus dados estão salvos só neste aparelho. A Planilha recusou: ${(resJson && resJson.error) || "erro desconhecido"}`,
-          "warning"
-        );
+      if (res && res.conflict && res.state) {
+        // Outro aparelho salvou depois: une os dois estados e envia o resultado
+        const merged = mergeStates(appState, res.state);
+        merged.updatedAtTimestamp = Date.now();
+        setBaseTs(email, res.state.updatedAtTimestamp);
+        applyAndRender(merged);
+        showToast("Dados de outro aparelho foram unidos aos deste. Nada foi perdido.", "info");
+        continue;
       }
-    } catch (err) {
-      console.warn("Aviso ao sincronizar com Google Planilhas:", err);
-      updateCloudAuthUI(currentCloudUser, "Salvo Localmente");
+      handleSaveRefusal(res);
+      return;
+    }
+    scheduleRetry(); // conflitos em sequência: tenta de novo mais tarde
+  } catch (err) {
+    console.warn("Sem conexão com a Planilha (vai tentar de novo):", err);
+    updateCloudAuthUI(currentCloudUser, "Salvo neste aparelho (sem conexão)");
+    scheduleRetry();
+  } finally {
+    pushInFlight = false;
+    if (pushAgain) {
+      pushAgain = false;
+      pushStateToCloud(appState);
     }
   }
 }
+
+function handleSaveRefusal(res) {
+  if (res && res.code === "NEED_V2") {
+    needsRelogin = true;
+    needsRetry = false;
+    updateCloudAuthUI(currentCloudUser, "Entre novamente para sincronizar");
+    showToast(res.error || "Entre novamente com e-mail e PIN para continuar sincronizando.", "warning");
+    return;
+  }
+  if (isRetryableCloudError(res)) {
+    updateCloudAuthUI(currentCloudUser, "Servidor ocupado, tentando de novo...");
+    scheduleRetry();
+    return;
+  }
+  // PIN inválido, bloqueio por tentativas, estado grande demais...: repetir não resolve
+  updateCloudAuthUI(currentCloudUser, "Não salvo na Planilha");
+  if (Date.now() - lastSyncErrorToastAt > 30000) {
+    lastSyncErrorToastAt = Date.now();
+    showToast(
+      `Seus dados estão salvos só neste aparelho. A Planilha recusou: ${(res && res.error) || "erro desconhecido"}`,
+      "warning"
+    );
+  }
+}
+
+function scheduleRetry() {
+  needsRetry = true;
+  if (retryTimer) return;
+  const delayMs = retryDelaySeconds(retryAttempt++) * 1000;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    if (needsRetry) runRetry();
+  }, delayMs);
+}
+
+function runRetry() {
+  if (cloudSyncReady) {
+    pushStateToCloud(appState);
+    return;
+  }
+  // Primeiro confere a nuvem (une os dados); o envio pendente sai ao final dessa conferência
+  needsRetry = true;
+  initCloudFirebase().then(() => {
+    if (cloudSyncReady && needsRetry) pushStateToCloud(appState);
+  });
+}
+
+function retryNow() {
+  if (!needsRetry || initialSyncPending) return;
+  if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
+  retryAttempt = 0;
+  runRetry();
+}
+
+window.addEventListener("online", retryNow);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") retryNow();
+});
 
 window.syncStateToCloud = function (stateObj) {
   if (initialSyncPending) {
@@ -180,12 +332,12 @@ window.syncStateToCloud = function (stateObj) {
   }, 500);
 };
 
-window.forceCloudSyncNow = async function () {
+export async function forceCloudSyncNow() {
   await pushStateToCloud(appState);
   showToast("Treinos, pesos e relatório sincronizados na Planilha Google!", "success");
-};
+}
 
-window.handleGoogleAuthAction = function () {
+export function handleGoogleAuthAction() {
   const emailInput = document.getElementById("modalCloudEmailInput");
   const nameInput = document.getElementById("modalCloudNameInput");
   const wQuick = document.getElementById("quickProfileWeightInput");
@@ -202,13 +354,13 @@ window.handleGoogleAuthAction = function () {
   if (typeof renderProfileWeekdaysSelector === 'function') renderProfileWeekdaysSelector();
   updateCloudAuthUI(currentCloudUser);
   document.getElementById("cloudLoginModal").classList.remove("hidden");
-};
+}
 
-window.closeCloudLoginModal = function () {
+export function closeCloudLoginModal() {
   document.getElementById("cloudLoginModal").classList.add("hidden");
-};
+}
 
-window.saveQuickProfileMeasures = async function () {
+export async function saveQuickProfileMeasures() {
   const wVal = document.getElementById("quickProfileWeightInput")?.value.trim();
   const hVal = document.getElementById("quickProfileHeightInput")?.value.trim();
   const gVal = document.getElementById("quickProfileGoalSelect")?.value || "Definição";
@@ -234,42 +386,21 @@ window.saveQuickProfileMeasures = async function () {
   renderHistoryTab();
   closeCloudLoginModal();
   showToast("Medidas e peso salvos no Relatório e na Planilha Google!", "success");
-};
+}
 
-window.logoutOrSwitchAccount = function () {
+export function logoutOrSwitchAccount() {
   openCustomDialog(
     "Trocar de Usuário / Sair",
     "Deseja sair da conta atual neste aparelho para entrar com outro usuário? Todos os dados já estão salvos na Planilha Google.",
     () => {
+      const leavingEmail = appState.cloudAccountEmail;
+      cloudSyncReady = false;
+      needsRelogin = false;
       setAdminSession(null, false);
       setIsNewUserSetupFlow(false);
-      setAppState({
-        onboardingDone: false,
-        levelLocked: false,
-        userName: "",
-        cloudAccountEmail: "",
-        cloudAccountKey: "",
-        genderProfile: "Masculino",
-        userWeight: "",
-        userHeight: "",
-        userGoal: "Definição",
-        weightTimeline: [],
-        focusMode: false,
-        collapsedSlots: {},
-        activePlanId: "inic_01",
-        activeDayId: "d1",
-        planProgress: {},
-        soundEnabled: true,
-        substitutions: {},
-        customVideos: {},
-        activeSessionLogs: {},
-        exerciseHistory: {},
-        exerciseLoadHistory: {},
-        completedWorkouts: [],
-        workoutSessionStartTime: null,
-        reviewTodayAnyway: false,
-        updatedAtTimestamp: Date.now()
-      });
+      needsRetry = false;
+      if (leavingEmail) setBaseTs(leavingEmail, 0);
+      setAppState(blankState());
       saveState(true);
       closeCloudLoginModal();
       updateCloudAuthUI(null, "Aguardando Login");
@@ -279,9 +410,9 @@ window.logoutOrSwitchAccount = function () {
       showToast("Sessão encerrada. Digite o Nome, E-mail e PIN do atleta.", "info");
     }
   );
-};
+}
 
-window.handleEmailCloudSyncLogin = async function (source = "wizard") {
+export async function handleEmailCloudSyncLogin(source = "wizard") {
   const nameEl = document.getElementById(source === "wizard" ? "wizCloudNameInput" : "modalCloudNameInput");
   const emailEl = document.getElementById(source === "wizard" ? "wizCloudEmailInput" : "modalCloudEmailInput");
   const pinEl = document.getElementById(source === "wizard" ? "wizCloudPinInput" : "modalCloudPinInput");
@@ -299,33 +430,26 @@ window.handleEmailCloudSyncLogin = async function (source = "wizard") {
     return;
   }
 
-  const vaultKey = buildCloudVaultKey(email, pin);
-  const gasUrl = getConfiguredGasUrl();
+  const vaultKey = buildLegacyVaultKey(email, pin);
+  const keyV2 = await derivePinKeyV2(email, pin);
 
   // 1. Consulta a Planilha Google Oficial para verificar se o usuário já existe lá
-  if (gasUrl) {
+  if (isCloudConfigured()) {
     try {
       updateCloudAuthUI(currentCloudUser, "Verificando na Planilha...");
       showToast("Verificando seu cadastro na Planilha Google...", "info");
-      const resp = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "login",
-          email: email,
-          userName: userName,
-          pinHash: vaultKey,
-          state: {
-            onboardingDone: false,
-            levelLocked: false,
-            userName: userName,
-            cloudAccountEmail: email,
-            cloudAccountKey: vaultKey
-          }
-        }),
-        redirect: "follow"
+      const resJson = await callCloud("login", {
+        email,
+        userName,
+        key: vaultKey,
+        keyV2,
+        state: {
+          onboardingDone: false,
+          levelLocked: false,
+          userName,
+          cloudAccountEmail: email
+        }
       });
-      const resJson = await resp.json();
 
       if (!resJson.ok) {
         showToast(resJson.error || "PIN incorreto ou erro ao consultar a planilha.", "warning");
@@ -333,6 +457,8 @@ window.handleEmailCloudSyncLogin = async function (source = "wizard") {
         return;
       }
 
+      needsRelogin = false;
+      cloudSyncReady = true; // a nuvem respondeu: dados deste login já estão alinhados com ela
       // Quem é admin é decidido pelo servidor (resposta de login com isAdmin)
       setAdminSession(email, resJson.isAdmin === true);
 
@@ -343,38 +469,50 @@ window.handleEmailCloudSyncLogin = async function (source = "wizard") {
 
       if (hasCompletedSetupInSheet) {
         // O USUÁRIO JÁ EXISTE NA PLANILHA! Carrega tudo e vai direto para o treino (sem mostrar escolha de Masculino/Feminino, Peso/Altura ou Nível)
-        isApplyingCloudUpdate = true;
+        const account = { cloudAccountEmail: email, cloudAccountKey: vaultKey, cloudAccountKeyV2: keyV2 };
+        let nextState;
+        let pushAfter = false;
+        if (appState.cloudAccountEmail === email) {
+          // Mesma conta voltando a entrar neste aparelho: une, para não perder o que só existe aqui
+          nextState = {
+            ...mergeStates(appState, resJson.state),
+            ...account,
+            userName: resJson.userName || resJson.state.userName || userName,
+            onboardingDone: true,
+            levelLocked: true
+          };
+          if (differsFromCloud(nextState, resJson.state)) {
+            nextState.updatedAtTimestamp = Date.now();
+            pushAfter = true;
+          }
+        } else {
+          nextState = {
+            ...appState,
+            ...resJson.state,
+            ...account,
+            userName: resJson.userName || resJson.state.userName || userName,
+            onboardingDone: true,
+            levelLocked: true
+          };
+        }
         setIsNewUserSetupFlow(false);
-        setAppState({
-          ...appState,
-          ...resJson.state,
-          userName: resJson.userName || resJson.state.userName || userName,
-          cloudAccountEmail: email,
-          cloudAccountKey: vaultKey,
-          onboardingDone: true,
-          levelLocked: true
-        });
-        ensurePlanProgressIntegrity();
-        persistLocal();
-        isApplyingCloudUpdate = false;
-        applyUserTheme();
+        setBaseTs(email, resJson.state.updatedAtTimestamp);
+        applyAndRender(nextState);
 
         updateCloudAuthUI(currentCloudUser, "Sincronizado da Planilha ✓");
         closeCloudLoginModal();
         closeOnboardingWizard();
-        renderActiveWorkout();
-        renderModulesTab();
-        renderCatalog();
-        renderHistoryTab();
         showToast(`Bem-vindo de volta, ${appState.userName}! Seus treinos e relatórios foram carregados!`, "success");
+        if (pushAfter) pushStateToCloud(appState);
         return;
       } else {
         // O USUÁRIO NÃO EXISTE NA PLANILHA (OU FOI RESETADO PELO ADMIN NA PLANILHA)!
+        setBaseTs(email, 0);
         // Se o aparelho já tinha um treino configurado sem conta (uso sem nuvem ou backup importado),
         // esses dados passam para a conta nova em vez de serem apagados.
         if (!appState.cloudAccountEmail && appState.onboardingDone && appState.levelLocked) {
           setIsNewUserSetupFlow(false);
-          setAppState({ ...appState, userName, cloudAccountEmail: email, cloudAccountKey: vaultKey });
+          setAppState({ ...appState, userName, cloudAccountEmail: email, cloudAccountKey: vaultKey, cloudAccountKeyV2: keyV2 });
           saveState();
           updateCloudAuthUI(currentCloudUser, "Salvando na Planilha...");
           closeCloudLoginModal();
@@ -389,33 +527,7 @@ window.handleEmailCloudSyncLogin = async function (source = "wizard") {
         // Caso contrário, limpa qualquer cache local antigo deste e-mail e abre as etapas de Masculino/Feminino, Peso/Altura e Nível do zero.
         try { localStorage.removeItem(`BALESTRIN_60D_USER_${email}`); } catch (e) {}
         setIsNewUserSetupFlow(true);
-        setAppState({
-          onboardingDone: false,
-          levelLocked: false,
-          userName: userName,
-          cloudAccountEmail: email,
-          cloudAccountKey: vaultKey,
-          genderProfile: "Masculino",
-          userWeight: "",
-          userHeight: "",
-          userGoal: "Definição",
-          weightTimeline: [],
-          focusMode: false,
-          collapsedSlots: {},
-          activePlanId: "inic_01",
-          activeDayId: "d1",
-          planProgress: {},
-          soundEnabled: true,
-          substitutions: {},
-          customVideos: {},
-          activeSessionLogs: {},
-          exerciseHistory: {},
-          exerciseLoadHistory: {},
-          completedWorkouts: [],
-          workoutSessionStartTime: null,
-          reviewTodayAnyway: false,
-          updatedAtTimestamp: Date.now()
-        });
+        setAppState(blankState({ userName, cloudAccountEmail: email, cloudAccountKey: vaultKey, cloudAccountKeyV2: keyV2 }));
         saveState(true);
         closeCloudLoginModal();
         renderActiveWorkout();
@@ -446,6 +558,7 @@ window.handleEmailCloudSyncLogin = async function (source = "wizard") {
           userName: cachedState.userName || userName,
           cloudAccountEmail: email,
           cloudAccountKey: vaultKey,
+          cloudAccountKeyV2: keyV2,
           onboardingDone: true,
           levelLocked: true
         });
@@ -469,6 +582,7 @@ window.handleEmailCloudSyncLogin = async function (source = "wizard") {
   appState.userName = userName;
   appState.cloudAccountEmail = email;
   appState.cloudAccountKey = vaultKey;
+  appState.cloudAccountKeyV2 = keyV2;
   appState.onboardingDone = false;
   appState.levelLocked = false;
   saveState();
@@ -476,41 +590,33 @@ window.handleEmailCloudSyncLogin = async function (source = "wizard") {
   document.getElementById("onboardingWizardModal").classList.remove("hidden");
   goToWizardStep(1);
   showToast(`Primeiro acesso de ${userName}! Escolha seu perfil inicial (aparecerá apenas esta vez).`, "success");
-};
+}
 
 export async function initCloudFirebase() {
-  const gasUrl = getConfiguredGasUrl();
   updateCloudAuthUI(null, appState.cloudAccountEmail ? `Nuvem: ${appState.userName || appState.cloudAccountEmail.split("@")[0]} ✓` : "Aguardando Login");
 
   // Se o usuário já estava logado neste aparelho, verifica na Planilha Google ao abrir o app:
   // - Se o Admin apagou a linha dele (ou limpou a coluna L JSON_Estado_Completo), reseta o aparelho na hora e abre a escolha de Gênero/Medidas/Nível!
-  // - Se os dados existem na planilha, sincroniza a versão mais recente.
-  if (gasUrl && appState.cloudAccountEmail && appState.cloudAccountKey && appState.onboardingDone) {
+  // - Se os dados existem na planilha, UNE com os dados deste aparelho (nada se perde) e envia só se houver novidade.
+  if (appState.cloudAccountEmail && !appState.onboardingDone) cloudSyncReady = true; // cadastro em andamento: nada a conferir
+  if (isCloudConfigured() && appState.cloudAccountEmail && appState.cloudAccountKey && appState.onboardingDone) {
     initialSyncPending = true;
     try {
       const savedEmail = appState.cloudAccountEmail;
       const savedName = appState.userName || savedEmail.split("@")[0];
-      const savedKey = appState.cloudAccountKey;
-      const resp = await fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "login",
-          email: savedEmail,
-          userName: savedName,
-          pinHash: savedKey,
-          state: {
-            onboardingDone: false,
-            levelLocked: false,
-            userName: savedName,
-            cloudAccountEmail: savedEmail,
-            cloudAccountKey: savedKey
-          }
-        }),
-        redirect: "follow"
+      const resJson = await callCloud("login", {
+        ...accountParams(),
+        userName: savedName,
+        state: { onboardingDone: false, levelLocked: false, userName: savedName, cloudAccountEmail: savedEmail }
       });
-      const resJson = await resp.json();
-      if (resJson && resJson.ok) {
+
+      if (resJson && resJson.code === "NEED_V2") {
+        needsRelogin = true;
+        needsRetry = false;
+        updateCloudAuthUI(null, "Entre novamente para sincronizar");
+        showToast(resJson.error || "Entre novamente com e-mail e PIN para continuar sincronizando.", "warning");
+      } else if (resJson && resJson.ok) {
+        cloudSyncReady = true;
         setAdminSession(savedEmail, resJson.isAdmin === true);
         const stillConfiguredInSheet =
           !resJson.isNewUser &&
@@ -520,34 +626,14 @@ export async function initCloudFirebase() {
         if (!stillConfiguredInSheet) {
           // O Admin apagou a linha do usuário na planilha (ou limpou o JSON na coluna L): força recadastro!
           try { localStorage.removeItem(`BALESTRIN_60D_USER_${savedEmail}`); } catch (e) {}
+          setBaseTs(savedEmail, 0);
           setIsNewUserSetupFlow(true);
-          setAppState({
-            onboardingDone: false,
-            levelLocked: false,
+          setAppState(blankState({
             userName: savedName,
             cloudAccountEmail: savedEmail,
-            cloudAccountKey: savedKey,
-            genderProfile: "Masculino",
-            userWeight: "",
-            userHeight: "",
-            userGoal: "Definição",
-            weightTimeline: [],
-            focusMode: false,
-            collapsedSlots: {},
-            activePlanId: "inic_01",
-            activeDayId: "d1",
-            planProgress: {},
-            soundEnabled: true,
-            substitutions: {},
-            customVideos: {},
-            activeSessionLogs: {},
-            exerciseHistory: {},
-            exerciseLoadHistory: {},
-            completedWorkouts: [],
-            workoutSessionStartTime: null,
-            reviewTodayAnyway: false,
-            updatedAtTimestamp: Date.now()
-          });
+            cloudAccountKey: appState.cloudAccountKey,
+            cloudAccountKeyV2: appState.cloudAccountKeyV2
+          }));
           saveState(true);
           renderActiveWorkout();
           renderHistoryTab();
@@ -557,38 +643,32 @@ export async function initCloudFirebase() {
           return;
         }
 
-        // Vence o mais recente. O carimbo local só muda em edições reais (ver persistLocal),
-        // então um aparelho com dados antigos nunca "parece" mais novo que a nuvem.
-        const cloudTime = resJson.state.updatedAtTimestamp || 0;
-        const localTime = appState.updatedAtTimestamp || 0;
-        if (cloudTime > localTime) {
-          isApplyingCloudUpdate = true;
-          setAppState({
-            ...appState,
-            ...resJson.state,
-            cloudAccountEmail: savedEmail,
-            cloudAccountKey: savedKey,
-            onboardingDone: true,
-            levelLocked: true
-          });
-          ensurePlanProgressIntegrity();
-          persistLocal();
-          isApplyingCloudUpdate = false;
-          applyUserTheme();
-          renderActiveWorkout();
-          renderModulesTab();
-          renderCatalog();
-          renderHistoryTab();
-          updateCloudAuthUI(null, "Sincronizado da Planilha ✓");
-        } else if (localTime > cloudTime) {
-          // Este aparelho tem edições mais novas que a nuvem: envia depois de liberar a fila
-          pushQueuedWhilePending = true;
-        } else {
-          updateCloudAuthUI(null, "Sincronizado da Planilha ✓");
+        // UNE os dois lados: o perfil vem do mais recente e os treinos/pesos/cargas dos dois.
+        // O carimbo local só muda em edições reais (ver persistLocal), então um aparelho com dados
+        // antigos nunca "parece" mais novo que a nuvem.
+        const cloudState = resJson.state;
+        const merged = {
+          ...mergeStates(appState, cloudState),
+          cloudAccountEmail: savedEmail,
+          onboardingDone: true,
+          levelLocked: true
+        };
+        setBaseTs(savedEmail, cloudState.updatedAtTimestamp);
+        if (differsFromCloud(merged, cloudState)) {
+          merged.updatedAtTimestamp = Date.now();
+          pushQueuedWhilePending = true; // este aparelho tem novidades para a nuvem
         }
+        if (differsFromCloud(merged, appState)) {
+          applyAndRender(merged);
+        } else {
+          setAppState({ ...appState, updatedAtTimestamp: merged.updatedAtTimestamp });
+          persistLocal();
+        }
+        updateCloudAuthUI(null, pushQueuedWhilePending ? "Sincronizando..." : "Sincronizado da Planilha ✓");
       }
     } catch (e) {
       console.warn("Não foi possível conferir a Planilha ao abrir (segue com os dados locais):", e);
+      scheduleRetry();
     } finally {
       initialSyncPending = false;
       if (pushQueuedWhilePending) {

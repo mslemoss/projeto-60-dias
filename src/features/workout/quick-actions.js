@@ -2,6 +2,7 @@
  * Atalhos rápidos de treino e Wake Lock (tela acesa)
  */
 
+import { parseDecimal } from "../../core/utils.js";
 import { playTimerBeep } from "../../core/audio.js";
 import { getActiveDay } from "../../core/profile.js";
 import { appState } from "../../core/state.js";
@@ -98,7 +99,7 @@ export function bumpAllSetsWeight(slotId, deltaKg, cleanExerciseName) {
   const logs = appState.activeSessionLogs[slotId];
   if (!logs || logs.length === 0) return;
   logs.forEach(s => {
-    const cur = parseFloat(s.weight) || 0;
+    const cur = parseDecimal(s.weight) || 0;
     s.weight = String(Math.max(0, cur + deltaKg));
   });
   saveState();

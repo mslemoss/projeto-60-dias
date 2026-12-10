@@ -10,7 +10,7 @@ import {
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
-import { toLocalIsoDate } from "../../core/utils.js";
+import { toLocalIsoDate, parseDecimal } from "../../core/utils.js";
 import { EXERCISES_50 } from "../../data/exercises.js";
 import { renderHistoryTab } from "./report-tab.js";
 import { renderActiveWorkout } from "../workout/active-workout.js";
@@ -117,9 +117,9 @@ export function renderExerciseLoadProgressionChart(exName) {
     if (rmEl) rmEl.textContent = "-- kg";
     svgContainer.innerHTML = `
       <div class="text-center space-y-1">
-        <i class="ph-fill ph-chart-line-up text-2xl text-slate-500"></i>
+        <i class="ph-fill ph-chart-line-up text-2xl text-slate-400"></i>
         <p class="text-xs text-slate-400">Nenhuma carga anotada para <strong class="text-white">${exName || "este exercício"}</strong> ainda.</p>
-        <p class="text-[11px] text-slate-500">Anote durante o treino ou digite a carga no campo acima e clique em "+ Salvar".</p>
+        <p class="text-[11px] text-slate-400">Anote durante o treino ou digite a carga no campo acima e clique em "+ Salvar".</p>
       </div>
     `;
     return;
@@ -196,7 +196,7 @@ export function addExerciseLoadPointFromChart() {
     return;
   }
   const exName = selectEl.value;
-  const wVal = parseFloat(wInput.value);
+  const wVal = parseDecimal(wInput.value);
   const rVal = rInput && rInput.value ? rInput.value : "12";
   if (isNaN(wVal) || wVal <= 0) {
     showToast("Informe um peso válido maior que zero.", "warning");

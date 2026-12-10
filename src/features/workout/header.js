@@ -80,7 +80,7 @@ export function renderHeaderSelectors() {
       const active = d.id === appState.activeDayId;
       const shortWorkoutTitle = getShortWorkoutName(d);
       return `
-      <button onclick="handleDayChange('${d.id}')" class="px-3.5 py-2 rounded-xl text-xs font-display font-bold uppercase tracking-wider shrink-0 transition flex items-center gap-1.5 ${
+      <button data-onclick="handleDayChange('${d.id}')" class="px-3.5 py-2 rounded-xl text-xs font-display font-bold uppercase tracking-wider shrink-0 transition flex items-center gap-1.5 ${
         active
           ? "bg-accent text-white shadow-md shadow-accent/20"
           : "bg-bgCard text-slate-300 border border-borderSubtle hover:border-slate-500"

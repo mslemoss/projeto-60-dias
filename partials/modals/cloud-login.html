@@ -1,17 +1,17 @@
 <!-- ==========================================
      MODAL DE CONTA & MEU PERFIL (SEM CONFIGURAÇÃO TÉCNICA DE PLANILHA)
      ========================================== -->
-<div id="cloudLoginModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+<div id="cloudLoginModal" role="dialog" aria-modal="true" aria-label="Perfil e conta" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
   <div class="bg-bgCard border border-accent2/40 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-borderSubtle pb-3">
       <div>
-        <span class="text-[10px] font-bold uppercase tracking-wider text-accent block">Sincronização Automática em Nuvem</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-accentFg block">Sincronização Automática em Nuvem</span>
         <h3 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
-          <i class="ph-fill ph-user-circle text-accent2 text-xl"></i>
+          <i class="ph-fill ph-user-circle text-accent2Fg text-xl"></i>
           Meu Perfil & Conta
         </h3>
       </div>
-      <button onclick="closeCloudLoginModal()" class="w-8 h-8 rounded-xl bg-bgInput border border-borderSubtle text-slate-400 hover:text-white flex items-center justify-center">
+      <button data-onclick="closeCloudLoginModal()" class="w-8 h-8 rounded-xl bg-bgInput border border-borderSubtle text-slate-400 hover:text-white flex items-center justify-center" aria-label="Fechar">
         <i class="ph-bold ph-x"></i>
       </button>
     </div>
@@ -20,16 +20,16 @@
     <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3 space-y-2">
       <span class="text-[10px] font-bold uppercase text-slate-400 block">Preferências &amp; Aplicativo</span>
       <div class="grid grid-cols-3 gap-2">
-        <button type="button" onclick="openPwaInstallModal()" id="pwaInstallHeaderBtn" title="Instalar como Aplicativo no Celular" class="py-2 px-2 rounded-xl bg-accent/15 border border-accent/40 hover:border-accent text-accent text-[11px] font-bold flex items-center justify-center gap-1 transition">
+        <button type="button" data-onclick="openPwaInstallModal()" id="pwaInstallHeaderBtn" title="Instalar como Aplicativo no Celular" class="py-2 px-2 rounded-xl bg-accent/15 border border-accent/40 hover:border-accent text-accentFg text-[11px] font-bold flex items-center justify-center gap-1 transition">
           <i class="ph-bold ph-device-mobile-speaker text-sm"></i>
           <span>Instalar</span>
         </button>
-        <button type="button" onclick="toggleWakeLock()" id="wakeLockBtn" title="Manter tela do celular acesa durante o treino" class="py-2 px-2 rounded-xl bg-bgMain border border-borderSubtle text-slate-200 hover:border-accent/50 text-[11px] font-bold flex items-center justify-center gap-1 transition">
+        <button type="button" data-onclick="toggleWakeLock()" id="wakeLockBtn" title="Manter tela do celular acesa durante o treino" class="py-2 px-2 rounded-xl bg-bgMain border border-borderSubtle text-slate-200 hover:border-accent/50 text-[11px] font-bold flex items-center justify-center gap-1 transition">
           <i id="wakeLockIcon" class="ph-fill ph-sun-dim text-sm text-slate-400"></i>
           <span id="wakeLockText">Tela</span>
         </button>
-        <button type="button" onclick="toggleSound()" id="soundToggleBtn" title="Ativar/Desativar Som do Timer" class="py-2 px-2 rounded-xl bg-bgMain border border-borderSubtle text-slate-200 hover:border-slate-500 text-[11px] font-bold flex items-center justify-center gap-1 transition">
-          <i id="soundIcon" class="ph-fill ph-speaker-high text-sm text-accent"></i>
+        <button type="button" data-onclick="toggleSound()" id="soundToggleBtn" title="Ativar/Desativar Som do Timer" class="py-2 px-2 rounded-xl bg-bgMain border border-borderSubtle text-slate-200 hover:border-slate-500 text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <i id="soundIcon" class="ph-fill ph-speaker-high text-sm text-accentFg"></i>
           <span id="soundTextLabel">Som</span>
         </button>
       </div>
@@ -39,15 +39,15 @@
     <div id="loggedInProfileQuickPanel" class="hidden space-y-3">
       <div class="bg-success/10 border border-success/40 rounded-2xl p-3.5 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <span class="text-[10px] font-bold uppercase text-accent block">Conta Conectada na Planilha</span>
+          <span class="text-[10px] font-bold uppercase text-accentFg block">Conta Conectada na Planilha</span>
           <strong id="activeAccountModalLabel" class="text-xs sm:text-sm text-white truncate block">usuario@gmail.com</strong>
           <span id="activeAccountLockedTrackLabel" class="text-[11px] text-slate-400 block mt-0.5">Trilha Trancada</span>
         </div>
         <div class="flex flex-col gap-1.5 shrink-0">
-          <button onclick="forceCloudSyncNow()" class="px-3 py-1.5 rounded-xl bg-accent text-white font-bold text-[11px] flex items-center justify-center gap-1">
+          <button data-onclick="forceCloudSyncNow()" class="px-3 py-1.5 rounded-xl bg-accent text-white font-bold text-[11px] flex items-center justify-center gap-1">
             <i class="ph-bold ph-arrows-clockwise"></i> Salvar Agora
           </button>
-          <button onclick="logoutOrSwitchAccount()" class="px-3 py-1.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-[11px]">
+          <button data-onclick="logoutOrSwitchAccount()" class="px-3 py-1.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-[11px]">
             Trocar Usuário
           </button>
         </div>
@@ -61,7 +61,7 @@
           </span>
           <p class="text-[11px] text-slate-300 mt-0.5">Auditar GIFs, animações 2D e vídeos dos exercícios</p>
         </div>
-        <button type="button" onclick="openAdminAuditModal()" class="shrink-0 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgMain font-extrabold text-xs flex items-center gap-1.5 transition shadow">
+        <button type="button" data-onclick="openAdminAuditModal()" class="shrink-0 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-bgMain font-extrabold text-xs flex items-center gap-1.5 transition shadow">
           <i class="ph-bold ph-sliders-horizontal text-sm"></i>
           <span>Abrir Admin</span>
         </button>
@@ -70,13 +70,13 @@
       <!-- Atualização Rápida de Medidas (Salva direto no Relatório e na Planilha) -->
       <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3.5 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase text-accent2 block">Atualizar Medidas &amp; Meta Corporal</span>
-          <span id="headerUserStatsChip" class="px-2 py-0.5 rounded-lg bg-bgMain border border-accent2/30 text-accent2 text-[10px] font-bold">Medidas</span>
+          <span class="text-[11px] font-bold uppercase text-accent2Fg block">Atualizar Medidas &amp; Meta Corporal</span>
+          <span id="headerUserStatsChip" class="px-2 py-0.5 rounded-lg bg-bgMain border border-accent2/30 text-accent2Fg text-[10px] font-bold">Medidas</span>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Peso Atual (kg)</label>
-            <input type="number" step="0.1" id="quickProfileWeightInput" placeholder="Ex: 78.5" class="w-full bg-bgMain border border-borderSubtle focus:border-accent rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
+            <input type="text" inputmode="decimal" autocomplete="off" id="quickProfileWeightInput" placeholder="Ex: 78.5" class="w-full bg-bgMain border border-borderSubtle focus:border-accent rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
           </div>
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Altura (cm)</label>
@@ -91,7 +91,7 @@
             <option value="Emagrecimento">⚡ Secar / Emagrecimento (45-60 min • 120-140 BPM)</option>
           </select>
         </div>
-        <button onclick="saveQuickProfileMeasures()" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-xs uppercase tracking-wider transition">
+        <button data-onclick="saveQuickProfileMeasures()" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-xs uppercase tracking-wider transition">
           Salvar Medidas na Planilha
         </button>
       </div>
@@ -101,14 +101,14 @@
       <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <span class="text-[11px] font-bold uppercase text-accent2 flex items-center gap-1.5">
+            <span class="text-[11px] font-bold uppercase text-accent2Fg flex items-center gap-1.5">
               <i class="ph-fill ph-calendar-blank text-sm"></i> Meus Dias de Treino na Semana
             </span>
             <p id="profileWeekdaysHint" class="text-[11px] text-slate-400 mt-0.5 leading-snug">
               Escolha os dias da semana para o seu nível atual.
             </p>
           </div>
-          <span id="profileWeekdaysCountBadge" class="px-2 py-0.5 rounded-lg bg-accent/15 border border-accent/40 text-accent text-[10px] font-bold shrink-0">
+          <span id="profileWeekdaysCountBadge" class="px-2 py-0.5 rounded-lg bg-accent/15 border border-accent/40 text-accentFg text-[10px] font-bold shrink-0">
             4/4 dias
           </span>
         </div>
@@ -120,7 +120,7 @@
           <span class="text-[11px] font-bold uppercase text-warning flex items-center gap-1.5">
             <i class="ph-fill ph-palette text-sm"></i> Aparência &amp; Estilo do Site
           </span>
-          <button type="button" onclick="resetUserThemeDefaults()" class="text-[10px] text-slate-400 hover:text-white underline">
+          <button type="button" data-onclick="resetUserThemeDefaults()" class="text-[10px] text-slate-400 hover:text-white underline">
             Restaurar Padrão
           </button>
         </div>
@@ -129,23 +129,23 @@
         <div class="space-y-1.5">
           <label class="text-[10px] font-bold uppercase text-slate-400 block">Temas Prontos (1 toque):</label>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" onclick="applyThemePreset('premium_blue')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-accent text-[11px] font-bold text-left flex items-center gap-2">
+            <button type="button" data-onclick="applyThemePreset('premium_blue')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-accent text-[11px] font-bold text-left flex items-center gap-2">
               <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:#4772FF"></span>
               <span>Azul Premium</span>
             </button>
-            <button type="button" onclick="applyThemePreset('classic_dark')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-emerald-500 text-[11px] font-bold text-left flex items-center gap-2">
+            <button type="button" data-onclick="applyThemePreset('classic_dark')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-emerald-500 text-[11px] font-bold text-left flex items-center gap-2">
               <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:#10B981"></span>
               <span>Verde Clássico</span>
             </button>
-            <button type="button" onclick="applyThemePreset('clean_light')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-accent2 text-[11px] font-bold text-left flex items-center gap-2">
+            <button type="button" data-onclick="applyThemePreset('clean_light')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-accent2 text-[11px] font-bold text-left flex items-center gap-2">
               <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-slate-400" style="background:#F8FAFC"></span>
               <span>Claro Clean</span>
             </button>
-            <button type="button" onclick="applyThemePreset('pink_light')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-pink-500 text-[11px] font-bold text-left flex items-center gap-2">
+            <button type="button" data-onclick="applyThemePreset('pink_light')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-pink-500 text-[11px] font-bold text-left flex items-center gap-2">
               <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:#EC4899"></span>
               <span>Claro Rosa</span>
             </button>
-            <button type="button" onclick="applyThemePreset('amoled_blue')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-accent text-[11px] font-bold text-left flex items-center gap-2">
+            <button type="button" data-onclick="applyThemePreset('amoled_blue')" class="px-2.5 py-2 rounded-xl bg-bgMain border border-borderSubtle hover:border-accent text-[11px] font-bold text-left flex items-center gap-2">
               <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:#3B82F6"></span>
               <span>AMOLED Azul</span>
             </button>
@@ -156,14 +156,14 @@
         <div class="space-y-1.5">
           <label class="text-[10px] font-bold uppercase text-slate-400 block">Cor Principal (Realces &amp; Botões):</label>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="setUserThemeOption('accentColor', '#10B981')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#10B981" title="Verde Neon"></button>
-            <button type="button" onclick="setUserThemeOption('accentColor', '#3B82F6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#3B82F6" title="Azul Elétrico"></button>
-            <button type="button" onclick="setUserThemeOption('accentColor', '#EC4899')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#EC4899" title="Rosa Fitness"></button>
-            <button type="button" onclick="setUserThemeOption('accentColor', '#8B5CF6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#8B5CF6" title="Roxo Violeta"></button>
-            <button type="button" onclick="setUserThemeOption('accentColor', '#F59E0B')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#F59E0B" title="Laranja"></button>
-            <button type="button" onclick="setUserThemeOption('accentColor', '#EF4444')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#EF4444" title="Vermelho"></button>
+            <button type="button" data-onclick="setUserThemeOption('accentColor', '#10B981')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#10B981" title="Verde Neon" aria-label="Verde Neon"></button>
+            <button type="button" data-onclick="setUserThemeOption('accentColor', '#3B82F6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#3B82F6" title="Azul Elétrico" aria-label="Azul Elétrico"></button>
+            <button type="button" data-onclick="setUserThemeOption('accentColor', '#EC4899')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#EC4899" title="Rosa Fitness" aria-label="Rosa Fitness"></button>
+            <button type="button" data-onclick="setUserThemeOption('accentColor', '#8B5CF6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#8B5CF6" title="Roxo Violeta" aria-label="Roxo Violeta"></button>
+            <button type="button" data-onclick="setUserThemeOption('accentColor', '#F59E0B')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#F59E0B" title="Laranja" aria-label="Laranja"></button>
+            <button type="button" data-onclick="setUserThemeOption('accentColor', '#EF4444')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#EF4444" title="Vermelho" aria-label="Vermelho"></button>
             <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-bgMain border border-borderSubtle cursor-pointer text-[10px] text-slate-300">
-              <input type="color" id="themeCustomColorPicker" value="#4772FF" oninput="setUserThemeOption('accentColor', this.value)" class="w-4 h-4 bg-transparent border-0 cursor-pointer p-0" />
+              <input type="color" id="themeCustomColorPicker" value="#4772FF" data-oninput="setUserThemeOption('accentColor', this.value)" class="w-4 h-4 bg-transparent border-0 cursor-pointer p-0" />
               <span>Livre</span>
             </label>
           </div>
@@ -173,13 +173,13 @@
         <div class="space-y-1.5">
           <label class="text-[10px] font-bold uppercase text-slate-400 block">Cor Secundária (Execução, Relatório &amp; Detalhes):</label>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="setUserThemeOption('secondaryColor', '#06B6D4')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#06B6D4" title="Ciano"></button>
-            <button type="button" onclick="setUserThemeOption('secondaryColor', '#3B82F6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#3B82F6" title="Azul"></button>
-            <button type="button" onclick="setUserThemeOption('secondaryColor', '#8B5CF6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#8B5CF6" title="Roxo"></button>
-            <button type="button" onclick="setUserThemeOption('secondaryColor', '#F43F5E')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#F43F5E" title="Rosa Coral"></button>
-            <button type="button" onclick="setUserThemeOption('secondaryColor', '#F59E0B')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#F59E0B" title="Âmbar"></button>
+            <button type="button" data-onclick="setUserThemeOption('secondaryColor', '#06B6D4')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#06B6D4" title="Ciano" aria-label="Ciano"></button>
+            <button type="button" data-onclick="setUserThemeOption('secondaryColor', '#3B82F6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#3B82F6" title="Azul" aria-label="Azul"></button>
+            <button type="button" data-onclick="setUserThemeOption('secondaryColor', '#8B5CF6')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#8B5CF6" title="Roxo" aria-label="Roxo"></button>
+            <button type="button" data-onclick="setUserThemeOption('secondaryColor', '#F43F5E')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#F43F5E" title="Rosa Coral" aria-label="Rosa Coral"></button>
+            <button type="button" data-onclick="setUserThemeOption('secondaryColor', '#F59E0B')" class="w-6 h-6 rounded-full border-2 border-white/20 hover:scale-110 transition" style="background:#F59E0B" title="Âmbar" aria-label="Âmbar"></button>
             <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-bgMain border border-borderSubtle cursor-pointer text-[10px] text-slate-300">
-              <input type="color" id="themeSecondaryColorPicker" value="#A78BFA" oninput="setUserThemeOption('secondaryColor', this.value)" class="w-4 h-4 bg-transparent border-0 cursor-pointer p-0" />
+              <input type="color" id="themeSecondaryColorPicker" value="#A78BFA" data-oninput="setUserThemeOption('secondaryColor', this.value)" class="w-4 h-4 bg-transparent border-0 cursor-pointer p-0" />
               <span>Livre</span>
             </label>
           </div>
@@ -189,7 +189,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Fundo da Página:</label>
-            <select id="themeBgStyleSelect" onchange="setUserThemeOption('bgStyle', this.value)" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none">
+            <select id="themeBgStyleSelect" data-onchange="setUserThemeOption('bgStyle', this.value)" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none">
               <option value="dark">Escuro Padrão</option>
               <option value="amoled">Preto AMOLED</option>
               <option value="slate">Grafite Suave</option>
@@ -199,7 +199,7 @@
           </div>
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Cor dos Cards / Exercícios:</label>
-            <select id="themeCardStyleSelect" onchange="setUserThemeOption('cardStyle', this.value)" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none">
+            <select id="themeCardStyleSelect" data-onchange="setUserThemeOption('cardStyle', this.value)" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none">
               <option value="auto">Automático (Padrão do Fundo)</option>
               <option value="white">Branco Puro</option>
               <option value="soft_gray">Cinza Claro Suave</option>
@@ -214,7 +214,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Cantos dos Cards:</label>
-            <select id="themeRadiusStyleSelect" onchange="setUserThemeOption('radiusStyle', this.value)" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none">
+            <select id="themeRadiusStyleSelect" data-onchange="setUserThemeOption('radiusStyle', this.value)" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none">
               <option value="rounded">Moderno</option>
               <option value="pill">Bem Arredondado</option>
               <option value="sharp">Esportivo Reto</option>
@@ -223,8 +223,8 @@
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Tamanho da Fonte:</label>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="setUserThemeOption('fontScale', 'normal')" id="themeFontNormalBtn" class="py-2 rounded-xl border border-accent bg-accent/15 text-accent text-[11px] font-bold">Normal</button>
-              <button type="button" onclick="setUserThemeOption('fontScale', 'large')" id="themeFontLargeBtn" class="py-2 rounded-xl border border-borderSubtle bg-bgMain text-slate-300 text-[11px] font-bold">Grande</button>
+              <button type="button" data-onclick="setUserThemeOption('fontScale', 'normal')" id="themeFontNormalBtn" class="py-2 rounded-xl border border-accent bg-accent/15 text-accentFg text-[11px] font-bold">Normal</button>
+              <button type="button" data-onclick="setUserThemeOption('fontScale', 'large')" id="themeFontLargeBtn" class="py-2 rounded-xl border border-borderSubtle bg-bgMain text-slate-300 text-[11px] font-bold">Grande</button>
             </div>
           </div>
         </div>
@@ -248,7 +248,7 @@
         <label class="text-[11px] font-bold uppercase text-slate-300 block mb-1">PIN de Segurança (4+ dígitos):</label>
         <input type="password" id="modalCloudPinInput" placeholder="PIN (4+ dígitos)" class="w-full bg-bgInput border border-borderSubtle focus:border-accent2 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
       </div>
-      <button onclick="handleEmailCloudSyncLogin('modal')" id="modalCloudSubmitBtn" class="w-full py-3.5 rounded-xl bg-accent2 hover:brightness-110 text-bgMain font-display font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition">
+      <button data-onclick="handleEmailCloudSyncLogin('modal')" id="modalCloudSubmitBtn" class="w-full py-3.5 rounded-xl bg-accent2 hover:brightness-110 text-bgMain font-display font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition">
         <i class="ph-bold ph-cloud-arrow-up text-lg"></i>
         <span>Conectar & Sincronizar Agora</span>
       </button>

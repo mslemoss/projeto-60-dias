@@ -16,7 +16,7 @@
                 Projeto <span class="bg-gradient-to-r from-accent to-accent2 bg-clip-text text-transparent">60 Dias</span>
               </h1>
             </div>
-            <span id="activeLevelBadge" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/30 whitespace-nowrap">
+            <span id="activeLevelBadge" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent/15 text-accentFg border border-accent/30 whitespace-nowrap">
               Iniciante
             </span>
           </div>
@@ -33,7 +33,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 w-full">
         <div class="flex-1 min-w-[200px] bg-bgCard border border-borderSubtle rounded-xl px-3 py-2 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <span class="text-[9px] uppercase font-bold tracking-wider text-accent flex items-center gap-1">
+            <span class="text-[9px] uppercase font-bold tracking-wider text-accentFg flex items-center gap-1">
               <i class="ph-fill ph-lock-key"></i> Ficha Atual (Evolução por Execução)
             </span>
             <p id="lockedPlanHeaderTitle" class="text-xs sm:text-sm font-display font-bold text-white truncate">
@@ -47,15 +47,15 @@
 
         <!-- Botões Próximo, Foco e Reiniciar Sempre Visíveis no Celular com Texto -->
         <div class="flex items-center gap-1.5 shrink-0 w-full sm:w-auto justify-end">
-          <button onclick="scrollToNextPendingExercise()" title="Rolar direto para o próximo exercício pendente" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-accent2/40 text-accent2 hover:bg-accent2/10 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+          <button data-onclick="scrollToNextPendingExercise()" title="Rolar direto para o próximo exercício pendente" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-accent2/40 text-accent2Fg hover:bg-accent2/10 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
             <i class="ph-bold ph-arrow-circle-down text-base"></i>
             <span>Próximo</span>
           </button>
-          <button onclick="toggleFocusMode()" id="focusModeBtn" title="Modo Foco: Minimizar exercícios já concluídos" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-borderSubtle text-slate-200 hover:text-accent text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
-            <i class="ph-fill ph-eye text-base text-accent"></i>
+          <button data-onclick="toggleFocusMode()" id="focusModeBtn" title="Modo Foco: Minimizar exercícios já concluídos" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-borderSubtle text-slate-200 hover:text-accentFg text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+            <i class="ph-fill ph-eye text-base text-accentFg"></i>
             <span>Foco</span>
           </button>
-          <button onclick="confirmResetDay()" title="Desmarcar checks de hoje" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-borderSubtle hover:border-amber-500/50 text-slate-200 hover:text-amber-400 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+          <button data-onclick="confirmResetDay()" title="Desmarcar checks de hoje" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-bgCard border border-borderSubtle hover:border-amber-500/50 text-slate-200 hover:text-amber-400 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
             <i class="ph-bold ph-arrow-counter-clockwise text-base text-warning"></i>
             <span>Reiniciar</span>
           </button>

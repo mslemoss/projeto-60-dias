@@ -3,6 +3,7 @@
  */
 
 import { STORAGE_KEY, appState, setAppState } from "../../core/state.js";
+import { ACCOUNT_FIELDS } from "../../core/merge-state.js";
 import { saveState } from "../../core/storage.js";
 import { openCustomDialog, showToast } from "../../core/ui.js";
 import { renderCatalog } from "../catalog.js";
@@ -13,11 +14,9 @@ import { renderActiveWorkout } from "../workout/active-workout.js";
 
 // O backup guarda só dados de treino. Sem e-mail/chave da conta: o arquivo pode ser compartilhado,
 // e importar um backup nunca deve trocar a conta ligada a este aparelho.
-const ACCOUNT_FIELDS = ["cloudAccountEmail", "cloudAccountKey", "gasWebAppUrl"];
-
 function stripAccountFields(state) {
   const copy = { ...state };
-  ACCOUNT_FIELDS.forEach(k => delete copy[k]);
+  [...ACCOUNT_FIELDS, "gasWebAppUrl"].forEach(k => delete copy[k]);
   return copy;
 }
 

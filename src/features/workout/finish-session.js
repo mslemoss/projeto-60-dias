@@ -13,7 +13,7 @@ import { getShortWorkoutName } from "../../core/schedule.js";
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { openCustomDialog, showToast } from "../../core/ui.js";
-import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, toLocalIsoDate } from "../../core/utils.js";
+import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, toLocalIsoDate, parseDecimal } from "../../core/utils.js";
 import { getProgressionRule } from "../../data/progression-rules.js";
 import { WORKOUT_MODULES } from "../../data/workout-modules.js";
 import { renderModulesTab } from "../modules-tab.js";
@@ -51,7 +51,7 @@ export function finishWorkoutSession() {
       if (sLog.done) {
         setsCompleted++;
         exSetsDone++;
-        const w = parseFloat(sLog.weight) || 0;
+        const w = parseDecimal(sLog.weight) || 0;
         const r = parseInt(sLog.reps, 10) || 10;
         if (!isBodyweightOnlyExercise(effective.cleanName)) {
           totalVolume += w * r;

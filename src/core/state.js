@@ -12,6 +12,7 @@ export let appState = {
   levelLocked: false,          // Trava a troca manual de nível/ficha após escolha inicial
   cloudAccountEmail: "",       // E-mail vinculado pelo usuário para salvar/recuperar na nuvem
   cloudAccountKey: "",         // Chave hash (email + pin) do documento na nuvem
+  cloudAccountKeyV2: "",       // Chave forte (PBKDF2) derivada do PIN; o servidor ainda aplica um segredo por cima
   genderProfile: "Masculino",  // "Masculino" ou "Feminino"
   userWeight: "",              // Peso atual em kg (ex: "78")
   userHeight: "",              // Altura em cm (ex: "175")
@@ -27,6 +28,8 @@ export let appState = {
   customVideos: {},            // { "Nome do Exercicio": "https://youtu.be/..." }
   activeSessionLogs: {},       // { slotId: [ { weight: "40", reps: "15", done: true }, ... ] }
   exerciseHistory: {},         // { "Nome do Exercicio": { lastWeight: 50, lastReps: 12, maxWeight: 60, updatedAt: "2025-02-20" } }
+  deletedWorkoutIds: [],       // Lápides: treinos apagados de propósito (para o merge não os ressuscitar)
+  deletedWeightIds: [],        // Lápides: pesagens apagadas de propósito
   completedWorkouts: [],       // [ { id, date, planName, dayTitle, setsDone, totalVolume, duration } ]
   workoutSessionStartTime: null, // Timestamp de quando começou a marcar séries hoje
   reviewTodayAnyway: false,    // Permite espiar o próximo treino mesmo se já malhou hoje

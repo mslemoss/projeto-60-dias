@@ -6,6 +6,7 @@
  * partir do tema salvo do usuário; os padrões ficam em src/styles/main.css (:root).
  */
 
+import { parseChannels, readableOn } from "./color.js";
 import { appState } from "./state.js";
 import { saveState } from "./storage.js";
 import { showToast } from "./ui.js";
@@ -70,6 +71,11 @@ function darkenChannels(channels, factor = 0.8) {
     .split(" ")
     .map((c) => Math.round(Number(c) * factor))
     .join(" ");
+}
+
+/** Cor para TEXTO sobre o card do tema: a de destaque, ajustada até ter contraste AA (4.5:1). */
+function textChannels(colorChannels, cardChannels) {
+  return readableOn(parseChannels(colorChannels), parseChannels(cardChannels)).join(" ");
 }
 
 export function applyUserTheme() {
@@ -158,6 +164,8 @@ export function applyUserTheme() {
       --c-accent: ${accent};
       --c-accent-dark: ${darkenChannels(accent, 0.78)};
       --c-accent2: ${secondary};
+      --c-accent-fg: ${textChannels(accent, bgCard)};
+      --c-accent2-fg: ${textChannels(secondary, bgCard)};
       --r-card: ${radiusCard};
       --r-btn: ${radiusBtn};
       --page-glow: ${pageIsLight ? "0" : "1"};
@@ -184,7 +192,7 @@ export function applyUserTheme() {
   if (cardSel) cardSel.value = t.cardStyle || "auto";
   if (radSel) radSel.value = t.radiusStyle;
   if (fnNorm && fnLarge) {
-    const on = "py-2 rounded-xl border border-accent bg-accent/15 text-accent text-[11px] font-bold";
+    const on = "py-2 rounded-xl border border-accent bg-accent/15 text-accentFg text-[11px] font-bold";
     const off = "py-2 rounded-xl border border-borderSubtle bg-bgMain text-slate-300 text-[11px] font-bold";
     fnLarge.className = t.fontScale === "large" ? on : off;
     fnNorm.className = t.fontScale === "large" ? off : on;

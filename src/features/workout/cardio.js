@@ -44,11 +44,11 @@ export function renderCardioCards(plan, day) {
 
   preCard.innerHTML = `
     <div class="flex items-start gap-3">
-      <div class="w-10 h-10 rounded-xl ${preDone ? "bg-success text-bgMain" : "bg-accent2/15 text-accent2 border border-accent2/30"} flex items-center justify-center shrink-0 text-xl">
+      <div class="w-10 h-10 rounded-xl ${preDone ? "bg-success text-bgMain" : "bg-accent2/15 text-accent2Fg border border-accent2/30"} flex items-center justify-center shrink-0 text-xl">
         <i class="ph-fill ph-person-simple-walk"></i>
       </div>
       <div>
-        <span class="text-[10px] font-bold uppercase tracking-wider text-accent2 block">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-accent2Fg block">
           Obrigatório Antes do Treino • Projeto 60 Dias
         </span>
         <h3 class="text-sm sm:text-base font-display font-bold text-white">
@@ -61,14 +61,14 @@ export function renderCardioCards(plan, day) {
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <button
-        onclick="startExerciseExecutionTimer('${preKey}', 0, 300, 30, 'Aquecimento na Esteira - 5 min')"
-        class="px-3.5 py-2.5 rounded-xl bg-accent2/15 hover:bg-accent2 text-accent2 hover:text-bgMain border border-accent2/40 font-display font-bold text-xs flex items-center gap-1.5 transition"
+        data-onclick="startExerciseExecutionTimer('${preKey}', 0, 300, 30, 'Aquecimento na Esteira - 5 min')"
+        class="px-3.5 py-2.5 rounded-xl bg-accent2/15 hover:bg-accent2 text-accent2Fg hover:text-bgMain border border-accent2/40 font-display font-bold text-xs flex items-center gap-1.5 transition"
       >
         <i class="ph-fill ph-timer text-base"></i>
         <span>Abrir Timer 5 min</span>
       </button>
       <button
-        onclick="toggleCardioCheck('${preKey}')"
+        data-onclick="toggleCardioCheck('${preKey}')"
         class="px-3.5 py-2.5 rounded-xl font-display font-bold text-xs flex items-center gap-1.5 transition ${
           preDone
             ? "bg-accent text-white shadow-md shadow-accent/25"
@@ -100,14 +100,14 @@ export function renderCardioCards(plan, day) {
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <button
-        onclick="startExerciseExecutionTimer('${postKey}', 0, ${postMinutes * 60}, 60, 'Cárdio Pós-Treino - ${postMinutes} min')"
+        data-onclick="startExerciseExecutionTimer('${postKey}', 0, ${postMinutes * 60}, 60, 'Cárdio Pós-Treino - ${postMinutes} min')"
         class="px-3.5 py-2.5 rounded-xl bg-warning/15 hover:bg-warning text-warning hover:text-bgMain border border-warning/40 font-display font-bold text-xs flex items-center gap-1.5 transition"
       >
         <i class="ph-fill ph-timer text-base"></i>
         <span>Timer ${postMinutes} min</span>
       </button>
       <button
-        onclick="toggleCardioCheck('${postKey}')"
+        data-onclick="toggleCardioCheck('${postKey}')"
         class="px-3.5 py-2.5 rounded-xl font-display font-bold text-xs flex items-center gap-1.5 transition ${
           postDone
             ? "bg-accent text-white shadow-md shadow-accent/25"

@@ -23,6 +23,18 @@
  *  - Proteção contra injeção de fórmulas (=, +, -, @ no início de textos).
  *  - Leitura só da coluna de e-mails/IDs (em vez da planilha inteira) e gravação
  *    em lote: mais rápido conforme a planilha cresce.
+ *
+ * NOVO (v3): SENHA E CONFLITOS
+ *  - PIN forte: o app agora envia também "pinHashV2" (PBKDF2, 150 mil voltas). No primeiro
+ *    login após esta atualização a conta é migrada sozinha: a coluna PinHash passa a guardar
+ *    "v2$..." = SHA-256 de (PIN_PEPPER + e-mail + pinHashV2). O PIN_PEPPER é um segredo gerado
+ *    automaticamente nas Propriedades do script (não aparece na planilha). Quem só enxerga a
+ *    planilha não consegue mais usar nem quebrar o hash.
+ *  - Contas já migradas exigem pinHashV2: aparelhos que ainda só têm a chave antiga recebem
+ *    code "NEED_V2" e o app pede para entrar de novo com o PIN.
+ *  - Controle de versão no "save": se o app envia baseTimestamp e a planilha tem um estado mais
+ *    novo (outro aparelho salvou), nada é sobrescrito: a resposta traz conflict:true e o estado
+ *    da planilha, e o app une os dois (treinos de ambos os aparelhos são mantidos).
  */
 
 const SHEET_USERS = "Usuarios";
@@ -171,6 +183,59 @@ function clearFailedAttempts_(email) {
   CacheService.getScriptCache().remove(failKey_(email));
 }
 
+/* --- Verificação do PIN (v2 com segredo no servidor) -------------------- */
+
+const PIN_V2_PREFIX = "v2$";
+const PIN_V2_FORMAT = /^v2_[0-9a-f]{64}$/;
+
+/** Segredo do servidor, criado na primeira necessidade e guardado nas Propriedades do script. */
+function getPepper_() {
+  const props = PropertiesService.getScriptProperties();
+  let pepper = props.getProperty("PIN_PEPPER");
+  if (!pepper) {
+    pepper = Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid();
+    props.setProperty("PIN_PEPPER", pepper);
+  }
+  return pepper;
+}
+
+/** O que fica na planilha: não dá para refazer o PIN nem a chave a partir disto sem o segredo. */
+function hashStoredPin_(email, pinHashV2) {
+  const digest = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    getPepper_() + ":" + email + ":" + pinHashV2
+  );
+  return PIN_V2_PREFIX + Utilities.base64EncodeWebSafe(digest);
+}
+
+function safeEqual_(a, b) {
+  a = String(a);
+  b = String(b);
+  let diff = a.length === b.length ? 0 : 1;
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i++) {
+    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+/**
+ * @returns {{ok:boolean, needV2?:boolean, upgradeTo?:string}}
+ *  - ok:true com upgradeTo: conta antiga confirmada pela chave antiga e o app mandou a nova: migrar.
+ */
+function verifyPin_(storedCredential, email, pinHash, pinHashV2) {
+  const stored = String(storedCredential || "").trim();
+  if (stored.indexOf(PIN_V2_PREFIX) === 0) {
+    if (!pinHashV2) return { ok: false, needV2: true };
+    return { ok: safeEqual_(stored, hashStoredPin_(email, pinHashV2)) };
+  }
+  if (!safeEqual_(stored, pinHash)) return { ok: false };
+  return pinHashV2 ? { ok: true, upgradeTo: hashStoredPin_(email, pinHashV2) } : { ok: true };
+}
+
+const NEED_V2_MESSAGE =
+  "Sua conta foi atualizada para um PIN mais seguro. Entre novamente com e-mail e PIN para continuar sincronizando.";
+
 const LOCKED_MESSAGE =
   "Muitas tentativas de PIN incorreto para este e-mail. Aguarde 15 minutos e tente novamente.";
 
@@ -297,6 +362,8 @@ function doPost(e) {
     const action = body.action || "sync";
     const email = String(body.email || "").trim().toLowerCase();
     const pinHash = String(body.pinHash || "").trim();
+    const rawV2 = String(body.pinHashV2 || "").trim();
+    const pinHashV2 = PIN_V2_FORMAT.test(rawV2) ? rawV2 : "";
     const userName = String(body.userName || email.split("@")[0] || "Atleta").trim();
 
     if (!email || !pinHash) {
@@ -314,7 +381,12 @@ function doPost(e) {
       if (isLockedOut_(email)) {
         return jsonResponse({ ok: false, error: LOCKED_MESSAGE });
       }
-      if (String(existingRow[2]).trim() !== pinHash) {
+      const check = verifyPin_(existingRow[2], email, pinHash, pinHashV2);
+      if (check.needV2) {
+        // Não é tentativa errada: o aparelho só não tem a chave nova. Não conta para o bloqueio.
+        return jsonResponse({ ok: false, code: "NEED_V2", error: NEED_V2_MESSAGE });
+      }
+      if (!check.ok) {
         registerFailedAttempt_(email);
         return jsonResponse({
           ok: false,
@@ -324,7 +396,16 @@ function doPost(e) {
         });
       }
       clearFailedAttempts_(email);
+      if (check.upgradeTo) {
+        // Migra a conta para o hash protegido (só a célula do PinHash)
+        uSheet.getRange(userRowIndex, 3, 1, 1).setValues([[check.upgradeTo]]);
+        existingRow[2] = check.upgradeTo;
+      }
     }
+    // Credencial que será gravada em contas novas / mantida em contas existentes
+    const credential = existingRow
+      ? String(existingRow[2])
+      : pinHashV2 ? hashStoredPin_(email, pinHashV2) : pinHash;
 
     // 1. AÇÃO: LOGIN / RECUPERAR CONTA
     if (action === "login") {
@@ -332,7 +413,7 @@ function doPost(e) {
         // Novo usuário: se enviou estado inicial, já cria a linha
         const initState = body.state || {};
         const nowStr = new Date().toLocaleString("pt-BR");
-        uSheet.appendRow(buildUserRow_(email, userName, pinHash, initState, nowStr));
+        uSheet.appendRow(buildUserRow_(email, userName, credential, initState, nowStr));
         return jsonResponse({
           ok: true,
           isNewUser: true,
@@ -355,8 +436,23 @@ function doPost(e) {
     if (action === "save") {
       const state = body.state || {};
       const nowStr = new Date().toLocaleString("pt-BR");
+
+      // Outro aparelho salvou depois da última sincronização deste? Não sobrescreve: devolve o estado
+      // da planilha para o app unir os dois (ver mergeStates no front-end).
+      if (existingRow && typeof body.baseTimestamp === "number") {
+        const stored = readStateFromRow_(existingRow);
+        if ((Number(stored.updatedAtTimestamp) || 0) > body.baseTimestamp) {
+          return jsonResponse({
+            ok: false,
+            conflict: true,
+            error: "A planilha tem dados mais novos de outro aparelho.",
+            state: stored
+          });
+        }
+      }
+
       const finalName = state.userName || (existingRow && existingRow[1]) || userName;
-      const rowValues = buildUserRow_(email, finalName, pinHash, state, nowStr);
+      const rowValues = buildUserRow_(email, finalName, credential, state, nowStr);
 
       if (existingRow) {
         uSheet.getRange(userRowIndex, 1, 1, rowValues.length).setValues([rowValues]);

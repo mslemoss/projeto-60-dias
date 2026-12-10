@@ -64,13 +64,13 @@ export function renderHistoryTab() {
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(titleClean)}</h4>
-              <span class="text-[11px] font-semibold text-accent">${escapeHtml(sess.weekdayName || sess.dayLabel || "")} • ${sess.planName || ""}</span>
+              <span class="text-[11px] font-semibold text-accentFg">${escapeHtml(sess.weekdayName || sess.dayLabel || "")} • ${sess.planName || ""}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="openEditWorkoutModal('${sess.id}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-accent text-slate-300 hover:text-white flex items-center justify-center transition" title="Editar este treino passado">
+              <button data-onclick="openEditWorkoutModal('${sess.id}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-accent text-slate-300 hover:text-white flex items-center justify-center transition" title="Editar este treino passado" aria-label="Editar este treino passado">
                 <i class="ph-bold ph-pencil-simple text-xs"></i>
               </button>
-              <button onclick="confirmDeleteWorkoutSession('${sess.id}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-red-500/30 text-slate-400 hover:text-red-400 flex items-center justify-center transition" title="Excluir este treino">
+              <button data-onclick="confirmDeleteWorkoutSession('${sess.id}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-red-500/30 text-slate-400 hover:text-red-400 flex items-center justify-center transition" title="Excluir este treino" aria-label="Excluir este treino">
                 <i class="ph-bold ph-trash text-xs"></i>
               </button>
             </div>
@@ -105,14 +105,14 @@ export function renderHistoryTab() {
   const entries = Object.entries(appState.exerciseHistory || {});
   if (recContainer) {
     if (entries.length === 0) {
-      recContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Sem cargas registradas ainda.</p>`;
+      recContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Sem cargas registradas ainda.</p>`;
     } else {
       recContainer.innerHTML = entries
         .sort((a, b) => (b[1].maxWeight || 0) - (a[1].maxWeight || 0))
         .map(([exName, data]) => `
           <div class="bg-bgMain border border-borderSubtle rounded-xl p-2.5 flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-white truncate">${exName}</span>
-            <span class="text-xs text-accent font-bold shrink-0">Última: ${data.lastWeight}kg • PR: ${data.maxWeight}kg</span>
+            <span class="text-xs text-accentFg font-bold shrink-0">Última: ${data.lastWeight}kg • PR: ${data.maxWeight}kg</span>
           </div>
         `).join("");
     }
@@ -158,7 +158,7 @@ function renderWeeklyBarChart(workouts) {
       <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pr-2 pb-1">
         ${[8, 6, 4, 2].map(val => `
           <div class="flex items-center gap-2 w-full">
-            <span class="text-[10px] text-slate-500 w-4 text-right">${val}</span>
+            <span class="text-[10px] text-slate-400 w-4 text-right">${val}</span>
             <div class="flex-1 border-b border-dashed border-slate-700/50"></div>
           </div>
         `).join("")}
@@ -187,7 +187,7 @@ function renderWeeklyBarChart(workouts) {
       ${weeksData.map(wk => `
         <div class="flex-1 text-center leading-tight">
           <span class="text-[10px] text-slate-400 block">${wk.dayNum}</span>
-          <span class="text-[9px] text-slate-500 uppercase block">${wk.monthLabel}</span>
+          <span class="text-[9px] text-slate-400 uppercase block">${wk.monthLabel}</span>
         </div>
       `).join("")}
     </div>
@@ -372,7 +372,7 @@ function renderAnatomicalMuscleMap(workouts) {
         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${
           c > 0
             ? "bg-accent/20 border-accent text-white"
-            : "bg-bgCardHover border-borderSubtle text-slate-500"
+            : "bg-bgCardHover border-borderSubtle text-slate-400"
         }">
           ${m}: ${c} séries
         </span>

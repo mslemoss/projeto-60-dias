@@ -7,7 +7,7 @@
     <h2 class="text-2xl sm:text-3xl font-display font-bold tracking-wide text-white uppercase">
       RELATÓRIO
     </h2>
-    <button onclick="handleGoogleAuthAction()" class="px-3 py-1.5 rounded-xl bg-bgCard border border-accent/40 text-accent text-xs font-bold flex items-center gap-1.5">
+    <button data-onclick="handleGoogleAuthAction()" class="px-3 py-1.5 rounded-xl bg-bgCard border border-accent/40 text-accentFg text-xs font-bold flex items-center gap-1.5">
       <i class="ph-fill ph-cloud-check"></i>
       <span id="reportCloudBtnLabel">Sincronizar Nuvem</span>
     </button>
@@ -21,15 +21,15 @@
       <div class="grid grid-cols-3 gap-2">
         <div>
           <span class="text-xs text-slate-400 block">Treinos</span>
-          <strong id="statTotalWorkouts" class="text-2xl sm:text-3xl font-display font-bold text-accent mt-1 block">0</strong>
+          <strong id="statTotalWorkouts" class="text-2xl sm:text-3xl font-display font-bold text-accentFg mt-1 block">0</strong>
         </div>
         <div>
           <span class="text-xs text-slate-400 block">Tempo(min)</span>
-          <strong id="statTotalMinutes" class="text-2xl sm:text-3xl font-display font-bold text-accent mt-1 block">0</strong>
+          <strong id="statTotalMinutes" class="text-2xl sm:text-3xl font-display font-bold text-accentFg mt-1 block">0</strong>
         </div>
         <div>
           <span class="text-xs text-slate-400 block">Volume(kg)</span>
-          <strong id="statTotalVolume" class="text-2xl sm:text-3xl font-display font-bold text-accent mt-1 block">0</strong>
+          <strong id="statTotalVolume" class="text-2xl sm:text-3xl font-display font-bold text-accentFg mt-1 block">0</strong>
         </div>
       </div>
 
@@ -55,11 +55,11 @@
       <div class="grid grid-cols-2 gap-4 pt-2 border-t border-borderSubtle">
         <div>
           <span class="text-xs text-slate-400 block">Hoje(min)</span>
-          <strong id="reportTodayMinutes" class="text-2xl sm:text-3xl font-display font-bold text-accent mt-1 block">0</strong>
+          <strong id="reportTodayMinutes" class="text-2xl sm:text-3xl font-display font-bold text-accentFg mt-1 block">0</strong>
         </div>
         <div>
           <span class="text-xs text-slate-400 block">Média semanal(min)</span>
-          <strong id="reportWeeklyAvgMinutes" class="text-2xl sm:text-3xl font-display font-bold text-accent mt-1 block">0.0</strong>
+          <strong id="reportWeeklyAvgMinutes" class="text-2xl sm:text-3xl font-display font-bold text-accentFg mt-1 block">0.0</strong>
         </div>
       </div>
     </div>
@@ -69,7 +69,7 @@
   <div class="space-y-2.5">
     <div class="flex items-center justify-between">
       <h3 class="text-base sm:text-lg font-bold text-white">Frequência dos treinos</h3>
-      <select id="muscleHeatmapPeriodSelect" onchange="renderHistoryTab()" class="bg-transparent text-xs text-slate-300 font-semibold outline-none cursor-pointer">
+      <select id="muscleHeatmapPeriodSelect" data-onchange="renderHistoryTab()" class="bg-transparent text-xs text-slate-300 font-semibold outline-none cursor-pointer">
         <option value="week" class="bg-bgCard">Esta semana</option>
         <option value="month" class="bg-bgCard">Últimos 30 dias</option>
         <option value="all" class="bg-bgCard">Todo o período</option>
@@ -106,7 +106,7 @@
         <h3 class="text-base sm:text-lg font-bold text-white">Histórico de Sessões</h3>
         <p class="text-[11px] text-slate-400">Toque no lápis para editar um treino passado ou na lixeira para remover</p>
       </div>
-      <span id="statTotalSets" class="text-xs font-semibold text-accent">0 séries totais</span>
+      <span id="statTotalSets" class="text-xs font-semibold text-accentFg">0 séries totais</span>
     </div>
     <div id="completedSessionsContainer" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
       <!-- Populado via JS no formato: Título / Horário + Data | Duração | Volume + Botões Editar/Excluir -->
@@ -118,7 +118,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-          <i class="ph-fill ph-trend-up text-accent"></i>
+          <i class="ph-fill ph-trend-up text-accentFg"></i>
           Evolução de Carga por Exercício
         </h3>
         <p class="text-[11px] text-slate-400">Acompanhe sua progressão de força (kg) e 1RM estimado em cada aparelho</p>
@@ -128,7 +128,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex-1">
           <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Selecione o Exercício:</label>
-          <select id="exerciseLoadChartSelect" onchange="renderExerciseLoadProgressionChart(this.value)" class="w-full bg-bgCardHover border border-borderSubtle focus:border-accent rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white outline-none">
+          <select id="exerciseLoadChartSelect" data-onchange="renderExerciseLoadProgressionChart(this.value)" class="w-full bg-bgCardHover border border-borderSubtle focus:border-accent rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white outline-none">
             <!-- Populado via JS -->
           </select>
         </div>
@@ -136,13 +136,13 @@
         <div class="flex items-end gap-1.5">
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Nova Carga (kg)</label>
-            <input type="number" step="0.5" id="quickChartWeightInput" placeholder="kg" class="w-20 bg-bgCardHover border border-borderSubtle focus:border-accent rounded-xl px-3 py-2 text-xs font-bold text-white text-center outline-none" />
+            <input type="text" inputmode="decimal" autocomplete="off" id="quickChartWeightInput" placeholder="kg" class="w-20 bg-bgCardHover border border-borderSubtle focus:border-accent rounded-xl px-3 py-2 text-xs font-bold text-white text-center outline-none" />
           </div>
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Reps</label>
             <input type="number" step="1" id="quickChartRepsInput" placeholder="12" value="12" class="w-16 bg-bgCardHover border border-borderSubtle focus:border-accent rounded-xl px-2.5 py-2 text-xs font-bold text-white text-center outline-none" />
           </div>
-          <button onclick="addExerciseLoadPointFromChart()" class="px-4 py-2 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-xs uppercase tracking-wider transition h-[34px]">
+          <button data-onclick="addExerciseLoadPointFromChart()" class="px-4 py-2 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-xs uppercase tracking-wider transition h-[34px]">
             + Salvar
           </button>
         </div>
@@ -156,11 +156,11 @@
         </div>
         <div class="bg-bgCardHover rounded-2xl p-3">
           <span class="text-[10px] uppercase text-slate-400 block">Última Carga</span>
-          <strong id="exChartLastWeight" class="text-lg font-display font-bold text-accent mt-0.5 block">-- kg</strong>
+          <strong id="exChartLastWeight" class="text-lg font-display font-bold text-accentFg mt-0.5 block">-- kg</strong>
         </div>
         <div class="bg-bgCardHover rounded-2xl p-3">
           <span class="text-[10px] uppercase text-slate-400 block">Recorde (PR)</span>
-          <strong id="exChartMaxWeight" class="text-lg font-display font-bold text-accent mt-0.5 block">-- kg</strong>
+          <strong id="exChartMaxWeight" class="text-lg font-display font-bold text-accentFg mt-0.5 block">-- kg</strong>
         </div>
         <div class="bg-bgCardHover rounded-2xl p-3">
           <span class="text-[10px] uppercase text-slate-400 block">1RM Estimado</span>
@@ -182,11 +182,11 @@
       <div class="flex items-start justify-between gap-3">
         <div>
           <span class="text-xs text-slate-400 block">Atual(kg)</span>
-          <strong id="reportCurrentWeightBig" class="text-3xl sm:text-4xl font-display font-bold text-accent mt-1 block">
+          <strong id="reportCurrentWeightBig" class="text-3xl sm:text-4xl font-display font-bold text-accentFg mt-1 block">
             --
           </strong>
           <p id="reportWeight30DaysDiff" class="text-xs text-slate-300 mt-1">
-            Últimos 30 dias: <span class="text-accent font-bold">0.0 kg</span>
+            Últimos 30 dias: <span class="text-accentFg font-bold">0.0 kg</span>
           </p>
         </div>
 
@@ -194,14 +194,13 @@
         <div class="flex flex-col items-end gap-2">
           <div class="flex items-center gap-1.5">
             <input
-              type="number"
-              step="0.1"
+              type="text" inputmode="decimal" autocomplete="off"
               id="newWeightLogInput"
               placeholder="kg"
               class="w-20 bg-bgCardHover border border-borderSubtle focus:border-accent rounded-full px-3 py-2 text-xs font-bold text-white text-center outline-none"
             />
             <button
-              onclick="addNewBodyWeightEntry()"
+              data-onclick="addNewBodyWeightEntry()"
               class="px-5 py-2.5 rounded-full bg-accent hover:bg-accentDark text-white font-display font-bold text-xs uppercase tracking-wider shadow-lg transition"
             >
               REGISTRAR
@@ -239,23 +238,23 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h4 id="historyCloudTitle" class="text-xs font-bold text-white flex items-center gap-1.5">
-          <i class="ph-fill ph-cloud-arrow-up text-accent"></i>
+          <i class="ph-fill ph-cloud-arrow-up text-accentFg"></i>
           Backup & Conta Google na Nuvem
         </h4>
         <p id="historyCloudDesc" class="text-[11px] text-slate-400">Seus treinos e pesagens ficam sincronizados.</p>
-        <p id="historyCloudUidText" class="text-[10px] text-slate-500 font-mono"></p>
+        <p id="historyCloudUidText" class="text-[10px] text-slate-400 font-mono"></p>
         <span id="historyCloudBadge" class="hidden"></span>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
-        <button onclick="handleGoogleAuthAction()" id="historyGoogleBtn" class="px-3 py-2 rounded-xl bg-accent text-white font-bold text-xs">
+        <button data-onclick="handleGoogleAuthAction()" id="historyGoogleBtn" class="px-3 py-2 rounded-xl bg-accent text-white font-bold text-xs">
           <span id="historyGoogleBtnLabel">Conta Nuvem</span>
         </button>
-        <button onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-bgCardHover border border-borderSubtle text-slate-200 font-bold text-xs">
+        <button data-onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-bgCardHover border border-borderSubtle text-slate-200 font-bold text-xs">
           Baixar .JSON
         </button>
         <label class="cursor-pointer px-3 py-2 rounded-xl bg-bgCardHover border border-borderSubtle text-warning font-bold text-xs">
           Importar
-          <input type="file" accept=".json,application/json" onchange="importBackupFromFile(event)" class="hidden" />
+          <input type="file" accept=".json,application/json" data-onchange="importBackupFromFile(event)" class="hidden" aria-label="Importar backup (.json)" />
         </label>
       </div>
     </div>
@@ -264,9 +263,9 @@
       <div class="mt-2 space-y-2">
         <textarea id="pasteJsonTextarea" rows="2" placeholder="Cole seu backup JSON aqui..." class="w-full bg-bgMain border border-borderSubtle rounded-xl p-2 text-xs text-slate-200 font-mono"></textarea>
         <div class="flex flex-wrap gap-2">
-          <button onclick="importBackupFromText()" class="px-3 py-1.5 rounded-lg bg-accent text-white font-bold text-xs">Restaurar JSON</button>
-          <button onclick="confirmReconfigureProgressionTrack()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 font-semibold text-xs">Reconfigurar Nível</button>
-          <button onclick="confirmClearAllData()" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-400 font-semibold text-xs">Zerar Dados</button>
+          <button data-onclick="importBackupFromText()" class="px-3 py-1.5 rounded-lg bg-accent text-white font-bold text-xs">Restaurar JSON</button>
+          <button data-onclick="confirmReconfigureProgressionTrack()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 font-semibold text-xs">Reconfigurar Nível</button>
+          <button data-onclick="confirmClearAllData()" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-400 font-semibold text-xs">Zerar Dados</button>
         </div>
       </div>
     </details>

@@ -82,6 +82,8 @@ export function confirmDeleteWorkoutSession(sessionId) {
       const target = list.find(w => w.id === sessionId);
       const wasLatest = list.length > 0 && list[0].id === sessionId;
       appState.completedWorkouts = (appState.completedWorkouts || []).filter(w => w.id !== sessionId);
+      // Lápide: sem ela a união com a nuvem/outro aparelho traria o treino de volta
+      appState.deletedWorkoutIds = [...(appState.deletedWorkoutIds || []), sessionId].slice(-300);
       if (target && target.planId && appState.planProgress && appState.planProgress[target.planId]) {
         appState.planProgress[target.planId].completedSessions = Math.max(
           0,

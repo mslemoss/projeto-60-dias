@@ -1,12 +1,12 @@
 <!-- ==========================================
      MODAL DE DIÁLOGO DE CONFIRMAÇÃO CUSTOMIZADO
      ========================================== -->
-<div id="customDialogModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+<div id="customDialogModal" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
   <div class="bg-bgCard border border-borderSubtle rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
     <h3 id="dialogTitle" class="text-base font-display font-bold text-white">Confirmação</h3>
     <p id="dialogMessage" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
     <div class="flex items-center justify-end gap-2 pt-2">
-      <button onclick="closeCustomDialog()" class="px-4 py-2 rounded-xl bg-bgInput border border-borderSubtle text-slate-300 text-xs font-semibold">
+      <button data-onclick="closeCustomDialog()" class="px-4 py-2 rounded-xl bg-bgInput border border-borderSubtle text-slate-300 text-xs font-semibold">
         Cancelar
       </button>
       <button id="dialogConfirmBtn" class="px-5 py-2 rounded-xl bg-accent text-white font-display font-bold text-xs uppercase tracking-wider">

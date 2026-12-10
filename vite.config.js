@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import subsetFont from "subset-font";
 
 // Fora do pré-cache: formatos de fonte que navegadores modernos não baixam (usam woff2)
 // e subconjuntos de alfabetos que o app não usa (só latin / latin-ext)
@@ -69,8 +70,41 @@ function swPrecache() {
   };
 }
 
+/**
+ * Encolhe as fontes de ícones Phosphor (150 KB cada) para só os glifos que o CSS já podado usa
+ * (normalmente ~5 KB cada). Roda só no build; os glifos vêm das regras content: "..." do CSS.
+ */
+function phosphorFontSubset() {
+  return {
+    name: "phosphor-font-subset",
+    apply: "build",
+    async generateBundle(_options, bundle) {
+      const codepoints = new Set();
+      for (const file of Object.values(bundle)) {
+        if (file.type === "asset" && file.fileName.endsWith(".css")) {
+          // O minificador pode deixar o glifo como escape (\eb9a) ou já como o caractere
+          for (const m of String(file.source).matchAll(/content:\s*"([^"]*)"/g)) {
+            const value = m[1].replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
+            for (const ch of value) {
+              const cp = ch.codePointAt(0);
+              if (cp >= 0xe000 && cp <= 0xf8ff) codepoints.add(cp); // área de uso privado (onde ficam os ícones)
+            }
+          }
+        }
+      }
+      if (!codepoints.size) return;
+      const text = String.fromCodePoint(...codepoints);
+      for (const file of Object.values(bundle)) {
+        if (file.type === "asset" && /Phosphor[^/]*\.woff2$/.test(file.fileName)) {
+          file.source = await subsetFont(Buffer.from(file.source), text, { targetFormat: "woff2" });
+        }
+      }
+    }
+  };
+}
+
 export default defineConfig({
   base: "./",
-  plugins: [htmlPartials(), swPrecache()],
+  plugins: [htmlPartials(), phosphorFontSubset(), swPrecache()],
   build: { outDir: "dist", sourcemap: false }
 });

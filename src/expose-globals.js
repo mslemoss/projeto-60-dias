@@ -1,9 +1,24 @@
 /**
- * Ponte para o HTML: expõe no `window` as funções chamadas por atributos inline
- * (onclick="...", onchange="...", etc.), já que módulos ES não criam globais.
- * Ao criar um novo handler inline, adicione a função aqui.
+ * Ponte para o HTML: registra as funções que os atributos data-onclick / data-onchange /
+ * data-oninput / data-onerror podem chamar (ver src/core/dom-actions.js). Nada vai para o `window`.
+ * Ao criar um novo handler no HTML, exporte a função e adicione-a aqui.
  */
 
+import { registerActions } from "./core/dom-actions.js";
+import {
+  forceCloudSyncNow,
+  handleEmailCloudSyncLogin,
+  handleGoogleAuthAction,
+  closeCloudLoginModal,
+  logoutOrSwitchAccount,
+  saveQuickProfileMeasures
+} from "./features/cloud-sync.js";
+import {
+  closePwaInstallModal,
+  openPwaInstallModal,
+  triggerNativePwaInstall
+} from "./features/pwa.js";
+import { imageFailedShowNext, imageFallbackPlaceholder } from "./features/demo/image-fallbacks.js";
 import {
   toggleSound
 } from "./core/audio.js";
@@ -134,7 +149,18 @@ import {
   togglePauseTimer
 } from "./features/workout/timers.js";
 
-Object.assign(window, {
+registerActions({
+  forceCloudSyncNow,
+  handleGoogleAuthAction,
+  closeCloudLoginModal,
+  saveQuickProfileMeasures,
+  logoutOrSwitchAccount,
+  handleEmailCloudSyncLogin,
+  openPwaInstallModal,
+  closePwaInstallModal,
+  triggerNativePwaInstall,
+  imageFallbackPlaceholder,
+  imageFailedShowNext,
   addExerciseLoadPointFromChart,
   addNewBodyWeightEntry,
   adjustTimer,
