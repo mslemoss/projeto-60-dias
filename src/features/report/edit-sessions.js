@@ -5,7 +5,7 @@
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { openCustomDialog, showToast } from "../../core/ui.js";
-import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, toLocalIsoDate } from "../../core/utils.js";
+import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, formatDuration, toLocalIsoDate } from "../../core/utils.js";
 import { WORKOUT_MODULES } from "../../data/workout-modules.js";
 import { renderModulesTab } from "../modules-tab.js";
 import { renderHistoryTab } from "./report-tab.js";
@@ -48,8 +48,13 @@ export function saveEditedWorkoutSession() {
   sess.dayTitle = newTitle;
   sess.dayLabel = newTitle;
   sess.isoDate = newIsoDate;
-  sess.durationMin = newDur;
-  sess.durationDisplay = `${newDur}:00`;
+  // Só reescreve o tempo se o usuário mudou os minutos (senão preserva os segundos medidos)
+  if (newDur !== sess.durationMin) {
+    sess.durationSeconds = newDur * 60;
+    sess.durationMin = newDur;
+    sess.durationDisplay = formatDuration(sess.durationSeconds);
+    sess.durationEstimated = false;
+  }
   sess.setsDone = newSets;
   sess.totalVolume = newVol;
 

@@ -6,7 +6,7 @@ import { playTimerBeep } from "../core/audio.js";
 import { appState } from "../core/state.js";
 import { saveState } from "../core/storage.js";
 import { showToast } from "../core/ui.js";
-import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, toLocalIsoDate } from "../core/utils.js";
+import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, formatDuration, toLocalIsoDate } from "../core/utils.js";
 import { renderHistoryTab } from "./report/report-tab.js";
 import { triggerVibration } from "./workout/timers.js";
 
@@ -415,7 +415,8 @@ export function stopHiitWorkout(completedNaturally = false) {
   if (completedNaturally && wasActive) {
     playTimerBeep("finish");
     triggerVibration([300, 120, 300, 120, 400]);
-    const elapsedMin = Math.max(1, Math.round((Date.now() - hiitRuntime.startedAt) / 60000));
+    const elapsedSec = Math.max(1, Math.round((Date.now() - hiitRuntime.startedAt) / 1000));
+    const elapsedMin = Math.max(1, Math.round(elapsedSec / 60));
     const now = new Date();
     const title = hiitConfig.mode === "tabata"
       ? `HIIT Tabata (${hiitConfig.tabataBlocks * 4} min)`
@@ -438,8 +439,9 @@ export function stopHiitWorkout(completedNaturally = false) {
       dayLabel: title,
       dayTitle: title,
       setsDone: roundsDone,
+      durationSeconds: elapsedSec,
       durationMin: elapsedMin,
-      durationDisplay: `${elapsedMin}:00`,
+      durationDisplay: formatDuration(elapsedSec),
       totalVolume: 0,
       exercisesDetails: [],
       musclesWorked: { Pernas: 4, Abdômen: 4 }

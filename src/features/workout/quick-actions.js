@@ -9,6 +9,7 @@ import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
 import { renderActiveWorkout } from "./active-workout.js";
+import { hintStartIfNeeded } from "./session-clock.js";
 import { isTodayWorkoutAlreadyCompleted } from "./set-interactions.js";
 import { startRestTimer } from "./timers.js";
 
@@ -116,9 +117,8 @@ export function completeAllSetsForSlot(slotId, restSeconds, cleanExerciseName) {
   if (!logs || logs.length === 0) return;
   const allDone = logs.every(s => s.done);
   const nextState = !allDone;
-  if (nextState && !appState.workoutSessionStartTime) {
-    appState.workoutSessionStartTime = Date.now();
-  }
+  if (nextState) hintStartIfNeeded();
+  else if (appState.collapsedSlots) delete appState.collapsedSlots[slotId]; // desfazer reabre o exercício
   logs.forEach(s => {
     s.done = nextState;
   });

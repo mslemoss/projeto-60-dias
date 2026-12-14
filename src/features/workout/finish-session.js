@@ -13,12 +13,13 @@ import { getShortWorkoutName } from "../../core/schedule.js";
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { openCustomDialog, showToast } from "../../core/ui.js";
-import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, toLocalIsoDate, parseDecimal } from "../../core/utils.js";
+import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, formatDuration, toLocalIsoDate, parseDecimal } from "../../core/utils.js";
 import { getProgressionRule } from "../../data/progression-rules.js";
 import { WORKOUT_MODULES } from "../../data/workout-modules.js";
 import { renderModulesTab } from "../modules-tab.js";
 import { renderHistoryTab } from "../report/report-tab.js";
 import { renderActiveWorkout } from "./active-workout.js";
+import { STALE_SESSION_SECONDS, getWorkoutElapsedSeconds, isWorkoutSessionRunning } from "./session-clock.js";
 import { isTodayWorkoutAlreadyCompleted } from "./set-interactions.js";
 import { isBodyweightOnlyExercise, stopTimer } from "./timers.js";
 
@@ -26,6 +27,23 @@ import { isBodyweightOnlyExercise, stopTimer } from "./timers.js";
  * 10. FINALIZAR TREINO DO DIA E EVOLUÇÃO AUTOMÁTICA DE FICHA
  *************************************************************************/
 export function finishWorkoutSession() {
+  // Sem ter tocado em "Iniciar treino" não existe tempo medido: avisa e deixa o usuário decidir
+  if (!isTodayWorkoutAlreadyCompleted() && !isWorkoutSessionRunning()) {
+    const day = getActiveDay();
+    const anySetDone = day.exercises.some(ex => (appState.activeSessionLogs[ex.slotId] || []).some(s => s.done));
+    if (anySetDone) {
+      openCustomDialog(
+        "Treino sem cronômetro",
+        "Você não tocou em Iniciar treino, então o tempo real não foi medido. Se finalizar assim, a duração será estimada pelas séries feitas. Finalizar mesmo assim?",
+        () => completeWorkoutSession()
+      );
+      return;
+    }
+  }
+  completeWorkoutSession();
+}
+
+function completeWorkoutSession() {
   if (isTodayWorkoutAlreadyCompleted()) {
     showToast("Você já registrou um treino hoje! Não é permitido fazer 2 treinos no mesmo dia.", "warning");
     appState.reviewTodayAnyway = false;
@@ -84,20 +102,16 @@ export function finishWorkoutSession() {
   const weekdayShort = WEEKDAYS_SHORT_PT[now.getDay()];
   const isoDate = toLocalIsoDate(now);
 
-  // Calcula duração real do treino (ou estima ~3.5 min por série concluída caso tenha marcado tudo de uma vez)
-  let durationSeconds = setsCompleted * 210;
-  if (appState.workoutSessionStartTime) {
-    const elapsedSec = Math.round(( Date.now() - appState.workoutSessionStartTime ) / 1000);
-    if (elapsedSec >= 300 && elapsedSec <= 10800) {
-      durationSeconds = elapsedSec;
-    }
-  }
-  // minutos inteiros (sem arredondar para cima) + segundos restantes: o texto exibido bate com o valor
-  const durationMin = Math.max(1, Math.floor(durationSeconds / 60));
-  const remSec = durationSeconds % 60;
-  const durationDisplay = `${durationMin}:${String(remSec).padStart(2, "0")}`;
+  // Duração real: do toque em "Iniciar treino" até agora (sem descartar tempo curto ou longo).
+  // Só estima (3,5 min por série) quando o treino não foi iniciado ou o início é de um dia antigo.
+  const measuredSec = getWorkoutElapsedSeconds();
+  const durationEstimated = !isWorkoutSessionRunning() || measuredSec < 1 || measuredSec > STALE_SESSION_SECONDS;
+  const durationSeconds = durationEstimated ? setsCompleted * 210 : measuredSec;
+  const durationMin = Math.max(1, Math.round(durationSeconds / 60));
+  const durationDisplay = formatDuration(durationSeconds);
   appState.workoutSessionStartTime = null;
   appState.reviewTodayAnyway = false;
+  appState.collapsedSlots = {}; // o próximo treino começa com os exercícios abertos
 
   // Desmarca os checks do dia concluído mantendo as cargas para a próxima semana
   day.exercises.forEach(ex => {
@@ -138,6 +152,8 @@ export function finishWorkoutSession() {
     dayLabel: workoutShortName,
     dayTitle: workoutShortName,
     setsDone: setsCompleted,
+    durationSeconds: durationSeconds,
+    durationEstimated: durationEstimated,
     durationMin: durationMin,
     durationDisplay: durationDisplay,
     totalVolume: Math.round(totalVolume),
@@ -206,9 +222,11 @@ export function confirmResetDay() {
         }
       });
       stopTimer();
+      appState.workoutSessionStartTime = null; // reiniciar o dia também zera o tempo do treino
+      appState.collapsedSlots = {};
       saveState();
       renderActiveWorkout();
-      showToast("Séries do dia desmarcadas.", "info");
+      showToast("Séries do dia desmarcadas e tempo do treino zerado.", "info");
     }
   );
 }

@@ -6,7 +6,7 @@ import { getActivePlan } from "../../core/profile.js";
 import { buildDynamic7DaySchedule } from "../../core/schedule.js";
 import { appState } from "../../core/state.js";
 import { switchTab } from "../../core/ui.js";
-import { escapeHtml, getRelativeDaysLabel, parseDecimal, toLocalIsoDate } from "../../core/utils.js";
+import { escapeHtml, formatSessionDuration, getRelativeDaysLabel, parseDecimal, toLocalIsoDate } from "../../core/utils.js";
 
 export function renderWeeklyAndLastWorkoutTracker() {
   const mainTextEl = document.getElementById("lastWorkoutMainText");
@@ -34,7 +34,7 @@ export function renderWeeklyAndLastWorkoutTracker() {
     mainTextEl.innerHTML = `<span class="text-success">Treino de Hoje Concluído (${todayWorkout.weekdayName})</span> • ${escapeHtml(todayWorkout.dayTitle)}`;
     const nextTrainSlot = dynamicSchedule.slice(1).find(s => s.status === "train");
     const tomorrowSlot = dynamicSchedule[1];
-    subTextEl.innerHTML = `Duração: <strong>${todayWorkout.durationMin || 50} min</strong> • Volume: <strong>${(todayWorkout.totalVolume || 0).toLocaleString("pt-BR")} kg</strong> • Amanhã (${tomorrowSlot.fullWeek}): <strong class="${tomorrowSlot.status === "rest" ? "text-accent2Fg" : "text-warning"}">${tomorrowSlot.status === "rest" ? "Dia de Descanso" : tomorrowSlot.label}</strong>`;
+    subTextEl.innerHTML = `Duração: <strong>${formatSessionDuration(todayWorkout)}</strong> • Volume: <strong>${(todayWorkout.totalVolume || 0).toLocaleString("pt-BR")} kg</strong> • Amanhã (${tomorrowSlot.fullWeek}): <strong class="${tomorrowSlot.status === "rest" ? "text-accent2Fg" : "text-warning"}">${tomorrowSlot.status === "rest" ? "Dia de Descanso" : tomorrowSlot.label}</strong>`;
     suggestBox.classList.remove("hidden");
     suggestLabel.textContent = `Concluído Hoje! Próximo: ${nextTrainSlot ? `${nextTrainSlot.shortWeek} (${nextTrainSlot.label})` : "Descanso"}`;
     suggestBtn.textContent = "Ver Relatório";

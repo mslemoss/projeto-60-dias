@@ -121,6 +121,10 @@ import {
   finishWorkoutSession
 } from "./features/workout/finish-session.js";
 import {
+  confirmCancelWorkoutClock,
+  startWorkoutSession
+} from "./features/workout/session-clock.js";
+import {
   bumpAllSetsWeight,
   completeAllSetsForSlot,
   copyFirstSetWeightToAll,
@@ -175,6 +179,7 @@ registerActions({
   closeOnboardingWizard,
   closeSwapModal,
   completeAllSetsForSlot,
+  confirmCancelWorkoutClock,
   confirmClearAllData,
   confirmDeleteWorkoutSession,
   confirmReconfigureProgressionTrack,
@@ -186,6 +191,7 @@ registerActions({
   exportBackupJSON,
   finishOnboardingWizard,
   finishWorkoutSession,
+  startWorkoutSession,
   forceInlineYoutubeIframe,
   goToWizardStep,
   handleDayChange,

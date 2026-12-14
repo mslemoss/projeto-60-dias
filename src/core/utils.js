@@ -50,6 +50,29 @@ export function toLocalIsoDate(dateObj) {
   return `${y}-${m}-${d}`;
 }
 
+// Segundos -> "HH:MM:SS" (horas, minutos e segundos; 3725 -> "01:02:05")
+export function formatDuration(totalSeconds) {
+  const total = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+// Duração de um treino salvo, em segundos. Aceita os três formatos que já existem no histórico:
+// durationSeconds (atual), durationDisplay "M:SS" (versão anterior) e só durationMin (mais antigo).
+export function getSessionDurationSeconds(sess) {
+  if (!sess) return 0;
+  if (Number.isFinite(sess.durationSeconds) && sess.durationSeconds >= 0) return Math.floor(sess.durationSeconds);
+  const legacy = /^(\d+):(\d{2})$/.exec(String(sess.durationDisplay || ""));
+  if (legacy) return Number(legacy[1]) * 60 + Number(legacy[2]);
+  return Math.max(0, Math.round(Number(sess.durationMin) || 0)) * 60;
+}
+
+export function formatSessionDuration(sess) {
+  return formatDuration(getSessionDurationSeconds(sess));
+}
+
 // Calcula quantos dias atrás foi o último treino
 export function getRelativeDaysLabel(isoDateStr) {
   if (!isoDateStr) return "";

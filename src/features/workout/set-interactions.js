@@ -10,6 +10,7 @@ import { showToast } from "../../core/ui.js";
 import { toLocalIsoDate } from "../../core/utils.js";
 import { renderModulesTab } from "../modules-tab.js";
 import { renderActiveWorkout } from "./active-workout.js";
+import { hintStartIfNeeded } from "./session-clock.js";
 import { startRestTimer } from "./timers.js";
 
 /*************************************************************************
@@ -67,9 +68,7 @@ export function toggleSetCheck(slotId, setIndex, restSeconds, cleanExerciseName)
   setItem.done = !setItem.done;
 
   if (setItem.done) {
-    if (!appState.workoutSessionStartTime) {
-      appState.workoutSessionStartTime = Date.now();
-    }
+    hintStartIfNeeded();
     playTimerBeep("check");
     // Dispara automaticamente o Cronômetro de Descanso
     startRestTimer(restSeconds, `Descanso: ${cleanExerciseName} (${setIndex + 1}ª Série)`);

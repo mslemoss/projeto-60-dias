@@ -3,7 +3,7 @@
  */
 
 import { appState } from "../../core/state.js";
-import { escapeHtml, toLocalIsoDate } from "../../core/utils.js";
+import { escapeHtml, formatSessionDuration, toLocalIsoDate } from "../../core/utils.js";
 import { populateExerciseLoadSelector } from "./load-chart.js";
 import { renderWeightTimelineSection } from "./weight-timeline.js";
 
@@ -56,7 +56,7 @@ export function renderHistoryTab() {
       const titleClean = (sess.dayTitle || "Treino").replace(/^Dia \d+\s*-\s*/i, "");
       const timeStr = sess.timeFormatted || (sess.date && sess.date.split(" ")[1]) || "--:--";
       const dateShort = sess.shortMonthDay || (sess.date && sess.date.split(",")[0]) || "hoje";
-      const durStr = sess.durationDisplay || `${sess.durationMin || 45}:00`;
+      const durStr = formatSessionDuration(sess) + (sess.durationEstimated ? " (est.)" : "");
       const volNum = (sess.totalVolume || 0).toLocaleString("pt-BR");
 
       return `

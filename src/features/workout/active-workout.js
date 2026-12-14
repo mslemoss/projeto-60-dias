@@ -12,10 +12,11 @@ import { buildDynamic7DaySchedule, getShortWorkoutName } from "../../core/schedu
 import { appState } from "../../core/state.js";
 import { persistLocal, saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
-import { escapeHtml, toLocalIsoDate, parseDecimal } from "../../core/utils.js";
+import { escapeHtml, formatSessionDuration, toLocalIsoDate, parseDecimal } from "../../core/utils.js";
 import { getProgressionRule } from "../../data/progression-rules.js";
 import { renderCardioCards } from "./cardio.js";
 import { renderHeaderSelectors } from "./header.js";
+import { renderWorkoutClock } from "./session-clock.js";
 import { handleSetInputChange, isTodayWorkoutAlreadyCompleted } from "./set-interactions.js";
 import { isBodyweightOnlyExercise, parseTimedTargetSeconds } from "./timers.js";
 
@@ -31,9 +32,24 @@ export function toggleFocusMode() {
   );
 }
 
-export function toggleCollapseCard(slotId) {
+// Exercício recolhido? Uma escolha manual do usuário (true/false) sempre vence; sem escolha, o Modo Foco
+// recolhe sozinho os exercícios com todas as séries concluídas.
+export function isSlotCollapsed(slotId, allSetsDone) {
+  const manual = appState.collapsedSlots?.[slotId];
+  return typeof manual === "boolean" ? manual : Boolean(appState.focusMode && allSetsDone);
+}
+
+// Inverte o que está sendo exibido agora (antes invertia só a escolha manual e, no Modo Foco, o
+// exercício concluído nunca abria: ficava preso recolhido, sem como desfazer "Concluir Todas")
+export function flipSlotCollapsed(slotId) {
   if (!appState.collapsedSlots) appState.collapsedSlots = {};
-  appState.collapsedSlots[slotId] = !appState.collapsedSlots[slotId];
+  const logs = appState.activeSessionLogs[slotId] || [];
+  const allDone = logs.length > 0 && logs.every(s => s.done);
+  appState.collapsedSlots[slotId] = !isSlotCollapsed(slotId, allDone);
+}
+
+export function toggleCollapseCard(slotId) {
+  flipSlotCollapsed(slotId);
   saveState();
   renderActiveWorkout();
 }
@@ -106,7 +122,7 @@ export function renderActiveWorkout() {
           <div class="grid grid-cols-3 gap-3">
             <div class="bg-bgCardHover rounded-2xl p-3.5 text-center">
               <span class="text-[11px] text-slate-400 block">Duração</span>
-              <strong class="text-xl sm:text-2xl font-display font-bold text-accentFg mt-0.5 block">${wToday.durationDisplay || `${wToday.durationMin || 52}:00`}</strong>
+              <strong class="text-xl sm:text-2xl font-display font-bold text-accentFg mt-0.5 block">${formatSessionDuration(wToday)}${wToday.durationEstimated ? ' <small class="text-xs font-semibold text-slate-400">(est.)</small>' : ""}</strong>
             </div>
             <div class="bg-bgCardHover rounded-2xl p-3.5 text-center">
               <span class="text-[11px] text-slate-400 block">Séries Feitas</span>
@@ -166,6 +182,9 @@ export function renderActiveWorkout() {
   const finishCard = document.getElementById("finishWorkoutActionCard");
   if (roBanner) roBanner.classList.toggle("hidden", !isReadOnlyToday);
   if (finishCard) finishCard.classList.toggle("hidden", isReadOnlyToday);
+  const clockCard = document.getElementById("workoutClockCard");
+  if (clockCard) clockCard.classList.toggle("hidden", isReadOnlyToday);
+  if (!isReadOnlyToday) renderWorkoutClock();
   const miniSummary = document.getElementById("metaAccordionMiniSummary");
   if (miniSummary) {
     const doneS = appState.planProgress[plan.id]?.completedSessions || 0;
@@ -220,7 +239,7 @@ export function renderActiveWorkout() {
     });
 
     const allSetsDone = slotLogs.every(s => s.done);
-    const isCollapsed = appState.collapsedSlots?.[ex.slotId] || (appState.focusMode && allSetsDone);
+    const isCollapsed = isSlotCollapsed(ex.slotId, allSetsDone);
 
     // Destaque visual se tiver técnica avançada (Drop-set, Bi-set, Isometria, Rest-Pause)
     const hasAdvancedTech = /drop|bi-set|isometria|rest-pause|rir 0|falha/i.test(ex.technique);
@@ -506,7 +525,10 @@ export function renderActiveWorkout() {
             isCollapsed
               ? `<div class="mt-2 pt-2 border-t border-borderSubtle/60 flex items-center justify-between text-xs text-slate-400">
                    <span>Exercício recolhido • ${slotDoneCount}/${ex.sets.length} concluídas</span>
-                   <button data-onclick="toggleCollapseCard('${ex.slotId}')" class="text-accentFg font-bold hover:underline">Expandir séries</button>
+                   <span class="flex items-center gap-3 shrink-0">
+                     ${allSetsDone ? `<button data-onclick="completeAllSetsForSlot('${ex.slotId}', ${ex.rest}, '${effective.cleanName.replace(/'/g, "\\'")}')" class="text-warning font-bold hover:underline">Desmarcar todas</button>` : ""}
+                     <button data-onclick="toggleCollapseCard('${ex.slotId}')" class="text-accentFg font-bold hover:underline">Expandir séries</button>
+                   </span>
                  </div>`
               : `
                 <!-- Badge de Técnica da Ficha + Última Carga Registrada -->
@@ -549,7 +571,7 @@ export function renderActiveWorkout() {
                         : ""
                     }
                   </div>
-                  <button type="button" data-onclick="completeAllSetsForSlot('${ex.slotId}', ${ex.rest}, '${effective.cleanName.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg ${allSetsDone ? "bg-slate-800 text-slate-400" : "bg-success/15 hover:bg-success text-success hover:text-bgMain border border-success/30"} text-[10px] font-bold flex items-center gap-1 transition">
+                  <button type="button" data-onclick="completeAllSetsForSlot('${ex.slotId}', ${ex.rest}, '${effective.cleanName.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg ${allSetsDone ? "bg-warning/15 hover:bg-warning text-warning hover:text-bgMain border border-warning/40" : "bg-success/15 hover:bg-success text-success hover:text-bgMain border border-success/30"} text-[10px] font-bold flex items-center gap-1 transition">
                     <i class="ph-bold ph-checks"></i>
                     <span>${allSetsDone ? "Desmarcar Todas" : "Concluir Todas"}</span>
                   </button>
