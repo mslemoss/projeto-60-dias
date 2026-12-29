@@ -26,4 +26,10 @@ describe("chave legada", () => {
     expect(k).toBe(buildLegacyVaultKey(" joao@x.com", "1234"));
     expect(normalizeEmail(" A@B.C ")).toBe("a@b.c");
   });
+  it("preserva '+' no e-mail para não colidir aliases (BE-11)", async () => {
+    expect(normalizeEmail("Joao+Treino@gmail.com")).toBe("joao+treino@gmail.com");
+    expect(await derivePinKeyV2("joao+treino@gmail.com", "1234")).not.toBe(
+      await derivePinKeyV2("joaotreino@gmail.com", "1234")
+    );
+  });
 });

@@ -7,7 +7,7 @@ import { ensurePlanProgressIntegrity, getActivePlan } from "../../core/profile.j
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
-import { toLocalIsoDate } from "../../core/utils.js";
+import { isStrengthWorkout, toLocalIsoDate } from "../../core/utils.js";
 import { renderModulesTab } from "../modules-tab.js";
 import { renderActiveWorkout } from "./active-workout.js";
 import { hintStartIfNeeded } from "./session-clock.js";
@@ -38,10 +38,12 @@ export function handleDayChange(newDayId) {
   renderActiveWorkout();
 }
 
-export function handleSetInputChange(slotId, setIndex, field, value, cleanExerciseName) {
+export function handleSetInputChange(slotId, setIndex, field, value, _cleanExerciseName) {
+  if (isTodayWorkoutAlreadyCompleted()) return;
   if (!appState.activeSessionLogs[slotId]) return;
   // Carga: só dígitos e separador decimal (o campo é texto para aceitar a vírgula do teclado brasileiro)
   if (field === "weight") value = String(value).replace(/[^0-9.,]/g, "");
+  else if (field === "reps") value = String(value).replace(/[^0-9a-zA-Z .,+\-()/]/g, "").slice(0, 24);
   appState.activeSessionLogs[slotId][setIndex][field] = value;
 
   // Se o usuário digitou o peso na 1ª série e as próximas estão vazias, preenche automaticamente para agilizar no celular
@@ -80,7 +82,7 @@ export function toggleSetCheck(slotId, setIndex, restSeconds, cleanExerciseName)
 
 export function isTodayWorkoutAlreadyCompleted() {
   const todayIso = toLocalIsoDate(new Date());
-  return (appState.completedWorkouts || []).some(w => w.isoDate === todayIso);
+  return (appState.completedWorkouts || []).some(w => w.isoDate === todayIso && isStrengthWorkout(w));
 }
 
 export function unlockNextDayPreview() {

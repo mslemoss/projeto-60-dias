@@ -13,7 +13,7 @@ import { getShortWorkoutName } from "../../core/schedule.js";
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { openCustomDialog, showToast } from "../../core/ui.js";
-import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, formatDuration, toLocalIsoDate, parseDecimal } from "../../core/utils.js";
+import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, createUniqueId, formatDuration, parseDecimal, toLocalIsoDate } from "../../core/utils.js";
 import { getProgressionRule } from "../../data/progression-rules.js";
 import { WORKOUT_MODULES } from "../../data/workout-modules.js";
 import { renderModulesTab } from "../modules-tab.js";
@@ -137,7 +137,7 @@ function completeWorkoutSession() {
   const workoutShortName = getShortWorkoutName(day);
 
   const sessionEntry = {
-    id: "sess_" + Date.now(),
+    id: createUniqueId("sess"),
     isoDate: isoDate,
     timestamp: now.getTime(),
     weekdayName: weekdayName,

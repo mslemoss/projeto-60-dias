@@ -127,7 +127,7 @@
     <div class="bg-bgCard border border-borderSubtle rounded-3xl p-5 shadow-xl space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex-1">
-          <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Selecione o Exercício:</label>
+          <label for="exerciseLoadChartSelect" class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Selecione o Exercício:</label>
           <select id="exerciseLoadChartSelect" data-onchange="renderExerciseLoadProgressionChart(this.value)" class="w-full bg-bgCardHover border border-borderSubtle focus:border-accent rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white outline-none">
             <!-- Populado via JS -->
           </select>
@@ -135,11 +135,11 @@
         <!-- Registro rápido de carga no gráfico -->
         <div class="flex items-end gap-1.5">
           <div>
-            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Nova Carga (kg)</label>
+            <label for="quickChartWeightInput" class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Nova Carga (kg)</label>
             <input type="text" inputmode="decimal" autocomplete="off" id="quickChartWeightInput" placeholder="kg" class="w-20 bg-bgCardHover border border-borderSubtle focus:border-accent rounded-xl px-3 py-2 text-xs font-bold text-white text-center outline-none" />
           </div>
           <div>
-            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Reps</label>
+            <label for="quickChartRepsInput" class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Reps</label>
             <input type="number" step="1" id="quickChartRepsInput" placeholder="12" value="12" class="w-16 bg-bgCardHover border border-borderSubtle focus:border-accent rounded-xl px-2.5 py-2 text-xs font-bold text-white text-center outline-none" />
           </div>
           <button data-onclick="addExerciseLoadPointFromChart()" class="px-4 py-2 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-xs uppercase tracking-wider transition h-[34px]">

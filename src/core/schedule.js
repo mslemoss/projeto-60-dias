@@ -3,7 +3,7 @@
  */
 
 import { appState } from "./state.js";
-import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, toLocalIsoDate } from "./utils.js";
+import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, isStrengthWorkout, toLocalIsoDate } from "./utils.js";
 
 function getSplitCyclePattern(plan) {
   const numDays = plan && plan.days ? plan.days.length : 3;
@@ -76,14 +76,14 @@ export function buildDynamic7DaySchedule(plan) {
   const now = new Date();
   const todayIso = toLocalIsoDate(now);
   const workouts = appState.completedWorkouts || [];
-  const trainedToday = workouts.find(w => w.isoDate === todayIso);
+  const trainedToday = workouts.find(w => w.isoDate === todayIso && isStrengthWorkout(w));
 
   // Descobre quantos treinos seguidos a pessoa fez nos últimos dias sem descansar
   let consecutiveTrainDays = 0;
   let checkDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (trainedToday ? 0 : 1));
   while (consecutiveTrainDays < 6) {
     const iso = toLocalIsoDate(checkDate);
-    const didTrain = workouts.some(w => w.isoDate === iso);
+    const didTrain = workouts.some(w => w.isoDate === iso && isStrengthWorkout(w));
     if (didTrain) {
       consecutiveTrainDays++;
       checkDate.setDate(checkDate.getDate() - 1);

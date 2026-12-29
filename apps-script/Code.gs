@@ -45,7 +45,8 @@ const SHEET_WEIGHTS = "Historico_Peso";
 const STATE_COL = 12;
 const STATE_CHUNK_SIZE = 45000; // abaixo do limite de 50.000 caracteres por célula
 const STATE_MAX_CHUNKS = 12;    // ~540 mil caracteres por usuário
-const MAX_BODY_CHARS = 700000;
+const MAX_BODY_CHARS = 560000;  // alinhado ao limite real de células (~540k) + envelope JSON
+const ACCOUNT_FIELDS_ = ["cloudAccountEmail", "cloudAccountKey", "cloudAccountKeyV2", "gasWebAppUrl"];
 
 // Limite de tentativas de PIN por e-mail
 const MAX_FAILED_ATTEMPTS = 5;
@@ -145,6 +146,30 @@ function textCell_(value) {
   return value.replace(/^[=+\-@\t\r\s]+/, "");
 }
 
+function numCell_(value, fallback) {
+  if (value === "" || value === null || value === undefined) return fallback;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function isPlainObject_(value) {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function sanitizeState_(state) {
+  if (state === null || state === undefined) return {};
+  if (!isPlainObject_(state)) {
+    throw new Error("INVALID_STATE:Estado inválido.");
+  }
+  const clean = {};
+  const keys = Object.keys(state);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (ACCOUNT_FIELDS_.indexOf(k) === -1) clean[k] = state[k];
+  }
+  return clean;
+}
+
 function getAdminEmail_() {
   return String(PropertiesService.getScriptProperties().getProperty("ADMIN_EMAIL") || "")
     .trim()
@@ -157,6 +182,8 @@ function isAdminEmail_(email) {
 }
 
 function isValidEmail_(email) {
+  if (!email || email.length > 254) return false;
+  if (/^[=+\-@\t\r\s]/.test(email)) return false;
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
 }
 
@@ -188,11 +215,25 @@ function clearFailedAttempts_(email) {
 const PIN_V2_PREFIX = "v2$";
 const PIN_V2_FORMAT = /^v2_[0-9a-f]{64}$/;
 
+function hasAnyV2Account_(uSheet) {
+  if (!uSheet) return false;
+  const lastRow = uSheet.getLastRow();
+  if (lastRow < 2) return false;
+  const creds = uSheet.getRange(2, 3, lastRow - 1, 1).getValues();
+  for (let i = 0; i < creds.length; i++) {
+    if (String(creds[i][0] || "").trim().indexOf(PIN_V2_PREFIX) === 0) return true;
+  }
+  return false;
+}
+
 /** Segredo do servidor, criado na primeira necessidade e guardado nas Propriedades do script. */
-function getPepper_() {
+function getPepper_(uSheet) {
   const props = PropertiesService.getScriptProperties();
   let pepper = props.getProperty("PIN_PEPPER");
   if (!pepper) {
+    if (hasAnyV2Account_(uSheet)) {
+      throw new Error("PIN_PEPPER_MISSING:Configuração PIN_PEPPER ausente no servidor. Restaure a propriedade antes de autenticar contas v2.");
+    }
     pepper = Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid();
     props.setProperty("PIN_PEPPER", pepper);
   }
@@ -200,10 +241,10 @@ function getPepper_() {
 }
 
 /** O que fica na planilha: não dá para refazer o PIN nem a chave a partir disto sem o segredo. */
-function hashStoredPin_(email, pinHashV2) {
+function hashStoredPin_(email, pinHashV2, uSheet) {
   const digest = Utilities.computeDigest(
     Utilities.DigestAlgorithm.SHA_256,
-    getPepper_() + ":" + email + ":" + pinHashV2
+    getPepper_(uSheet) + ":" + email + ":" + pinHashV2
   );
   return PIN_V2_PREFIX + Utilities.base64EncodeWebSafe(digest);
 }
@@ -223,27 +264,34 @@ function safeEqual_(a, b) {
  * @returns {{ok:boolean, needV2?:boolean, upgradeTo?:string}}
  *  - ok:true com upgradeTo: conta antiga confirmada pela chave antiga e o app mandou a nova: migrar.
  */
-function verifyPin_(storedCredential, email, pinHash, pinHashV2) {
+function verifyPin_(storedCredential, email, pinHash, pinHashV2, uSheet) {
   const stored = String(storedCredential || "").trim();
   if (stored.indexOf(PIN_V2_PREFIX) === 0) {
     if (!pinHashV2) return { ok: false, needV2: true };
-    return { ok: safeEqual_(stored, hashStoredPin_(email, pinHashV2)) };
+    return { ok: safeEqual_(stored, hashStoredPin_(email, pinHashV2, uSheet)) };
   }
   if (!safeEqual_(stored, pinHash)) return { ok: false };
-  return pinHashV2 ? { ok: true, upgradeTo: hashStoredPin_(email, pinHashV2) } : { ok: true };
+  return pinHashV2 ? { ok: true, upgradeTo: hashStoredPin_(email, pinHashV2, uSheet) } : { ok: true };
 }
 
 const NEED_V2_MESSAGE =
   "Sua conta foi atualizada para um PIN mais seguro. Entre novamente com e-mail e PIN para continuar sincronizando.";
 
+const NEED_V2_NEW_ACCOUNT_MESSAGE =
+  "Para criar uma nova conta é necessário usar HTTPS e um navegador atualizado (PIN v2).";
+
 const LOCKED_MESSAGE =
   "Muitas tentativas de PIN incorreto para este e-mail. Aguarde 15 minutos e tente novamente.";
+
+const CORRUPT_STATE_MESSAGE =
+  "Os dados desta conta na planilha estão corrompidos. Nada foi sobrescrito.";
 
 /* --- Estado do usuário em pedaços (colunas L em diante) ----------------- */
 
 /** Divide o JSON em pedaços de até STATE_CHUNK_SIZE sem cortar um par substituto (emoji). */
 function buildStateCells_(state) {
-  const json = JSON.stringify(state || {});
+  const cleanState = sanitizeState_(state);
+  const json = JSON.stringify(cleanState);
   const cells = [];
   let start = 0;
   while (start < json.length) {
@@ -258,14 +306,17 @@ function buildStateCells_(state) {
     start = end;
   }
   if (cells.length > STATE_MAX_CHUNKS) {
-    throw new Error("Estado grande demais para salvar (" + json.length + " caracteres).");
+    throw new Error("STATE_TOO_LARGE:Estado grande demais para salvar (" + json.length + " caracteres).");
   }
   while (cells.length < STATE_MAX_CHUNKS) cells.push("");
   return cells;
 }
 
-/** Lê o estado de uma linha da aba Usuarios (aceita o formato antigo: JSON inteiro em L). */
-function readStateFromRow_(row) {
+/**
+ * Lê o estado de uma linha da aba Usuarios (aceita o formato antigo: JSON inteiro em L).
+ * Diferencia células vazias ({ ok:true, state:{} }) de JSON corrompido ({ ok:false, code:"CORRUPT_STATE" }).
+ */
+function readStateResultFromRow_(row) {
   let json = "";
   for (let c = STATE_COL - 1; c < row.length; c++) {
     const cell = row[c];
@@ -273,28 +324,33 @@ function readStateFromRow_(row) {
     const text = String(cell);
     json += c === STATE_COL - 1 ? text : text.replace(/^~/, "");
   }
+  if (!json.trim()) return { ok: true, state: {} };
   try {
-    return JSON.parse(json || "{}");
+    const parsed = JSON.parse(json);
+    if (!isPlainObject_(parsed)) return { ok: false, code: "CORRUPT_STATE" };
+    return { ok: true, state: sanitizeState_(parsed) };
   } catch (err) {
-    return {};
+    return { ok: false, code: "CORRUPT_STATE" };
   }
 }
 
 /** Monta a linha completa (11 campos + pedaços do JSON) da aba Usuarios. */
 function buildUserRow_(email, name, pinHash, state, nowStr) {
+  const cleanState = sanitizeState_(state);
+  const levelVal = cleanState.userLevel || (Array.isArray(cleanState.completedWorkouts) && cleanState.completedWorkouts[0] && cleanState.completedWorkouts[0].level) || cleanState.activePlanId || "inic_01";
   return [
-    email,
+    textCell_(email),
     textCell_(name),
-    pinHash,
-    textCell_(state.genderProfile || "Masculino"),
-    textCell_(state.activePlanId || "inic_01"),
-    textCell_(state.activePlanId || "inic_01"),
-    textCell_(state.userWeight || ""),
-    textCell_(state.userHeight || ""),
-    textCell_(state.userGoal || "Definição"),
-    (state.completedWorkouts || []).length,
+    textCell_(pinHash),
+    textCell_(cleanState.genderProfile || "Masculino"),
+    textCell_(levelVal),
+    textCell_(cleanState.activePlanId || "inic_01"),
+    numCell_(cleanState.userWeight, textCell_(cleanState.userWeight || "")),
+    numCell_(cleanState.userHeight, textCell_(cleanState.userHeight || "")),
+    textCell_(cleanState.userGoal || "Definição"),
+    Array.isArray(cleanState.completedWorkouts) ? cleanState.completedWorkouts.length : 0,
     nowStr
-  ].concat(buildStateCells_(state));
+  ].concat(buildStateCells_(cleanState));
 }
 
 /* --- Acesso às linhas ---------------------------------------------------- */
@@ -308,6 +364,10 @@ function findUserRow_(uSheet, email) {
     if (String(emails[i][0]).trim().toLowerCase() === email) return i + 2;
   }
   return -1;
+}
+
+function readUserAuthCols_(uSheet, rowIndex) {
+  return uSheet.getRange(rowIndex, 1, 1, 3).getValues()[0];
 }
 
 function readUserRow_(uSheet, rowIndex) {
@@ -340,7 +400,7 @@ function doGet(e) {
     }
     return jsonResponse({ ok: true, status: "ready" });
   } catch (err) {
-    return jsonResponse({ ok: false, error: String(err) });
+    return jsonResponse({ ok: false, error: "Erro interno ao consultar o servidor." });
   }
 }
 
@@ -359,12 +419,15 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: "Dados grandes demais." });
     }
     const body = JSON.parse(rawBody);
-    const action = body.action || "sync";
+    if (!isPlainObject_(body)) {
+      return jsonResponse({ ok: false, error: "Corpo da requisição inválido." });
+    }
+    const action = String(body.action || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const pinHash = String(body.pinHash || "").trim();
     const rawV2 = String(body.pinHashV2 || "").trim();
     const pinHashV2 = PIN_V2_FORMAT.test(rawV2) ? rawV2 : "";
-    const userName = String(body.userName || email.split("@")[0] || "Atleta").trim();
+    const userName = String(body.userName || email.split("@")[0] || "Atleta").trim().slice(0, 120);
 
     if (!email || !pinHash) {
       return jsonResponse({ ok: false, error: "E-mail e PIN são obrigatórios." });
@@ -372,16 +435,19 @@ function doPost(e) {
     if (!isValidEmail_(email)) {
       return jsonResponse({ ok: false, error: "E-mail inválido." });
     }
+    if (pinHash.length > 128 || /^[=+\-@\t\r\s]/.test(pinHash)) {
+      return jsonResponse({ ok: false, error: "PIN inválido." });
+    }
 
     const userRowIndex = findUserRow_(uSheet, email);
-    const existingRow = userRowIndex === -1 ? null : readUserRow_(uSheet, userRowIndex);
+    const existingAuth = userRowIndex === -1 ? null : readUserAuthCols_(uSheet, userRowIndex);
 
-    // Conta existente: confere o PIN (com limite de tentativas) antes de qualquer ação
-    if (existingRow) {
+    // Conta existente: checa bloqueio e PIN usando apenas colunas A:C antes de ler o JSON completo
+    if (existingAuth) {
       if (isLockedOut_(email)) {
         return jsonResponse({ ok: false, error: LOCKED_MESSAGE });
       }
-      const check = verifyPin_(existingRow[2], email, pinHash, pinHashV2);
+      const check = verifyPin_(existingAuth[2], email, pinHash, pinHashV2, uSheet);
       if (check.needV2) {
         // Não é tentativa errada: o aparelho só não tem a chave nova. Não conta para o bloqueio.
         return jsonResponse({ ok: false, code: "NEED_V2", error: NEED_V2_MESSAGE });
@@ -399,68 +465,82 @@ function doPost(e) {
       if (check.upgradeTo) {
         // Migra a conta para o hash protegido (só a célula do PinHash)
         uSheet.getRange(userRowIndex, 3, 1, 1).setValues([[check.upgradeTo]]);
-        existingRow[2] = check.upgradeTo;
+        existingAuth[2] = check.upgradeTo;
       }
     }
-    // Credencial que será gravada em contas novas / mantida em contas existentes
-    const credential = existingRow
-      ? String(existingRow[2])
-      : pinHashV2 ? hashStoredPin_(email, pinHashV2) : pinHash;
 
     // 1. AÇÃO: LOGIN / RECUPERAR CONTA
     if (action === "login") {
-      if (!existingRow) {
-        // Novo usuário: se enviou estado inicial, já cria a linha
-        const initState = body.state || {};
+      if (!existingAuth) {
+        if (!pinHashV2) {
+          return jsonResponse({ ok: false, code: "NEED_V2", error: NEED_V2_NEW_ACCOUNT_MESSAGE });
+        }
+        const credential = hashStoredPin_(email, pinHashV2, uSheet);
+        const initState = sanitizeState_(body.state);
+        const serverTs = Math.max(Date.now(), numCell_(initState.updatedAtTimestamp, 0));
+        initState.updatedAtTimestamp = serverTs;
         const nowStr = new Date().toLocaleString("pt-BR");
         uSheet.appendRow(buildUserRow_(email, userName, credential, initState, nowStr));
         return jsonResponse({
           ok: true,
           isNewUser: true,
           isAdmin: isAdminEmail_(email),
+          updatedAt: serverTs,
           message: "Nova conta criada na Planilha Google!",
           state: initState
         });
+      }
+      const existingRow = readUserRow_(uSheet, userRowIndex);
+      const stateRes = readStateResultFromRow_(existingRow);
+      if (!stateRes.ok) {
+        return jsonResponse({ ok: false, code: "CORRUPT_STATE", error: CORRUPT_STATE_MESSAGE });
       }
       return jsonResponse({
         ok: true,
         isNewUser: false,
         isAdmin: isAdminEmail_(email),
         userName: existingRow[1] || userName,
+        updatedAt: numCell_(stateRes.state.updatedAtTimestamp, 0),
         message: "Dados recuperados da Planilha Google com sucesso!",
-        state: readStateFromRow_(existingRow)
+        state: stateRes.state
       });
     }
 
     // 2. AÇÃO: SALVAR / SINCRONIZAR ESTADO COMPLETO
     if (action === "save") {
-      const state = body.state || {};
-      const nowStr = new Date().toLocaleString("pt-BR");
+      if (!existingAuth) {
+        return jsonResponse({ ok: false, error: "Conta não encontrada. Faça login primeiro." });
+      }
+      const existingRow = readUserRow_(uSheet, userRowIndex);
+      const storedRes = readStateResultFromRow_(existingRow);
+      if (!storedRes.ok) {
+        return jsonResponse({ ok: false, code: "CORRUPT_STATE", error: CORRUPT_STATE_MESSAGE });
+      }
+      const prevTs = numCell_(storedRes.state.updatedAtTimestamp, 0);
 
       // Outro aparelho salvou depois da última sincronização deste? Não sobrescreve: devolve o estado
       // da planilha para o app unir os dois (ver mergeStates no front-end).
-      if (existingRow && typeof body.baseTimestamp === "number") {
-        const stored = readStateFromRow_(existingRow);
-        if ((Number(stored.updatedAtTimestamp) || 0) > body.baseTimestamp) {
-          return jsonResponse({
-            ok: false,
-            conflict: true,
-            error: "A planilha tem dados mais novos de outro aparelho.",
-            state: stored
-          });
-        }
+      if (typeof body.baseTimestamp === "number" && prevTs > body.baseTimestamp) {
+        return jsonResponse({
+          ok: false,
+          conflict: true,
+          updatedAt: prevTs,
+          error: "A planilha tem dados mais novos de outro aparelho.",
+          state: storedRes.state
+        });
       }
 
-      const finalName = state.userName || (existingRow && existingRow[1]) || userName;
+      const state = sanitizeState_(body.state);
+      const serverTs = Math.max(Date.now(), prevTs + 1);
+      state.updatedAtTimestamp = serverTs;
+      const nowStr = new Date().toLocaleString("pt-BR");
+      const credential = String(existingAuth[2]);
+      const finalName = state.userName || existingAuth[1] || userName;
       const rowValues = buildUserRow_(email, finalName, credential, state, nowStr);
 
-      if (existingRow) {
-        uSheet.getRange(userRowIndex, 1, 1, rowValues.length).setValues([rowValues]);
-      } else {
-        uSheet.appendRow(rowValues);
-      }
+      uSheet.getRange(userRowIndex, 1, 1, rowValues.length).setValues([rowValues]);
 
-      // Sincroniza últimas sessões de treino na aba Historico_Treinos sem duplicar ID_Sessao
+      // Sincroniza últimas 15 sessões de treino na aba Historico_Treinos sem duplicar ID_Sessao
       if (Array.isArray(state.completedWorkouts) && state.completedWorkouts.length > 0) {
         const known = existingIds_(wSheet);
         const rows = [];
@@ -469,21 +549,21 @@ function doPost(e) {
             rows.push([
               textCell_(String(sess.id)),
               textCell_(sess.date || nowStr),
-              email,
+              textCell_(email),
               textCell_(state.userName || userName),
               textCell_(sess.level || ""),
               textCell_(sess.planName || ""),
               textCell_(sess.dayTitle || ""),
-              sess.setsDone || 0,
-              sess.durationMin || 0,
-              sess.totalVolume || 0
+              numCell_(sess.setsDone, 0),
+              numCell_(sess.durationMin, 0),
+              numCell_(sess.totalVolume, 0)
             ]);
           }
         });
         appendRows_(wSheet, rows);
       }
 
-      // Sincroniza últimas pesagens na aba Historico_Peso sem duplicar ID_Pesagem
+      // Sincroniza últimas 15 pesagens na aba Historico_Peso sem duplicar ID_Pesagem
       if (Array.isArray(state.weightTimeline) && state.weightTimeline.length > 0) {
         const known = existingIds_(pSheet);
         const rows = [];
@@ -492,10 +572,10 @@ function doPost(e) {
             rows.push([
               textCell_(String(wEntry.id)),
               textCell_(wEntry.date || nowStr),
-              email,
+              textCell_(email),
               textCell_(state.userName || userName),
-              wEntry.weight || "",
-              wEntry.bmi || "",
+              numCell_(wEntry.weight, ""),
+              numCell_(wEntry.bmi, ""),
               textCell_(wEntry.phase || ""),
               textCell_(wEntry.note || "")
             ]);
@@ -506,14 +586,27 @@ function doPost(e) {
 
       return jsonResponse({
         ok: true,
-        updatedAt: Date.now(),
+        updatedAt: serverTs,
         message: "Sincronizado na Planilha Google!"
       });
     }
 
     return jsonResponse({ ok: false, error: "Ação desconhecida." });
   } catch (err) {
-    return jsonResponse({ ok: false, error: String(err) });
+    const msg = String(err && err.message ? err.message : err);
+    if (msg.indexOf("PIN_PEPPER_MISSING:") === 0) {
+      return jsonResponse({ ok: false, code: "PIN_PEPPER_MISSING", error: msg.slice("PIN_PEPPER_MISSING:".length) });
+    }
+    if (msg.indexOf("INVALID_STATE:") === 0) {
+      return jsonResponse({ ok: false, error: msg.slice("INVALID_STATE:".length) });
+    }
+    if (msg.indexOf("STATE_TOO_LARGE:") === 0) {
+      return jsonResponse({ ok: false, error: msg.slice("STATE_TOO_LARGE:".length) });
+    }
+    if (err && err.name === "SyntaxError") {
+      return jsonResponse({ ok: false, error: "JSON inválido." });
+    }
+    return jsonResponse({ ok: false, error: "Erro interno ao processar a solicitação." });
   } finally {
     if (locked) lock.releaseLock();
   }

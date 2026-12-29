@@ -48,4 +48,13 @@ describe("diálogos acessíveis", () => {
     handleDialogKeydown(e);
     expect(e.defaultPrevented).toBe(false);
   });
+
+  it("Tab ignora elementos dentro de <details> fechado", () => {
+    document.getElementById("dlg").innerHTML =
+      `<button id="openBtn">visivel</button><details><summary id="sum">resumo</summary><button id="insideClosed">oculto</button></details>`;
+    document.getElementById("dlg").classList.remove("hidden");
+    document.getElementById("sum").focus();
+    handleDialogKeydown(key("Tab"));
+    expect(document.activeElement.id).toBe("openBtn");
+  });
 });

@@ -2,7 +2,7 @@
  * Perfis biomecânicos, GIFs e SVG 2D da demonstração
  */
 
-import { normalizeStr } from "../../core/utils.js";
+import { escapeHtml, normalizeStr } from "../../core/utils.js";
 import { SPECIFIC_EXERCISE_GUIDES } from "../../data/exercise-guides.js";
 
 /*************************************************************************
@@ -775,7 +775,7 @@ export function buildBiomechanicsSVG(pattern, exName) {
   `;
   const gifUrl = getGifDoTreinoUrl(exName, pattern);
   if (gifUrl) {
-    const safeAlt = String(exName || pattern || "Exercício").replace(/"/g, "&quot;");
+    const safeAlt = escapeHtml(exName || pattern || "Exercício");
     return `
       <div class="w-full flex flex-col items-center justify-center gap-1">
         <img src="${gifUrl}" alt="${safeAlt}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-[205px] object-contain rounded-xl bg-white p-1.5 shadow-inner" data-onerror="imageFailedShowNext(this)" />

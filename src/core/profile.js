@@ -5,7 +5,7 @@
 import { appState } from "./state.js";
 import { saveState } from "./storage.js";
 import { showToast } from "./ui.js";
-import { normalizeStr, parseDecimal, toLocalIsoDate } from "./utils.js";
+import { createUniqueId, normalizeStr, parseDecimal, toLocalIsoDate } from "./utils.js";
 import { EXERCISES_50 } from "../data/exercises.js";
 import { WORKOUT_MODULES } from "../data/workout-modules.js";
 import { renderModulesTab } from "../features/modules-tab.js";
@@ -31,7 +31,7 @@ export function recordBodyWeightInTimeline(weightVal, customNote = "") {
   }
 
   appState.weightTimeline.push({
-    id: "w_" + Date.now(),
+    id: createUniqueId("w"),
     isoDate: isoDate,
     date: dateFormatted,
     weight: w,

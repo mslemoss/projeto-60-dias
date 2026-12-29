@@ -6,7 +6,7 @@ import { playTimerBeep } from "../core/audio.js";
 import { appState } from "../core/state.js";
 import { saveState } from "../core/storage.js";
 import { showToast } from "../core/ui.js";
-import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, formatDuration, toLocalIsoDate } from "../core/utils.js";
+import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, createUniqueId, formatDuration, toLocalIsoDate } from "../core/utils.js";
 import { renderHistoryTab } from "./report/report-tab.js";
 import { triggerVibration } from "./workout/timers.js";
 
@@ -48,8 +48,38 @@ let hiitRuntime = {
   stepTotalSec: 0,
   intervalId: null,
   lastBeepSecond: -1,
-  startedAt: 0
+  startedAt: 0,
+  pausedAt: 0,
+  pausedTotalMs: 0
 };
+
+export function validateHiitCustomConfig({ totalMin, exCount, workSec, restSec }) {
+  if (!Number.isFinite(totalMin) || !Number.isFinite(workSec) || !Number.isFinite(restSec) || !Number.isFinite(exCount)) {
+    return { valid: false, message: "Preencha valores numéricos válidos para o HIIT personalizado." };
+  }
+  if (totalMin <= 0 || workSec <= 0) {
+    return { valid: false, message: "Informe um tempo total e um tempo por exercício maiores que zero." };
+  }
+  if (exCount < 1) {
+    return { valid: false, message: "Informe pelo menos 1 exercício para o HIIT." };
+  }
+  if (restSec < 0) {
+    return { valid: false, message: "O tempo de descanso não pode ser negativo." };
+  }
+  const totalHiitSeconds = totalMin * 60;
+  if (workSec > totalHiitSeconds) {
+    return {
+      valid: false,
+      message: `Tempo inválido: o tempo de cada exercício (${workSec}s) não pode ser maior que o tempo total do HIIT (${totalHiitSeconds}s / ${totalMin} min).`
+    };
+  }
+  const cycleSec = workSec + restSec;
+  if (cycleSec <= 0) {
+    return { valid: false, message: "A duração de cada ciclo deve ser maior que zero." };
+  }
+  const roundsCount = Math.max(1, Math.floor(totalHiitSeconds / cycleSec));
+  return { valid: true, roundsCount, cycleSec, totalHiitSeconds };
+}
 
 export function renderHiitSection() {
   const grid = document.getElementById("hiitExercisesGrid");
@@ -160,34 +190,30 @@ export function onHiitCustomConfigChange() {
     return true;
   }
 
-  const totalMin = parseInt(document.getElementById("hiitTotalMinutesInput")?.value, 10) || 0;
-  const exCount = parseInt(document.getElementById("hiitExerciseCountInput")?.value, 10) || 1;
-  const workSec = parseInt(document.getElementById("hiitWorkSecondsInput")?.value, 10) || 0;
-  const restSec = parseInt(document.getElementById("hiitRestSecondsInput")?.value, 10) || 0;
+  const readInt = (id, fallback) => {
+    const raw = document.getElementById(id)?.value;
+    if (raw === undefined || raw === null || String(raw).trim() === "") return fallback;
+    return parseInt(raw, 10);
+  };
+  const totalMin = readInt("hiitTotalMinutesInput", 0);
+  const exCount = readInt("hiitExerciseCountInput", 1);
+  const workSec = readInt("hiitWorkSecondsInput", 0);
+  const restSec = readInt("hiitRestSecondsInput", 0);
 
   hiitConfig.totalMinutes = totalMin;
   hiitConfig.exerciseCount = exCount;
   hiitConfig.workSeconds = workSec;
   hiitConfig.restSeconds = restSec;
 
-  const totalHiitSeconds = totalMin * 60;
-
-  if (totalMin <= 0 || workSec <= 0) {
-    if (feedbackBox) feedbackBox.className = "bg-red-950/50 border border-red-500/50 rounded-2xl p-3 text-xs text-red-200 flex items-center gap-2";
-    if (feedbackText) feedbackText.textContent = "Informe um tempo total e um tempo por exercício maiores que zero.";
-    if (startBtn) { startBtn.disabled = true; startBtn.classList.add("opacity-50", "cursor-not-allowed"); }
-    return false;
-  }
-
-  if (workSec > totalHiitSeconds) {
+  const check = validateHiitCustomConfig({ totalMin, exCount, workSec, restSec });
+  if (!check.valid) {
     if (feedbackBox) feedbackBox.className = "bg-red-950/60 border border-red-500 rounded-2xl p-3 text-xs text-red-200 flex items-center gap-2";
-    if (feedbackText) feedbackText.innerHTML = `<strong>Tempo inválido:</strong> O tempo de cada exercício (${workSec}s) não pode ser maior que o tempo total do HIIT (${totalHiitSeconds}s / ${totalMin} min).`;
+    if (feedbackText) feedbackText.textContent = check.message;
     if (startBtn) { startBtn.disabled = true; startBtn.classList.add("opacity-50", "cursor-not-allowed"); }
     return false;
   }
 
-  const cycleSec = workSec + restSec;
-  const roundsCount = Math.max(1, Math.floor(totalHiitSeconds / cycleSec));
+  const roundsCount = check.roundsCount;
   if (feedbackBox) feedbackBox.className = "bg-bgMain border border-accent/40 rounded-2xl p-3 text-xs text-slate-200 flex items-center gap-2";
   if (feedbackText) {
     feedbackText.innerHTML = `<strong>Treino pronto:</strong> ${roundsCount} rounds de ${workSec}s esforço + ${restSec}s descanso alternando ${exCount} exercícios (${totalMin} min).`;
@@ -279,7 +305,9 @@ export function startHiitWorkout() {
     stepTotalSec: steps[0].duration,
     intervalId: null,
     lastBeepSecond: -1,
-    startedAt: Date.now()
+    startedAt: Date.now(),
+    pausedAt: 0,
+    pausedTotalMs: 0
   };
 
   document.getElementById("hiitSetupContainer").classList.add("hidden");
@@ -388,9 +416,14 @@ export function togglePauseHiit() {
   const icon = document.getElementById("hiitPauseIcon");
   const lbl = document.getElementById("hiitPauseLabel");
   if (hiitRuntime.paused) {
+    hiitRuntime.pausedAt = Date.now();
     icon.className = "ph-fill ph-play text-base text-warning";
     lbl.textContent = "Retomar";
   } else {
+    if (hiitRuntime.pausedAt > 0) {
+      hiitRuntime.pausedTotalMs += Math.max(0, Date.now() - hiitRuntime.pausedAt);
+      hiitRuntime.pausedAt = 0;
+    }
     hiitRuntime.stepEndTimestamp = Date.now() + hiitRuntime.stepRemainingSec * 1000;
     icon.className = "ph-fill ph-pause text-base";
     lbl.textContent = "Pausar";
@@ -415,7 +448,9 @@ export function stopHiitWorkout(completedNaturally = false) {
   if (completedNaturally && wasActive) {
     playTimerBeep("finish");
     triggerVibration([300, 120, 300, 120, 400]);
-    const elapsedSec = Math.max(1, Math.round((Date.now() - hiitRuntime.startedAt) / 1000));
+    const extraPausedMs = hiitRuntime.paused && hiitRuntime.pausedAt > 0 ? Math.max(0, Date.now() - hiitRuntime.pausedAt) : 0;
+    const activeMs = Math.max(0, Date.now() - hiitRuntime.startedAt - hiitRuntime.pausedTotalMs - extraPausedMs);
+    const elapsedSec = Math.max(1, Math.round(activeMs / 1000));
     const elapsedMin = Math.max(1, Math.round(elapsedSec / 60));
     const now = new Date();
     const title = hiitConfig.mode === "tabata"
@@ -424,7 +459,7 @@ export function stopHiitWorkout(completedNaturally = false) {
     const roundsDone = hiitRuntime.steps.filter(s => s.type === "work").length;
 
     appState.completedWorkouts.unshift({
-      id: "hiit_" + Date.now(),
+      id: createUniqueId("hiit"),
       isoDate: toLocalIsoDate(now),
       timestamp: now.getTime(),
       weekdayName: WEEKDAYS_FULL_PT[now.getDay()],

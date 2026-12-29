@@ -13,7 +13,7 @@ import { getShortWorkoutName } from "../core/schedule.js";
 import { appState } from "../core/state.js";
 import { saveState } from "../core/storage.js";
 import { showToast, switchTab } from "../core/ui.js";
-import { isValidHeightCm, isValidWeightKg, parseDecimal } from "../core/utils.js";
+import { WEEKDAYS_FULL_PT, isValidHeightCm, isValidWeightKg, parseDecimal } from "../core/utils.js";
 import { getEntryPlanIdForLevel, getProgressionRule } from "../data/progression-rules.js";
 import { WORKOUT_MODULES } from "../data/workout-modules.js";
 import { pushStateToCloud } from "./cloud-sync.js";
@@ -30,8 +30,17 @@ let isNewUserSetupFlow = false;
 export function setIsNewUserSetupFlow(value) {
   isNewUserSetupFlow = value;
 }
-// Estado do wizard de onboarding (preenchido em openOnboardingWizard; antes era global implícita)
-let wizardState;
+let wizardState = {
+  step: 0,
+  gender: "Masculino",
+  weight: "",
+  height: "",
+  goal: "Definição",
+  level: "Iniciante",
+  selectedPlanId: "inic_01",
+  selectedStartDayId: "d1",
+  selectedWeekdays: null
+};
 
 
 // =========================================================================
@@ -83,7 +92,7 @@ function renderWizardWeekdaysSelector() {
   box.innerHTML = WEEKDAY_MINI_LABELS.map((lbl, idx) => {
     const isSel = wizardState.selectedWeekdays.includes(idx);
     return `
-      <button type="button" data-onclick="toggleWizardWeekday(${idx})" class="py-2 rounded-xl border text-[11px] font-bold transition ${
+      <button type="button" aria-pressed="${isSel ? "true" : "false"}" aria-label="${WEEKDAYS_FULL_PT[idx]}" data-onclick="toggleWizardWeekday(${idx})" class="py-2 rounded-xl border text-[11px] font-bold transition ${
         isSel
           ? "border-accent bg-accent text-white shadow"
           : "border-borderSubtle bg-bgMain text-slate-300 hover:border-slate-500"
@@ -131,7 +140,7 @@ export function renderProfileWeekdaysSelector() {
   box.innerHTML = WEEKDAY_MINI_LABELS.map((lbl, idx) => {
     const isSel = currentDays.includes(idx);
     return `
-      <button type="button" data-onclick="toggleProfileWeekday(${idx})" class="py-2 rounded-xl border text-[11px] font-bold transition ${
+      <button type="button" aria-pressed="${isSel ? "true" : "false"}" aria-label="${WEEKDAYS_FULL_PT[idx]}" data-onclick="toggleProfileWeekday(${idx})" class="py-2 rounded-xl border text-[11px] font-bold transition ${
         isSel
           ? "border-accent bg-accent text-white shadow"
           : "border-borderSubtle bg-bgMain text-slate-300 hover:border-slate-500"

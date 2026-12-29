@@ -11,8 +11,14 @@
  */
 
 const MAX_TOMBSTONES = 300;
-// Campos que identificam a conta deste aparelho: nunca vêm da nuvem nem de backup
+// Campos que identificam a conta deste aparelho: nunca vão para a nuvem nem para backup
 export const ACCOUNT_FIELDS = ["cloudAccountEmail", "cloudAccountKey", "cloudAccountKeyV2"];
+
+export function stripAccountFields(state) {
+  const copy = { ...asObject(state) };
+  [...ACCOUNT_FIELDS, "gasWebAppUrl"].forEach(k => delete copy[k]);
+  return copy;
+}
 
 const asArray = v => (Array.isArray(v) ? v : []);
 const asObject = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
@@ -33,8 +39,19 @@ function unionById(preferred, other, deletedIds) {
   return [...result.values()];
 }
 
-function unionTombstones(a, b) {
-  return [...new Set([...asArray(a), ...asArray(b)].map(String))].slice(-MAX_TOMBSTONES);
+function unionTombstones(localIds, cloudIds) {
+  // Lápides locais ficam por último para nunca serem expulsas por lápides antigas da nuvem no slice
+  const combined = [...asArray(cloudIds), ...asArray(localIds)].map(String);
+  const seen = new Set();
+  const dedupRev = [];
+  for (let i = combined.length - 1; i >= 0; i--) {
+    const id = combined[i];
+    if (!seen.has(id)) {
+      seen.add(id);
+      dedupRev.push(id);
+    }
+  }
+  return dedupRev.reverse().slice(-MAX_TOMBSTONES);
 }
 
 const byDateDesc = (a, b) =>
@@ -136,6 +153,10 @@ export function mergeStates(local, cloud) {
   const merged = {
     ...other,
     ...base,
+    substitutions: { ...asObject(other.substitutions), ...asObject(base.substitutions) },
+    substitutionPreferences: { ...asObject(other.substitutionPreferences), ...asObject(base.substitutionPreferences) },
+    customVideos: { ...asObject(other.customVideos), ...asObject(base.customVideos) },
+    activeSessionLogs: { ...asObject(other.activeSessionLogs), ...asObject(base.activeSessionLogs) },
     completedWorkouts,
     weightTimeline,
     exerciseLoadHistory,
@@ -151,6 +172,8 @@ export function mergeStates(local, cloud) {
   });
   if (merged.weightTimeline.length) {
     merged.userWeight = String(merged.weightTimeline[merged.weightTimeline.length - 1].weight);
+  } else if (deletedB.size > 0 || base.userWeight === "") {
+    merged.userWeight = "";
   }
   return merged;
 }

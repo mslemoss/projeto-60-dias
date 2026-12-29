@@ -7,24 +7,33 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Verificar VITE_GAS_URL
+        env:
+          VITE_GAS_URL: ${{ vars.VITE_GAS_URL }}
+        run: |
+          if [ -z "$VITE_GAS_URL" ]; then
+            echo "::error::VITE_GAS_URL não está definida em Settings > Secrets and variables > Actions > Variables."
+            exit 1
+          fi
       - run: npm run build
         env:
           # Defina em Settings > Secrets and variables > Actions > Variables
@@ -37,6 +46,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

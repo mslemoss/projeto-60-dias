@@ -10,7 +10,7 @@ import {
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
-import { toLocalIsoDate, parseDecimal } from "../../core/utils.js";
+import { escapeHtml, parseDecimal, toLocalIsoDate } from "../../core/utils.js";
 import { EXERCISES_50 } from "../../data/exercises.js";
 import { renderHistoryTab } from "./report-tab.js";
 import { renderActiveWorkout } from "../workout/active-workout.js";
@@ -87,7 +87,8 @@ export function populateExerciseLoadSelector() {
 
   selectEl.innerHTML = allNames.map(name => {
     const hasData = trackedNames.includes(name);
-    return `<option value="${name}" class="bg-bgCard">${hasData ? "⭐ " : ""}${name}</option>`;
+    const safeName = escapeHtml(name);
+    return `<option value="${safeName}" class="bg-bgCard">${hasData ? "⭐ " : ""}${safeName}</option>`;
   }).join("");
 
   if (currentVal && allNames.includes(currentVal)) {
@@ -118,7 +119,7 @@ export function renderExerciseLoadProgressionChart(exName) {
     svgContainer.innerHTML = `
       <div class="text-center space-y-1">
         <i class="ph-fill ph-chart-line-up text-2xl text-slate-400"></i>
-        <p class="text-xs text-slate-400">Nenhuma carga anotada para <strong class="text-white">${exName || "este exercício"}</strong> ainda.</p>
+        <p class="text-xs text-slate-400">Nenhuma carga anotada para <strong class="text-white">${escapeHtml(exName || "este exercício")}</strong> ainda.</p>
         <p class="text-[11px] text-slate-400">Anote durante o treino ou digite a carga no campo acima e clique em "+ Salvar".</p>
       </div>
     `;
@@ -158,7 +159,7 @@ export function renderExerciseLoadProgressionChart(exName) {
   const areaStr = `${coords[0].x},${height - padY} ${polyStr} ${lastCoord.x},${height - padY}`;
 
   svgContainer.innerHTML = `
-    <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Gráfico de evolução de carga para ${escapeHtml(exName)}" class="w-full h-full overflow-visible">
       <defs>
         <linearGradient id="exLoadGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#10B981" stop-opacity="0.45"/>
@@ -180,7 +181,7 @@ export function renderExerciseLoadProgressionChart(exName) {
         <g>
           <circle cx="${c.x}" cy="${c.y}" r="${idx === coords.length - 1 ? 5 : 3.5}" fill="#0B0F17" stroke="#10B981" stroke-width="2.5" />
           <text x="${c.x}" y="${Math.max(12, c.y - 8)}" text-anchor="middle" fill="#E2E8F0" font-size="9" font-weight="bold">${c.pt.weight}kg</text>
-          <text x="${c.x}" y="${height - 5}" text-anchor="middle" fill="#64748B" font-size="9">${String(c.pt.date).slice(0, 5)}</text>
+          <text x="${c.x}" y="${height - 5}" text-anchor="middle" fill="#64748B" font-size="9">${escapeHtml(String(c.pt.date).slice(0, 5))}</text>
         </g>
       `).join("")}
     </svg>

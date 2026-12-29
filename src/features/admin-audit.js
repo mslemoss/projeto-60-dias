@@ -5,7 +5,7 @@
 import { isAdminSession } from "../core/admin-session.js";
 import { appState } from "../core/state.js";
 import { showToast } from "../core/ui.js";
-import { normalizeStr } from "../core/utils.js";
+import { escapeHtml, normalizeStr, sanitizeExternalUrl } from "../core/utils.js";
 import { EXERCISES_50 } from "../data/exercises.js";
 import { OFFICIAL_BALESTRIN_VIDEOS } from "../data/videos.js";
 import { WORKOUT_MODULES } from "../data/workout-modules.js";
@@ -112,12 +112,7 @@ function getAdminAuditCatalog() {
 }
 
 function escapeAdminHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return escapeHtml(str);
 }
 
 export function openAdminAuditModal() {
@@ -241,7 +236,14 @@ export function renderAdminAuditList(resetPage = false) {
     return true;
   });
 
+  const pageInd = document.getElementById("adminPageIndicator");
+  const prevBtn = document.getElementById("adminPrevPageBtn");
+  const nextBtn = document.getElementById("adminNextPageBtn");
+
   if (filtered.length === 0) {
+    if (pageInd) pageInd.textContent = "Página 0 de 0 (0 exercícios)";
+    if (prevBtn) prevBtn.disabled = true;
+    if (nextBtn) nextBtn.disabled = true;
     container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Nenhum exercício encontrado para esse filtro.</div>`;
     return;
   }
@@ -251,9 +253,6 @@ export function renderAdminAuditList(resetPage = false) {
   const startIdx = (adminAuditPage - 1) * ADMIN_AUDIT_PAGE_SIZE;
   const pageItems = filtered.slice(startIdx, startIdx + ADMIN_AUDIT_PAGE_SIZE);
 
-  const pageInd = document.getElementById("adminPageIndicator");
-  const prevBtn = document.getElementById("adminPrevPageBtn");
-  const nextBtn = document.getElementById("adminNextPageBtn");
   if (pageInd) pageInd.textContent = `Página ${adminAuditPage} de ${totalPages} (${filtered.length} exercícios)`;
   if (prevBtn) prevBtn.disabled = adminAuditPage <= 1;
   if (nextBtn) nextBtn.disabled = adminAuditPage >= totalPages;
@@ -268,6 +267,7 @@ export function renderAdminAuditList(resetPage = false) {
     const isVideoOpen = adminAuditActiveVideoKey === item.name;
     const svgHtml = buildBiomechanicsSVG(item.pattern, item.name);
 
+    const safeVideoUrl = sanitizeExternalUrl(item.videoUrl);
     return `
       <div data-admin-ex="${safeNameAttr}" class="rounded-2xl bg-bgCard border ${isFlagged ? "border-red-500/70 bg-red-950/20" : "border-borderSubtle"} p-3 flex flex-col gap-2.5 transition">
         <!-- Header -->
@@ -294,9 +294,9 @@ export function renderAdminAuditList(resetPage = false) {
             <i class="ph-fill ${isVideoOpen ? "ph-stop-circle" : "ph-play-circle"} text-sm ${isVideoOpen ? "text-red-400" : "text-accentFg"}"></i>
             <span>${isVideoOpen ? "Fechar Vídeo" : "Assistir Vídeo Aqui"}</span>
           </button>
-          <a href="${escapeAdminHtml(item.videoUrl || "#")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-bgInput border border-borderSubtle hover:border-accent text-accentFg text-[11px] font-bold flex items-center gap-1 transition truncate max-w-[200px]">
+          <a href="${escapeAdminHtml(safeVideoUrl || "#")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-bgInput border border-borderSubtle hover:border-accent text-accentFg text-[11px] font-bold flex items-center gap-1 transition truncate max-w-[200px]">
             <i class="ph-bold ph-arrow-square-out text-xs shrink-0"></i>
-            <span class="truncate">${escapeAdminHtml(item.videoUrl ? item.videoUrl.replace("https://", "") : "Sem link")}</span>
+            <span class="truncate">${escapeAdminHtml(safeVideoUrl ? safeVideoUrl.replace(/^https?:\/\//, "") : "Sem link")}</span>
           </a>
         </div>
 

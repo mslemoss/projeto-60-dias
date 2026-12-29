@@ -5,11 +5,16 @@
  */
 
 const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
 const isOpen = el => !el.classList.contains("hidden");
 const openDialogs = (root = document) => [...root.querySelectorAll(DIALOG_SELECTOR)].filter(isOpen);
-const visibleFocusables = dialog => [...dialog.querySelectorAll(FOCUSABLE)].filter(el => !el.closest(".hidden"));
+const isHiddenInDetails = el => {
+  const closed = el.closest("details:not([open])");
+  return Boolean(closed && !(el.matches("summary") && el.parentElement === closed));
+};
+const visibleFocusables = dialog =>
+  [...dialog.querySelectorAll(FOCUSABLE)].filter(el => !el.closest(".hidden") && !isHiddenInDetails(el));
 
 const lastFocusBeforeOpen = new WeakMap();
 

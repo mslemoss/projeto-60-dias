@@ -6,7 +6,7 @@ import { getActivePlan } from "../../core/profile.js";
 import { buildDynamic7DaySchedule } from "../../core/schedule.js";
 import { appState } from "../../core/state.js";
 import { switchTab } from "../../core/ui.js";
-import { escapeHtml, formatSessionDuration, getRelativeDaysLabel, parseDecimal, toLocalIsoDate } from "../../core/utils.js";
+import { escapeHtml, formatSessionDuration, getRelativeDaysLabel, isStrengthWorkout, parseDecimal, toLocalIsoDate } from "../../core/utils.js";
 
 export function renderWeeklyAndLastWorkoutTracker() {
   const mainTextEl = document.getElementById("lastWorkoutMainText");
@@ -22,9 +22,9 @@ export function renderWeeklyAndLastWorkoutTracker() {
   const plan = getActivePlan();
   const todayIso = toLocalIsoDate(new Date());
   const lastWorkout = appState.completedWorkouts && appState.completedWorkouts.length > 0
-    ? appState.completedWorkouts[0]
+    ? appState.completedWorkouts.find(isStrengthWorkout) || appState.completedWorkouts[0]
     : null;
-  const todayWorkout = (appState.completedWorkouts || []).find(w => w.isoDate === todayIso);
+  const todayWorkout = (appState.completedWorkouts || []).find(w => w.isoDate === todayIso && isStrengthWorkout(w));
 
   // Gera os próximos 7 dias recalculados dinamicamente a partir de hoje
   const dynamicSchedule = buildDynamic7DaySchedule(plan);

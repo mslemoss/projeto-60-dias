@@ -3,9 +3,10 @@
  */
 
 import { STORAGE_KEY, appState, setAppState } from "../../core/state.js";
-import { ACCOUNT_FIELDS } from "../../core/merge-state.js";
+import { ACCOUNT_FIELDS, stripAccountFields } from "../../core/merge-state.js";
 import { saveState } from "../../core/storage.js";
 import { openCustomDialog, showToast } from "../../core/ui.js";
+import { sanitizeExternalUrl } from "../../core/utils.js";
 import { renderCatalog } from "../catalog.js";
 import { renderModulesTab } from "../modules-tab.js";
 import { renderHistoryTab } from "./report-tab.js";
@@ -14,10 +15,94 @@ import { renderActiveWorkout } from "../workout/active-workout.js";
 
 // O backup guarda só dados de treino. Sem e-mail/chave da conta: o arquivo pode ser compartilhado,
 // e importar um backup nunca deve trocar a conta ligada a este aparelho.
-function stripAccountFields(state) {
-  const copy = { ...state };
-  [...ACCOUNT_FIELDS, "gasWebAppUrl"].forEach(k => delete copy[k]);
-  return copy;
+const MAX_BACKUP_FILE_BYTES = 2 * 1024 * 1024;
+const ALLOWED_BACKUP_FIELDS = new Set([
+  "onboardingDone",
+  "levelLocked",
+  "userName",
+  "genderProfile",
+  "userWeight",
+  "userHeight",
+  "userGoal",
+  "weightTimeline",
+  "focusMode",
+  "collapsedSlots",
+  "activePlanId",
+  "activeDayId",
+  "planProgress",
+  "soundEnabled",
+  "substitutions",
+  "substitutionPreferences",
+  "customVideos",
+  "activeSessionLogs",
+  "exerciseHistory",
+  "exerciseLoadHistory",
+  "completedWorkouts",
+  "deletedWorkoutIds",
+  "deletedWeightIds",
+  "trainingWeekdaysByLevel",
+  "userTheme",
+  "workoutSessionStartTime",
+  "reviewTodayAnyway"
+]);
+
+const isPlainObj = v => Boolean(v && typeof v === "object" && !Array.isArray(v));
+
+export function sanitizeImportedBackup(parsed) {
+  if (!isPlainObj(parsed)) throw new Error("JSON inválido");
+  const mustBeArray = ["completedWorkouts", "weightTimeline"];
+  const mustBeObject = ["planProgress", "exerciseHistory", "exerciseLoadHistory", "activeSessionLogs"];
+  const looksLikeBackup =
+    ("completedWorkouts" in parsed || "planProgress" in parsed || "exerciseHistory" in parsed) &&
+    mustBeArray.every(k => !(k in parsed) || Array.isArray(parsed[k])) &&
+    mustBeObject.every(k => !(k in parsed) || isPlainObj(parsed[k]));
+  if (!looksLikeBackup) throw new Error("Formato de backup inválido");
+
+  const stripped = stripAccountFields(parsed);
+  const out = {};
+  Object.keys(stripped).forEach(k => {
+    if (!ALLOWED_BACKUP_FIELDS.has(k) || ACCOUNT_FIELDS.includes(k)) return;
+    const val = stripped[k];
+    if (k === "completedWorkouts") {
+      out[k] = val.filter(isPlainObj);
+    } else if (k === "weightTimeline") {
+      out[k] = val.filter(e => isPlainObj(e) && Number.isFinite(Number(e.weight)) && Number(e.weight) > 0);
+    } else if (k === "customVideos") {
+      if (!isPlainObj(val)) return;
+      const cleanVideos = {};
+      Object.entries(val).forEach(([exName, url]) => {
+        const safe = sanitizeExternalUrl(url);
+        if (safe) cleanVideos[exName] = safe;
+      });
+      out[k] = cleanVideos;
+    } else if (k === "deletedWorkoutIds" || k === "deletedWeightIds") {
+      if (!Array.isArray(val)) return;
+      out[k] = val.map(String).slice(-300);
+    } else if (k === "trainingWeekdaysByLevel") {
+      if (!isPlainObj(val)) return;
+      const cleanDays = {};
+      Object.entries(val).forEach(([lvl, days]) => {
+        if (Array.isArray(days)) {
+          cleanDays[lvl] = days.map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6);
+        }
+      });
+      out[k] = cleanDays;
+    } else if (k === "userTheme") {
+      if (!isPlainObj(val)) return;
+      const cleanTheme = {};
+      Object.entries(val).forEach(([tk, tv]) => {
+        if (typeof tv === "string" && tv.length <= 40) cleanTheme[tk] = tv;
+      });
+      out[k] = cleanTheme;
+    } else if (k === "substitutions" || k === "substitutionPreferences" || k === "collapsedSlots") {
+      if (isPlainObj(val)) out[k] = val;
+    } else if (k === "planProgress" || k === "exerciseHistory" || k === "exerciseLoadHistory" || k === "activeSessionLogs") {
+      if (isPlainObj(val)) out[k] = val;
+    } else {
+      out[k] = val;
+    }
+  });
+  return out;
 }
 
 export function exportBackupJSON() {
@@ -55,9 +140,17 @@ function copyBackupToClipboard() {
 export function importBackupFromFile(event) {
   const file = event.target.files[0];
   if (!file) return;
+  if (file.size > MAX_BACKUP_FILE_BYTES) {
+    showToast("Arquivo de backup muito grande (limite de 2 MB).", "warning");
+    event.target.value = "";
+    return;
+  }
   const reader = new FileReader();
   reader.onload = function (e) {
     applyImportedJSON(e.target.result);
+  };
+  reader.onerror = function () {
+    showToast("Erro ao ler o arquivo selecionado.", "warning");
   };
   reader.readAsText(file);
   event.target.value = "";
@@ -76,16 +169,7 @@ export function importBackupFromText() {
 function applyImportedJSON(rawJsonString) {
   try {
     const parsed = JSON.parse(rawJsonString);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("JSON inválido");
-    // Confere o formato mínimo: sem isso um arquivo qualquer quebra as telas depois de importado
-    const mustBeArray = ["completedWorkouts", "weightTimeline"];
-    const mustBeObject = ["planProgress", "exerciseHistory", "exerciseLoadHistory", "activeSessionLogs"];
-    const looksLikeBackup =
-      ("completedWorkouts" in parsed || "planProgress" in parsed || "exerciseHistory" in parsed) &&
-      mustBeArray.every(k => !(k in parsed) || Array.isArray(parsed[k])) &&
-      mustBeObject.every(k => !(k in parsed) || (parsed[k] && typeof parsed[k] === "object" && !Array.isArray(parsed[k])));
-    if (!looksLikeBackup) throw new Error("Formato de backup inválido");
-    const imported = stripAccountFields(parsed);
+    const imported = sanitizeImportedBackup(parsed);
     delete imported.updatedAtTimestamp; // o saveState abaixo grava o carimbo de agora: o backup passa a ser a edição mais recente
     setAppState({
       ...appState,

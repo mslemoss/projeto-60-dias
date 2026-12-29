@@ -6,7 +6,7 @@ import { ensurePlanProgressIntegrity, recordBodyWeightInTimeline } from "../../c
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
-import { parseDecimal } from "../../core/utils.js";
+import { escapeActionArg, escapeHtml, parseDecimal } from "../../core/utils.js";
 import { renderHistoryTab } from "./report-tab.js";
 import { renderActiveWorkout } from "../workout/active-workout.js";
 
@@ -87,7 +87,7 @@ export function renderWeightTimelineSection() {
   ];
 
   chartEl.innerHTML = `
-    <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Gráfico de evolução do peso corporal" class="w-full h-full overflow-visible">
       <defs>
         <linearGradient id="blueWeightGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#3B66F5" stop-opacity="0.45"/>
@@ -117,7 +117,7 @@ export function renderWeightTimelineSection() {
       ${points.map((p, idx) => `
         <g>
           <circle cx="${p.x}" cy="${p.y}" r="${idx === points.length - 1 ? 5 : 3.5}" fill="#181B24" stroke="#4772FF" stroke-width="2.5" />
-          <text x="${p.x}" y="${height - 6}" text-anchor="middle" fill="#64748B" font-size="10">${p.item.date.slice(0, 5)}</text>
+          <text x="${p.x}" y="${height - 6}" text-anchor="middle" fill="#64748B" font-size="10">${escapeHtml(String(p.item.date || "").slice(0, 5))}</text>
         </g>
       `).join("")}
 
@@ -132,8 +132,8 @@ export function renderWeightTimelineSection() {
   if (listEl) {
     listEl.innerHTML = [...logs].reverse().map(entry => `
       <div class="bg-bgMain border border-borderSubtle rounded-xl p-2 flex items-center justify-between text-xs">
-        <span class="text-white font-bold">${entry.weight} kg <span class="text-slate-400 font-normal">em ${entry.date}</span></span>
-        <button data-onclick="deleteWeightTimelineEntry('${entry.id}')" class="text-slate-400 hover:text-red-400" aria-label="Excluir esta pesagem">
+        <span class="text-white font-bold">${escapeHtml(entry.weight)} kg <span class="text-slate-400 font-normal">em ${escapeHtml(entry.date)}</span></span>
+        <button data-onclick="deleteWeightTimelineEntry('${escapeActionArg(entry.id)}')" class="text-slate-400 hover:text-red-400" aria-label="Excluir esta pesagem">
           <i class="ph ph-trash"></i>
         </button>
       </div>

@@ -31,6 +31,33 @@ export function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
+// Escapa um argumento string para uso dentro de data-onclick="fn('...')"
+export function escapeActionArg(value) {
+  return escapeHtml(String(value ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+}
+
+// Aceita apenas URLs externas http(s); bloqueia javascript:, data:, vbscript:, etc.
+export function sanitizeExternalUrl(url) {
+  const raw = String(url || "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+  } catch (e) {
+    return "";
+  }
+}
+
+// Gera IDs com sufixo aleatório para evitar colisão entre eventos no mesmo milissegundo
+export function createUniqueId(prefix = "id") {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+// Sessões HIIT ficam no histórico, mas não contam como treino de musculação concluído
+export function isStrengthWorkout(w) {
+  return Boolean(w && w.planId !== "hiit_cardio");
+}
+
 export const WEEKDAYS_FULL_PT = [
   "Domingo",
   "Segunda-feira",

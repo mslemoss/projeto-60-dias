@@ -1,5 +1,9 @@
 # Sistema de Treino — Projeto 60 Dias
 
+[![Deploy (GitHub Pages)](https://github.com/mslemoss/projeto-60-dias/actions/workflows/deploy.yml/badge.svg)](https://github.com/mslemoss/projeto-60-dias/actions/workflows/deploy.yml)
+
+**App em produção:** https://mslemoss.github.io/projeto-60-dias/
+
 PWA de acompanhamento de treino com progressão automática por execução, cronômetro em segundo plano, HIIT/Tabata, relatório de evolução e sincronização multiusuário com Planilha Google.
 
 Stack: HTML + JavaScript (módulos ES) + [Vite](https://vite.dev) + [Tailwind CSS 3](https://tailwindcss.com). Fontes (Inter, Manrope) e ícones (Phosphor, só os usados) são empacotados localmente, então o app funciona offline depois da primeira visita.

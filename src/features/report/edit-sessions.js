@@ -7,6 +7,7 @@ import { saveState } from "../../core/storage.js";
 import { openCustomDialog, showToast } from "../../core/ui.js";
 import { WEEKDAYS_FULL_PT, WEEKDAYS_SHORT_PT, formatDuration, toLocalIsoDate } from "../../core/utils.js";
 import { WORKOUT_MODULES } from "../../data/workout-modules.js";
+import { getProgressionRule } from "../../data/progression-rules.js";
 import { renderModulesTab } from "../modules-tab.js";
 import { renderHistoryTab } from "./report-tab.js";
 import { renderActiveWorkout } from "../workout/active-workout.js";
@@ -90,10 +91,14 @@ export function confirmDeleteWorkoutSession(sessionId) {
       // Lápide: sem ela a união com a nuvem/outro aparelho traria o treino de volta
       appState.deletedWorkoutIds = [...(appState.deletedWorkoutIds || []), sessionId].slice(-300);
       if (target && target.planId && appState.planProgress && appState.planProgress[target.planId]) {
-        appState.planProgress[target.planId].completedSessions = Math.max(
+        const nextCount = Math.max(
           0,
           (appState.planProgress[target.planId].completedSessions || 1) - 1
         );
+        appState.planProgress[target.planId].completedSessions = nextCount;
+        if (nextCount < getProgressionRule(target.planId).requiredSessions) {
+          appState.planProgress[target.planId].completedAt = null;
+        }
       }
       // Apagou o treino mais recente da ficha ativa: volta o ponteiro para esse dia, senão a agenda pularia um treino
       if (target && wasLatest && target.planId === appState.activePlanId && target.dayId) {

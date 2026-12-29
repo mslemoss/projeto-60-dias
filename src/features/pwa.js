@@ -34,13 +34,18 @@ export async function triggerNativePwaInstall() {
     showToast("Use o menu do navegador (⋮) > Instalar aplicativo.", "info");
     return;
   }
-  deferredPwaPrompt.prompt();
-  const choice = await deferredPwaPrompt.userChoice;
-  if (choice && choice.outcome === "accepted") {
-    showToast("Aplicativo instalado na tela inicial com sucesso!", "success");
-    closePwaInstallModal();
+  try {
+    deferredPwaPrompt.prompt();
+    const choice = await deferredPwaPrompt.userChoice;
+    if (choice && choice.outcome === "accepted") {
+      showToast("Aplicativo instalado na tela inicial com sucesso!", "success");
+      closePwaInstallModal();
+    }
+  } catch (e) {
+    showToast("Não foi possível abrir o prompt de instalação. Use o menu do navegador (⋮).", "info");
+  } finally {
+    deferredPwaPrompt = null;
   }
-  deferredPwaPrompt = null;
 }
 
 // Aviso "nova versão": o service worker novo assume sozinho, mas a página aberta continua com o código
@@ -77,9 +82,13 @@ function showUpdateBanner() {
   document.body.appendChild(banner);
 }
 
+let swRegistered = false;
+
 export function registerPwaServiceWorker() {
+  if (swRegistered) return;
   try {
     if (import.meta.env.PROD && "serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
+      swRegistered = true;
       const hadController = Boolean(navigator.serviceWorker.controller);
       navigator.serviceWorker.register("sw.js").then(registration => {
         // Procura versão nova ao voltar para o app e de hora em hora (PWA instalado pode ficar dias aberto)

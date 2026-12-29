@@ -5,7 +5,7 @@
 import { appState } from "../../core/state.js";
 import { saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
-import { normalizeStr } from "../../core/utils.js";
+import { escapeHtml, normalizeStr, sanitizeExternalUrl } from "../../core/utils.js";
 import { EXERCISES_50 } from "../../data/exercises.js";
 import { OFFICIAL_BALESTRIN_VIDEOS } from "../../data/videos.js";
 import { currentBioSpeed, setCurrentBioSpeed } from "./bio-svg.js";
@@ -25,7 +25,8 @@ export function extractYoutubeId(url) {
 export function resolveOfficialVideoUrl(cleanName) {
   if (!appState.customVideos) appState.customVideos = {};
   if (appState.customVideos[cleanName]) {
-    return { url: appState.customVideos[cleanName], isCustom: true };
+    const safeCustom = sanitizeExternalUrl(appState.customVideos[cleanName]);
+    if (safeCustom) return { url: safeCustom, isCustom: true };
   }
   const normTarget = normalizeStr(cleanName);
   const exactKey = Object.keys(OFFICIAL_BALESTRIN_VIDEOS).find(
@@ -98,8 +99,9 @@ export function switchDemoBisetPart(idx) {
   applyDemoTargetExercise(parts[idx], activeDemoExercise.muscle, activeDemoExercise.equip);
   document.getElementById("demoSvgContainer").innerHTML = buildBiomechanicsSVG(activeDemoExercise.patternKey, parts[idx]);
   const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent("como fazer " + parts[idx] + " execucao correta")}`;
+  const safeDirect = sanitizeExternalUrl(activeDemoExercise.videoUrl) || searchUrl;
   document.getElementById("demoYoutubeSearchLink").href = searchUrl;
-  document.getElementById("demoYoutubeDirectLink").href = activeDemoExercise.videoUrl || searchUrl;
+  document.getElementById("demoYoutubeDirectLink").href = safeDirect;
   const vidSec = document.getElementById("demoViewVideo");
   if (vidSec && !vidSec.classList.contains("hidden")) { switchDemoView("video"); }
   document.querySelectorAll(".demo-biset-btn").forEach((btn, i) => {
@@ -124,7 +126,7 @@ export function openDemoModal(exerciseName, muscleGroup = "Costas", equipName = 
       bisetBox.classList.remove("hidden");
       bisetBox.innerHTML = bisetParts.map((part, i) => `
         <button type="button" data-onclick="switchDemoBisetPart(${i})" class="${i === 0 ? "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-accent text-white font-bold text-[11px] truncate transition" : "demo-biset-btn flex-1 px-2.5 py-1.5 rounded-lg bg-bgMain text-slate-300 border border-borderSubtle font-semibold text-[11px] truncate hover:text-white transition"}">
-          Bi-Set ${i + 1}: ${part}
+          Bi-Set ${i + 1}: ${escapeHtml(part)}
         </button>
       `).join("");
     } else {
@@ -146,8 +148,9 @@ export function openDemoModal(exerciseName, muscleGroup = "Costas", equipName = 
   const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
     "como fazer " + cleanName + " execucao correta"
   )}`;
+  const safeDirect = sanitizeExternalUrl(activeDemoExercise.videoUrl) || searchUrl;
   document.getElementById("demoYoutubeSearchLink").href = searchUrl;
-  document.getElementById("demoYoutubeDirectLink").href = activeDemoExercise.videoUrl || searchUrl;
+  document.getElementById("demoYoutubeDirectLink").href = safeDirect;
 
   // Inicia na aba Animação Biomecânica 2D por padrão
   switchDemoView("biomechanics");
@@ -163,17 +166,17 @@ export function toggleCustomVideoInput() {
 export function saveCustomVideoForExercise() {
   const input = document.getElementById("customVideoUrlInput");
   if (!input || !activeDemoExercise.name) return;
-  const url = input.value.trim();
-  if (!url) {
-    showToast("Cole um link válido do YouTube.", "warning");
+  const safeUrl = sanitizeExternalUrl(input.value);
+  if (!safeUrl) {
+    showToast("Cole um link válido começando com https:// (ex: YouTube).", "warning");
     return;
   }
   if (!appState.customVideos) appState.customVideos = {};
-  appState.customVideos[activeDemoExercise.name] = url;
-  activeDemoExercise.videoUrl = url;
+  appState.customVideos[activeDemoExercise.name] = safeUrl;
+  activeDemoExercise.videoUrl = safeUrl;
   saveState();
 
-  document.getElementById("demoYoutubeDirectLink").href = url;
+  document.getElementById("demoYoutubeDirectLink").href = safeUrl;
   document.getElementById("demoVideoSourceBadge").textContent = "Vídeo Personalizado pelo Usuário • YouTube";
   document.getElementById("customVideoEditorBox").classList.add("hidden");
   switchDemoView("video");
@@ -204,15 +207,21 @@ export function switchDemoView(viewMode) {
 
     // Carrega o Card Interativo com Thumbnail Real do YouTube (Evita o Erro 153 de configuração do player em iframes/Google Sites)
     const ytId = extractYoutubeId(activeDemoExercise.videoUrl);
-    const directUrl = activeDemoExercise.videoUrl || document.getElementById("demoYoutubeDirectLink").href;
+    const directUrl =
+      sanitizeExternalUrl(activeDemoExercise.videoUrl) ||
+      sanitizeExternalUrl(document.getElementById("demoYoutubeDirectLink").href) ||
+      "#";
+    const safeName = escapeHtml(activeDemoExercise.name);
+    const safeDirectUrl = escapeHtml(directUrl);
     if (ytId) {
+      const safeYtId = escapeHtml(ytId);
       embedWrapper.innerHTML = `
         <div class="w-full h-full relative group overflow-hidden bg-slate-950 flex items-center justify-center">
           <!-- Thumbnail Oficial de Alta Resolução do Vídeo -->
           <img
-            src="https://i.ytimg.com/vi/${ytId}/hqdefault.jpg"
+            src="https://i.ytimg.com/vi/${safeYtId}/hqdefault.jpg"
             data-onerror="imageFallbackPlaceholder(this)"
-            alt="${activeDemoExercise.name}"
+            alt="${safeName}"
             class="w-full h-full object-cover opacity-55 group-hover:scale-105 group-hover:opacity-40 transition duration-500"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-bgMain via-bgMain/50 to-transparent"></div>
@@ -220,7 +229,7 @@ export function switchDemoView(viewMode) {
           <!-- Controles Centrais à Prova de Bloqueio de Iframe -->
           <div class="relative z-10 p-4 text-center flex flex-col items-center max-w-md mx-auto">
             <a
-              href="${directUrl}"
+              href="${safeDirectUrl}"
               target="_blank"
               rel="noopener noreferrer"
               class="w-16 h-16 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-2xl shadow-red-600/50 transform group-hover:scale-110 transition"
@@ -229,7 +238,7 @@ export function switchDemoView(viewMode) {
               <i class="ph-fill ph-play text-3xl ml-1"></i>
             </a>
             <h4 class="text-sm sm:text-base font-display font-bold text-white mt-3 drop-shadow">
-              ${activeDemoExercise.name}
+              ${safeName}
             </h4>
             <p class="text-[11px] text-slate-300 mt-1">
               Toque para abrir a demonstração direto no app do YouTube (sem bloqueio de tela)
@@ -237,7 +246,7 @@ export function switchDemoView(viewMode) {
 
             <div class="flex flex-wrap items-center justify-center gap-2 mt-3.5">
               <a
-                href="${directUrl}"
+                href="${safeDirectUrl}"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg transition"
@@ -246,10 +255,10 @@ export function switchDemoView(viewMode) {
                 <span>Assistir no YouTube</span>
               </a>
               <button
-                data-onclick="forceInlineYoutubeIframe('${ytId}')"
+                data-onclick="forceInlineYoutubeIframe('${safeYtId}')"
                 class="px-3 py-2 rounded-xl bg-bgCard/90 hover:bg-bgCard border border-borderSubtle text-slate-300 hover:text-white font-semibold text-xs flex items-center gap-1.5 transition"
               >
-                <i class="ph ph-CornersOut text-sm text-accent2Fg"></i>
+                <i class="ph ph-corners-out text-sm text-accent2Fg"></i>
                 <span>Tentar Player Interno</span>
               </button>
             </div>
@@ -260,7 +269,7 @@ export function switchDemoView(viewMode) {
       embedWrapper.innerHTML = `
         <div class="p-6 text-center space-y-3">
           <i class="ph-fill ph-youtube-logo text-5xl text-red-500"></i>
-          <p class="text-sm font-bold text-white">${activeDemoExercise.name}</p>
+          <p class="text-sm font-bold text-white">${safeName}</p>
           <p class="text-xs text-slate-400 max-w-md mx-auto">Clique no botão vermelho abaixo para assistir à execução detalhada diretamente no YouTube.</p>
         </div>
       `;
@@ -278,11 +287,13 @@ export function switchDemoView(viewMode) {
 export function forceInlineYoutubeIframe(ytId) {
   const embedWrapper = document.getElementById("demoVideoEmbedWrapper");
   if (!embedWrapper || !ytId) return;
+  const safeYtId = String(ytId).replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!safeYtId) return;
   embedWrapper.innerHTML = `
     <iframe
       class="w-full h-full"
-      src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1"
-      title="Demonstração ${activeDemoExercise.name}"
+      src="https://www.youtube.com/embed/${escapeHtml(safeYtId)}?autoplay=1&rel=0&playsinline=1"
+      title="Demonstração ${escapeHtml(activeDemoExercise.name)}"
       frameborder="0"
       referrerpolicy="strict-origin-when-cross-origin"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

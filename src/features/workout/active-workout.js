@@ -12,7 +12,7 @@ import { buildDynamic7DaySchedule, getShortWorkoutName } from "../../core/schedu
 import { appState } from "../../core/state.js";
 import { persistLocal, saveState } from "../../core/storage.js";
 import { showToast } from "../../core/ui.js";
-import { escapeHtml, formatSessionDuration, toLocalIsoDate, parseDecimal } from "../../core/utils.js";
+import { escapeActionArg, escapeHtml, formatSessionDuration, isStrengthWorkout, parseDecimal, toLocalIsoDate } from "../../core/utils.js";
 import { getProgressionRule } from "../../data/progression-rules.js";
 import { renderCardioCards } from "./cardio.js";
 import { renderHeaderSelectors } from "./header.js";
@@ -55,6 +55,10 @@ export function toggleCollapseCard(slotId) {
 }
 
 export function stepSetWeight(slotId, setIndex, deltaKg, cleanExerciseName) {
+  if (isTodayWorkoutAlreadyCompleted()) {
+    showToast("Modo somente leitura: você já concluiu o treino de hoje.", "warning");
+    return;
+  }
   if (!appState.activeSessionLogs[slotId]) return;
   const currentVal = parseDecimal(appState.activeSessionLogs[slotId][setIndex].weight) || 0;
   const nextVal = Math.max(0, currentVal + deltaKg);
@@ -69,7 +73,7 @@ export function renderActiveWorkout() {
 
   // Verifica se a pessoa JÁ MALHOU HOJE: se sim, mostra o RELATÓRIO DO TREINO DE HOJE em vez de mostrar o treino do próximo dia!
   const todayIso = toLocalIsoDate(new Date());
-  const todayWorkouts = (appState.completedWorkouts || []).filter(w => w.isoDate === todayIso);
+  const todayWorkouts = (appState.completedWorkouts || []).filter(w => w.isoDate === todayIso && isStrengthWorkout(w));
   const summaryWrapper = document.getElementById("todayCompletedSummaryWrapper");
   const executionWrapper = document.getElementById("activeWorkoutExecutionWrapper");
 
@@ -85,12 +89,12 @@ export function renderActiveWorkout() {
       const exDoneList = (wToday.exercisesDetails || []).map(item => `
         <div class="bg-bgCardHover border border-borderSubtle rounded-xl p-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <span class="text-[10px] font-bold uppercase text-accentFg block">${item.muscle}</span>
-            <strong class="text-xs sm:text-sm text-white truncate block">${item.name}</strong>
+            <span class="text-[10px] font-bold uppercase text-accentFg block">${escapeHtml(item.muscle)}</span>
+            <strong class="text-xs sm:text-sm text-white truncate block">${escapeHtml(item.name)}</strong>
           </div>
           <div class="text-right shrink-0">
-            <span class="text-xs font-display font-bold text-accentFg block">${item.setsCount} séries feitas</span>
-            <span class="text-[10px] text-slate-400">${item.topWeight > 0 ? `Carga máx: ${item.topWeight} kg` : "Peso Corporal / Tempo"}</span>
+            <span class="text-xs font-display font-bold text-accentFg block">${escapeHtml(item.setsCount)} séries feitas</span>
+            <span class="text-[10px] text-slate-400">${item.topWeight > 0 ? `Carga máx: ${escapeHtml(item.topWeight)} kg` : "Peso Corporal / Tempo"}</span>
           </div>
         </div>
       `).join("");
@@ -104,12 +108,12 @@ export function renderActiveWorkout() {
               </div>
               <div>
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-accent/20 text-accentFg">
-                  Treino de Hoje Concluído • ${wToday.weekdayName}
+                  Treino de Hoje Concluído • ${escapeHtml(wToday.weekdayName)}
                 </span>
                 <h2 class="text-lg sm:text-2xl font-display font-bold text-white mt-1">
                   Relatório do Dia: ${escapeHtml(wToday.dayTitle)}
                 </h2>
-                <p class="text-xs text-slate-400">Finalizado às ${wToday.timeFormatted || wToday.date.split(" ")[1] || "hoje"} • ${wToday.planName}</p>
+                <p class="text-xs text-slate-400">Finalizado às ${escapeHtml(wToday.timeFormatted || (wToday.date || "").split(" ")[1] || "hoje")} • ${escapeHtml(wToday.planName)}</p>
               </div>
             </div>
             <button data-onclick="switchTab('history')" class="px-4 py-2.5 rounded-xl bg-accent hover:bg-accentDark text-white font-display font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 self-start sm:self-center shrink-0">
@@ -248,6 +252,11 @@ export function renderActiveWorkout() {
       const logItem = slotLogs[sIdx];
       const isDropOrSpecial = /drop|rp|\+|min|falha|iso/i.test(targetMeta);
       const timedSeconds = parseTimedTargetSeconds(targetMeta, effective.cleanName);
+      const safeSlotId = escapeActionArg(ex.slotId);
+      const safeCleanNameArg = escapeActionArg(effective.cleanName);
+      const safeTargetMeta = escapeHtml(targetMeta);
+      const safeWeightVal = escapeHtml(logItem.weight);
+      const safeRepsVal = escapeHtml(logItem.reps);
 
       // 1) Se for um exercício de tempo (ex: Prancha 45s, 60s, 2 min), exibe botão de Cronômetro de Execução dedicado!
       if (timedSeconds) {
@@ -267,25 +276,25 @@ export function renderActiveWorkout() {
 
             <div class="col-span-4">
               <span class="text-xs font-bold text-warning flex items-center gap-1">
-                <i class="ph-fill ph-clock-countdown"></i> ${targetMeta}
+                <i class="ph-fill ph-clock-countdown"></i> ${safeTargetMeta}
               </span>
               <span class="text-[9px] text-slate-400 uppercase block">Tempo de Execução</span>
             </div>
 
             <div class="col-span-4">
               <button
-                data-onclick="startExerciseExecutionTimer('${ex.slotId}', ${sIdx}, ${timedSeconds}, ${ex.rest}, '${effective.cleanName.replace(/'/g, "\\'")}')"
+                data-onclick="startExerciseExecutionTimer('${safeSlotId}', ${sIdx}, ${timedSeconds}, ${ex.rest}, '${safeCleanNameArg}')"
                 class="w-full py-2 px-2.5 rounded-xl bg-warning/20 hover:bg-warning text-warning hover:text-bgMain border border-warning/40 font-display font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95"
-                title="Iniciar contagem regressiva de ${targetMeta} para execução"
+                title="Iniciar contagem regressiva de ${safeTargetMeta} para execução"
               >
                 <i class="ph-fill ph-play-circle text-base"></i>
-                <span>Iniciar ${targetMeta}</span>
+                <span>Iniciar ${safeTargetMeta}</span>
               </button>
             </div>
 
             <div class="col-span-2 flex justify-end">
               <button
-                data-onclick="toggleSetCheck('${ex.slotId}', ${sIdx}, ${ex.rest}, '${effective.cleanName.replace(/'/g, "\\'")}')"
+                data-onclick="toggleSetCheck('${safeSlotId}', ${sIdx}, ${ex.rest}, '${safeCleanNameArg}')"
                 class="w-10 h-10 rounded-xl flex items-center justify-center transition active:scale-90 ${
                   logItem.done
                     ? "bg-success text-bgMain shadow-md shadow-success/30"
@@ -319,7 +328,7 @@ export function renderActiveWorkout() {
 
             <div class="col-span-4">
               <span class="text-xs font-bold text-accent2Fg block leading-tight">
-                ${targetMeta} reps
+                ${safeTargetMeta} reps
               </span>
               <span class="text-[9px] text-slate-400 uppercase">Peso Corporal</span>
             </div>
@@ -331,8 +340,8 @@ export function renderActiveWorkout() {
                   inputmode="numeric"
                   placeholder="reps"
                 aria-label="Repetições da série ${sIdx + 1}"
-                  value="${logItem.reps}"
-                  data-oninput="handleSetInputChange('${ex.slotId}', ${sIdx}, 'reps', this.value, '${effective.cleanName.replace(/'/g, "\\'")}')"
+                  value="${safeRepsVal}"
+                  data-oninput="handleSetInputChange('${safeSlotId}', ${sIdx}, 'reps', this.value, '${safeCleanNameArg}')"
                   class="w-20 bg-bgMain border border-borderSubtle focus:border-accent rounded-lg h-8 px-2 text-center text-xs sm:text-sm font-bold text-white outline-none"
                 />
                 <span class="text-[10px] text-slate-400 font-semibold">feitas</span>
@@ -341,7 +350,7 @@ export function renderActiveWorkout() {
 
             <div class="col-span-2 flex justify-end">
               <button
-                data-onclick="toggleSetCheck('${ex.slotId}', ${sIdx}, ${ex.rest}, '${effective.cleanName.replace(/'/g, "\\'")}')"
+                data-onclick="toggleSetCheck('${safeSlotId}', ${sIdx}, ${ex.rest}, '${safeCleanNameArg}')"
                 class="w-10 h-10 rounded-xl flex items-center justify-center transition active:scale-90 ${
                   logItem.done
                     ? "bg-success text-bgMain shadow-md shadow-success/30"
@@ -378,7 +387,7 @@ export function renderActiveWorkout() {
             <span class="text-[11px] font-bold ${
               isDropOrSpecial ? "text-warning" : "text-slate-200"
             } block leading-tight" title="Meta de repetições da ficha">
-              ${targetMeta}
+              ${safeTargetMeta}
             </span>
             <span class="text-[9px] text-slate-400 uppercase">Meta</span>
           </div>
@@ -388,9 +397,10 @@ export function renderActiveWorkout() {
             <div class="flex items-center gap-0.5">
               <button
                 type="button"
-                data-onclick="stepSetWeight('${ex.slotId}', ${sIdx}, -2.5, '${effective.cleanName.replace(/'/g, "\\'")}')"
-                class="w-5 sm:w-6 h-8 rounded-l-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center shrink-0"
+                data-onclick="stepSetWeight('${safeSlotId}', ${sIdx}, -2.5, '${safeCleanNameArg}')"
+                class="w-8 sm:w-9 h-8 rounded-l-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center shrink-0"
                 title="-2.5 kg"
+                aria-label="Diminuir 2,5 kg na série ${sIdx + 1}"
               >-</button>
               <input
                 type="text"
@@ -398,15 +408,16 @@ export function renderActiveWorkout() {
                 autocomplete="off"
                 placeholder="kg"
                 aria-label="Carga da série ${sIdx + 1} em quilos"
-                value="${logItem.weight}"
-                data-oninput="handleSetInputChange('${ex.slotId}', ${sIdx}, 'weight', this.value, '${effective.cleanName.replace(/'/g, "\\'")}')"
-                class="w-full bg-bgMain border-y border-borderSubtle focus:border-accent h-8 px-0.5 text-center text-xs sm:text-sm font-bold text-white outline-none"
+                value="${safeWeightVal}"
+                data-oninput="handleSetInputChange('${safeSlotId}', ${sIdx}, 'weight', this.value, '${safeCleanNameArg}')"
+                class="w-full min-w-[2.25rem] bg-bgMain border-y border-borderSubtle focus:border-accent h-8 px-0.5 text-center text-xs sm:text-sm font-bold text-white outline-none"
               />
               <button
                 type="button"
-                data-onclick="stepSetWeight('${ex.slotId}', ${sIdx}, 2.5, '${effective.cleanName.replace(/'/g, "\\'")}')"
-                class="w-5 sm:w-6 h-8 rounded-r-lg bg-slate-800 hover:bg-slate-700 text-accentFg text-xs font-bold flex items-center justify-center shrink-0"
+                data-onclick="stepSetWeight('${safeSlotId}', ${sIdx}, 2.5, '${safeCleanNameArg}')"
+                class="w-8 sm:w-9 h-8 rounded-r-lg bg-slate-800 hover:bg-slate-700 text-accentFg text-xs font-bold flex items-center justify-center shrink-0"
                 title="+2.5 kg"
+                aria-label="Aumentar 2,5 kg na série ${sIdx + 1}"
               >+</button>
             </div>
             <span class="text-[9px] text-slate-400 block text-center mt-0.5">Carga (kg)</span>
@@ -420,8 +431,8 @@ export function renderActiveWorkout() {
                 inputmode="numeric"
                 placeholder="reps"
                 aria-label="Repetições da série ${sIdx + 1}"
-                value="${logItem.reps}"
-                data-oninput="handleSetInputChange('${ex.slotId}', ${sIdx}, 'reps', this.value, '${effective.cleanName.replace(/'/g, "\\'")}')"
+                value="${safeRepsVal}"
+                data-oninput="handleSetInputChange('${safeSlotId}', ${sIdx}, 'reps', this.value, '${safeCleanNameArg}')"
                 class="w-full bg-bgMain border border-borderSubtle focus:border-accent rounded-lg h-8 px-1 text-center text-xs sm:text-sm font-bold text-white outline-none"
               />
               <span class="text-[9px] text-slate-400 block text-center mt-0.5">Feitas</span>
@@ -431,7 +442,7 @@ export function renderActiveWorkout() {
           <!-- Botão Check Concluir Série (Dispara Timer) -->
           <div class="col-span-2 flex justify-end">
             <button
-              data-onclick="toggleSetCheck('${ex.slotId}', ${sIdx}, ${ex.rest}, '${effective.cleanName.replace(/'/g, "\\'")}')"
+              data-onclick="toggleSetCheck('${safeSlotId}', ${sIdx}, ${ex.rest}, '${safeCleanNameArg}')"
               class="w-10 h-10 rounded-xl flex items-center justify-center transition active:scale-90 ${
                 logItem.done
                   ? "bg-success text-bgMain shadow-md shadow-success/30"
@@ -447,6 +458,13 @@ export function renderActiveWorkout() {
       `;
     }).join("");
 
+    const safeSlotId = escapeActionArg(ex.slotId);
+    const safeCleanNameArg = escapeActionArg(effective.cleanName);
+    const safeMuscleArg = escapeActionArg(effective.muscle);
+    const safeEquipArg = escapeActionArg(effective.equip);
+    const safeOrigNameArg = escapeActionArg(ex.name);
+    const safeExMuscleArg = escapeActionArg(ex.muscle);
+
     return `
       <article class="bg-bgCard border ${
         allSetsDone ? "border-success/60" : "border-borderSubtle"
@@ -459,12 +477,12 @@ export function renderActiveWorkout() {
                 #${exIndex + 1}
               </span>
               <span class="px-2 py-0.5 rounded-md bg-accent/10 text-accentFg border border-accent/25 text-[11px] font-semibold">
-                ${effective.muscle}
+                ${escapeHtml(effective.muscle)}
               </span>
               <span class="px-2 py-0.5 rounded-md bg-bgInput text-slate-300 border border-borderSubtle text-[11px] font-medium">
-                ${effective.equip}
+                ${escapeHtml(effective.equip)}
               </span>
-              <button data-onclick="startRestTimer(${ex.rest}, '${effective.cleanName.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-md bg-accent2/15 text-accent2Fg border border-accent2/30 text-[11px] font-bold flex items-center gap-1 hover:bg-accent2/25 transition" title="Clique para disparar o timer de descanso manualmente">
+              <button data-onclick="startRestTimer(${ex.rest}, '${safeCleanNameArg}')" class="px-2 py-0.5 rounded-md bg-accent2/15 text-accent2Fg border border-accent2/30 text-[11px] font-bold flex items-center gap-1 hover:bg-accent2/25 transition" title="Clique para disparar o timer de descanso manualmente">
                 <i class="ph-fill ph-timer"></i> ${ex.rest}s
               </button>
             </div>
@@ -472,7 +490,7 @@ export function renderActiveWorkout() {
             <!-- Botões de Ação Rápida: Ver Execução, Trocar Aparelho e Recolher Card -->
             <div class="flex items-center gap-1 shrink-0">
               <button
-                data-onclick="openDemoModal('${effective.cleanName.replace(/'/g, "\\'")}', '${effective.muscle}', '${effective.equip}')"
+                data-onclick="openDemoModal('${safeCleanNameArg}', '${safeMuscleArg}', '${safeEquipArg}')"
                 class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 bg-accent2/15 hover:bg-accent2/25 text-accent2Fg border border-accent2/40 transition"
                 title="Ver animação biomecânica e vídeo de execução"
               >
@@ -480,7 +498,7 @@ export function renderActiveWorkout() {
                 <span>Execução</span>
               </button>
               <button
-                data-onclick="openSwapModal('${ex.slotId}', '${ex.name.replace(/'/g, "\\'")}', '${ex.muscle}')"
+                data-onclick="openSwapModal('${safeSlotId}', '${safeOrigNameArg}', '${safeExMuscleArg}')"
                 class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition ${
                   effective.isSubstituted
                     ? "bg-warning text-bgMain shadow-md shadow-warning/20"
@@ -492,7 +510,7 @@ export function renderActiveWorkout() {
                 <span class="hidden sm:inline">${effective.isSubstituted ? "Trocado" : "Trocar"}</span>
               </button>
               <button
-                data-onclick="toggleCollapseCard('${ex.slotId}')"
+                data-onclick="toggleCollapseCard('${safeSlotId}')"
                 class="w-8 h-8 rounded-xl bg-bgInput border border-borderSubtle text-slate-400 hover:text-white flex items-center justify-center transition"
                 title="Minimizar / Expandir Exercício"
  aria-label="Minimizar / Expandir Exercício">
@@ -502,16 +520,16 @@ export function renderActiveWorkout() {
           </div>
 
           <!-- Nome do Exercício e Indicador de Substituição -->
-          <div class="mt-2.5 flex items-center justify-between gap-2 cursor-pointer" data-onclick="toggleCollapseCard('${ex.slotId}')">
+          <button type="button" class="mt-2.5 w-full text-left flex items-center justify-between gap-2 cursor-pointer" data-onclick="toggleCollapseCard('${safeSlotId}')">
             <div>
               <h3 class="text-base sm:text-lg font-bold text-white leading-snug flex items-center gap-2">
-                <span>${effective.name}</span>
+                <span>${escapeHtml(effective.name)}</span>
                 ${allSetsDone ? '<i class="ph-fill ph-check-circle text-success text-xl shrink-0"></i>' : ''}
               </h3>
               ${
                 effective.isSubstituted
                   ? `<p class="text-[11px] text-warning mt-0.5 flex items-center gap-1">
-                       <i class="ph-fill ph-swap"></i> Substituindo: <span class="underline">${effective.originalName}</span>
+                       <i class="ph-fill ph-swap"></i> Substituindo: <span class="underline">${escapeHtml(effective.originalName)}</span>
                      </p>`
                   : ""
               }
@@ -519,15 +537,15 @@ export function renderActiveWorkout() {
             <span class="text-xs font-bold ${allSetsDone ? "text-success" : "text-slate-400"} shrink-0">
               ${slotDoneCount}/${ex.sets.length} séries
             </span>
-          </div>
+          </button>
 
           ${
             isCollapsed
               ? `<div class="mt-2 pt-2 border-t border-borderSubtle/60 flex items-center justify-between text-xs text-slate-400">
                    <span>Exercício recolhido • ${slotDoneCount}/${ex.sets.length} concluídas</span>
                    <span class="flex items-center gap-3 shrink-0">
-                     ${allSetsDone ? `<button data-onclick="completeAllSetsForSlot('${ex.slotId}', ${ex.rest}, '${effective.cleanName.replace(/'/g, "\\'")}')" class="text-warning font-bold hover:underline">Desmarcar todas</button>` : ""}
-                     <button data-onclick="toggleCollapseCard('${ex.slotId}')" class="text-accentFg font-bold hover:underline">Expandir séries</button>
+                     ${allSetsDone ? `<button data-onclick="completeAllSetsForSlot('${safeSlotId}', ${ex.rest}, '${safeCleanNameArg}')" class="text-warning font-bold hover:underline">Desmarcar todas</button>` : ""}
+                     <button data-onclick="toggleCollapseCard('${safeSlotId}')" class="text-accentFg font-bold hover:underline">Expandir séries</button>
                    </span>
                  </div>`
               : `
@@ -535,7 +553,7 @@ export function renderActiveWorkout() {
                 <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 bg-bgInput/70 border border-borderSubtle rounded-xl px-3 py-2">
                   <div class="flex items-center gap-1.5 text-xs ${hasAdvancedTech ? "text-warning font-semibold" : "text-slate-300"}">
                     <i class="ph-fill ${hasAdvancedTech ? "ph-fire text-warning" : "ph-info text-accentFg"} text-sm shrink-0"></i>
-                    <span>${ex.technique}</span>
+                    <span>${escapeHtml(ex.technique)}</span>
                   </div>
 
                   <div class="text-[11px] font-semibold">
@@ -544,7 +562,7 @@ export function renderActiveWorkout() {
                         ? `<span class="px-2 py-0.5 rounded-md bg-accent2/15 border border-accent2/30 text-accent2Fg">Peso Corporal (Sem Carga)</span>`
                         : histRecord
                         ? `<span class="px-2 py-0.5 rounded-md bg-accent/10 border border-accent/30 text-accentFg">
-                             Última: ${histRecord.lastWeight}kg (${histRecord.lastReps}r) • PR: ${histRecord.maxWeight}kg
+                             Última: ${escapeHtml(histRecord.lastWeight)}kg (${escapeHtml(histRecord.lastReps)}r) • PR: ${escapeHtml(histRecord.maxWeight)}kg
                            </span>`
                         : `<span class="text-slate-400">Sem carga anterior</span>`
                     }
@@ -553,7 +571,7 @@ export function renderActiveWorkout() {
 
                 ${
                   effective.tip
-                    ? `<p class="text-[11px] text-slate-400 mt-1.5 italic">💡 ${effective.tip}</p>`
+                    ? `<p class="text-[11px] text-slate-400 mt-1.5 italic">💡 ${escapeHtml(effective.tip)}</p>`
                     : ""
                 }
 
@@ -562,23 +580,23 @@ export function renderActiveWorkout() {
                   <div class="flex flex-wrap items-center gap-1">
                     ${
                       !isBodyweight
-                        ? `<button type="button" data-onclick="copyFirstSetWeightToAll('${ex.slotId}', '${effective.cleanName.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg bg-bgInput hover:bg-slate-800 border border-borderSubtle text-[10px] font-bold text-slate-300 hover:text-accent2Fg flex items-center gap-1 transition" title="Copiar peso e repetições da 1ª série para todas as séries">
+                        ? `<button type="button" data-onclick="copyFirstSetWeightToAll('${safeSlotId}', '${safeCleanNameArg}')" class="px-2.5 py-1 rounded-lg bg-bgInput hover:bg-slate-800 border border-borderSubtle text-[10px] font-bold text-slate-300 hover:text-accent2Fg flex items-center gap-1 transition" title="Copiar peso e repetições da 1ª série para todas as séries">
                              <i class="ph-bold ph-copy"></i> Repetir 1ª Série
                            </button>
-                           <button type="button" data-onclick="bumpAllSetsWeight('${ex.slotId}', 2.5, '${effective.cleanName.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg bg-bgInput hover:bg-slate-800 border border-borderSubtle text-[10px] font-bold text-accentFg flex items-center gap-1 transition" title="Subir +2.5kg em todas as séries deste exercício">
+                           <button type="button" data-onclick="bumpAllSetsWeight('${safeSlotId}', 2.5, '${safeCleanNameArg}')" class="px-2.5 py-1 rounded-lg bg-bgInput hover:bg-slate-800 border border-borderSubtle text-[10px] font-bold text-accentFg flex items-center gap-1 transition" title="Subir +2.5kg em todas as séries deste exercício">
                              <i class="ph-bold ph-trend-up"></i> +2.5kg Todas
                            </button>`
                         : ""
                     }
                   </div>
-                  <button type="button" data-onclick="completeAllSetsForSlot('${ex.slotId}', ${ex.rest}, '${effective.cleanName.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg ${allSetsDone ? "bg-warning/15 hover:bg-warning text-warning hover:text-bgMain border border-warning/40" : "bg-success/15 hover:bg-success text-success hover:text-bgMain border border-success/30"} text-[10px] font-bold flex items-center gap-1 transition">
+                  <button type="button" data-onclick="completeAllSetsForSlot('${safeSlotId}', ${ex.rest}, '${safeCleanNameArg}')" class="px-2.5 py-1 rounded-lg ${allSetsDone ? "bg-warning/15 hover:bg-warning text-warning hover:text-bgMain border border-warning/40" : "bg-success/15 hover:bg-success text-success hover:text-bgMain border border-success/30"} text-[10px] font-bold flex items-center gap-1 transition">
                     <i class="ph-bold ph-checks"></i>
                     <span>${allSetsDone ? "Desmarcar Todas" : "Concluir Todas"}</span>
                   </button>
                 </div>
 
                 <!-- Lista de Séries -->
-                <div id="slot_card_${ex.slotId}" class="mt-2 space-y-1.5">
+                <div id="slot_card_${escapeHtml(ex.slotId)}" class="mt-2 space-y-1.5">
                   ${setsRowsHTML}
                 </div>
               `

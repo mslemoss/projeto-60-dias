@@ -129,20 +129,20 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3">
-          <label class="text-[10px] font-bold uppercase text-slate-400 block">Tempo Total HIIT (min)</label>
+          <label for="hiitTotalMinutesInput" class="text-[10px] font-bold uppercase text-slate-400 block">Tempo Total HIIT (min)</label>
           <input type="number" min="1" max="60" step="1" id="hiitTotalMinutesInput" value="10" data-oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-accent2 rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
         </div>
         <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3">
-          <label class="text-[10px] font-bold uppercase text-slate-400 block">Qtd. Exercícios</label>
+          <label for="hiitExerciseCountInput" class="text-[10px] font-bold uppercase text-slate-400 block">Qtd. Exercícios</label>
           <input type="number" min="1" max="12" step="1" id="hiitExerciseCountInput" value="5" data-oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-accent2 rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
         </div>
         <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3">
-          <label class="text-[10px] font-bold uppercase text-accentFg block">Tempo Exercício (seg)</label>
+          <label for="hiitWorkSecondsInput" class="text-[10px] font-bold uppercase text-accentFg block">Tempo Exercício (seg)</label>
           <input type="number" min="5" max="3600" step="5" id="hiitWorkSecondsInput" value="30" data-oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-accent rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
         </div>
         <div class="bg-bgInput border border-borderSubtle rounded-2xl p-3">
-          <label class="text-[10px] font-bold uppercase text-warning block">Descanso (seg)</label>
-          <input type="number" min="5" max="300" step="5" id="hiitRestSecondsInput" value="30" data-oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-warning rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
+          <label for="hiitRestSecondsInput" class="text-[10px] font-bold uppercase text-warning block">Descanso (seg)</label>
+          <input type="number" min="0" max="300" step="5" id="hiitRestSecondsInput" value="30" data-oninput="onHiitCustomConfigChange()" class="mt-1 w-full bg-bgMain border border-borderSubtle focus:border-warning rounded-xl px-3 py-2 text-base font-display font-bold text-white text-center outline-none" />
         </div>
       </div>
 

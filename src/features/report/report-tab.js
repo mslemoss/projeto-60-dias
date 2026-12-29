@@ -3,7 +3,7 @@
  */
 
 import { appState } from "../../core/state.js";
-import { escapeHtml, formatSessionDuration, toLocalIsoDate } from "../../core/utils.js";
+import { escapeActionArg, escapeHtml, formatSessionDuration, toLocalIsoDate } from "../../core/utils.js";
 import { populateExerciseLoadSelector } from "./load-chart.js";
 import { renderWeightTimelineSection } from "./weight-timeline.js";
 
@@ -64,28 +64,28 @@ export function renderHistoryTab() {
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(titleClean)}</h4>
-              <span class="text-[11px] font-semibold text-accentFg">${escapeHtml(sess.weekdayName || sess.dayLabel || "")} • ${sess.planName || ""}</span>
+              <span class="text-[11px] font-semibold text-accentFg">${escapeHtml(sess.weekdayName || sess.dayLabel || "")} • ${escapeHtml(sess.planName || "")}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button data-onclick="openEditWorkoutModal('${sess.id}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-accent text-slate-300 hover:text-white flex items-center justify-center transition" title="Editar este treino passado" aria-label="Editar este treino passado">
+              <button data-onclick="openEditWorkoutModal('${escapeActionArg(sess.id)}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-accent text-slate-300 hover:text-white flex items-center justify-center transition" title="Editar este treino passado" aria-label="Editar este treino passado">
                 <i class="ph-bold ph-pencil-simple text-xs"></i>
               </button>
-              <button data-onclick="confirmDeleteWorkoutSession('${sess.id}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-red-500/30 text-slate-400 hover:text-red-400 flex items-center justify-center transition" title="Excluir este treino" aria-label="Excluir este treino">
+              <button data-onclick="confirmDeleteWorkoutSession('${escapeActionArg(sess.id)}')" class="w-8 h-8 rounded-xl bg-bgCardHover hover:bg-red-500/30 text-slate-400 hover:text-red-400 flex items-center justify-center transition" title="Excluir este treino" aria-label="Excluir este treino">
                 <i class="ph-bold ph-trash text-xs"></i>
               </button>
             </div>
           </div>
           <div class="grid grid-cols-3 gap-2 pt-1">
             <div>
-              <strong class="text-xs sm:text-sm font-bold text-slate-100 block">${timeStr}</strong>
-              <span class="text-[11px] text-slate-400">${dateShort} (${sess.setsDone || 0} séries)</span>
+              <strong class="text-xs sm:text-sm font-bold text-slate-100 block">${escapeHtml(timeStr)}</strong>
+              <span class="text-[11px] text-slate-400">${escapeHtml(dateShort)} (${escapeHtml(sess.setsDone || 0)} séries)</span>
             </div>
             <div class="border-l border-borderSubtle pl-3">
-              <strong class="text-xs sm:text-sm font-bold text-slate-100 block">${durStr}</strong>
+              <strong class="text-xs sm:text-sm font-bold text-slate-100 block">${escapeHtml(durStr)}</strong>
               <span class="text-[11px] text-slate-400">Duração</span>
             </div>
             <div class="border-l border-borderSubtle pl-3">
-              <strong class="text-xs sm:text-sm font-bold text-slate-100 block">${volNum} kg</strong>
+              <strong class="text-xs sm:text-sm font-bold text-slate-100 block">${escapeHtml(volNum)} kg</strong>
               <span class="text-[11px] text-slate-400">Volume</span>
             </div>
           </div>
@@ -111,8 +111,8 @@ export function renderHistoryTab() {
         .sort((a, b) => (b[1].maxWeight || 0) - (a[1].maxWeight || 0))
         .map(([exName, data]) => `
           <div class="bg-bgMain border border-borderSubtle rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-white truncate">${exName}</span>
-            <span class="text-xs text-accentFg font-bold shrink-0">Última: ${data.lastWeight}kg • PR: ${data.maxWeight}kg</span>
+            <span class="text-xs font-bold text-white truncate">${escapeHtml(exName)}</span>
+            <span class="text-xs text-accentFg font-bold shrink-0">Última: ${escapeHtml(data.lastWeight)}kg • PR: ${escapeHtml(data.maxWeight)}kg</span>
           </div>
         `).join("");
     }
@@ -252,12 +252,13 @@ function renderAnatomicalMuscleMap(workouts) {
 
   const period = periodSelect ? periodSelect.value : "week";
   const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const filteredWorkouts = workouts.filter(w => {
     if (period === "all" || !w.isoDate) return true;
     const parts = w.isoDate.split("-").map(Number);
     const wDate = new Date(parts[0], parts[1] - 1, parts[2]);
-    const diffDays = (now - wDate) / (1000 * 60 * 60 * 24);
-    return period === "week" ? diffDays <= 7 : diffDays <= 30;
+    const diffDays = Math.round((todayStart - wDate) / (1000 * 60 * 60 * 24));
+    return diffDays >= 0 && (period === "week" ? diffDays <= 7 : diffDays <= 30);
   });
 
   const counts = {
@@ -297,7 +298,7 @@ function renderAnatomicalMuscleMap(workouts) {
 
   mapContainer.innerHTML = `
     <!-- SILHUETA ANATÔMICA FRONTAL -->
-    <svg viewBox="0 0 140 260" class="w-36 sm:w-44 h-auto drop-shadow-lg">
+    <svg viewBox="0 0 140 260" role="img" aria-label="Mapa muscular frontal" class="w-36 sm:w-44 h-auto drop-shadow-lg">
       <!-- Cabeça e Pescoço -->
       <circle cx="70" cy="24" r="14" fill="#363B48" />
       <rect x="64" y="36" width="12" height="8" rx="3" fill="#363B48" />
@@ -334,7 +335,7 @@ function renderAnatomicalMuscleMap(workouts) {
     </svg>
 
     <!-- SILHUETA ANATÔMICA DORSAL (COSTAS) -->
-    <svg viewBox="0 0 140 260" class="w-36 sm:w-44 h-auto drop-shadow-lg">
+    <svg viewBox="0 0 140 260" role="img" aria-label="Mapa muscular posterior" class="w-36 sm:w-44 h-auto drop-shadow-lg">
       <!-- Cabeça e Nuca -->
       <circle cx="70" cy="24" r="14" fill="#363B48" />
       <rect x="64" y="36" width="12" height="8" rx="3" fill="#363B48" />

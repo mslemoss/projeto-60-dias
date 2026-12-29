@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { differsFromCloud, mergeStates } from "../src/core/merge-state.js";
+import { differsFromCloud, mergeStates, stripAccountFields } from "../src/core/merge-state.js";
 
 const w = (id, isoDate, planId = "inic_01") => ({ id, isoDate, planId, timestamp: Date.parse(isoDate) });
 
@@ -76,6 +76,49 @@ describe("mergeStates", () => {
   it("tolera dados ausentes ou malformados", () => {
     expect(() => mergeStates(null, undefined)).not.toThrow();
     expect(() => mergeStates({ completedWorkouts: "x", weightTimeline: 5 }, { planProgress: [] })).not.toThrow();
+  });
+
+  it("mescla mapas por chave (substituições, vídeos e logs) e limpa userWeight quando todas as pesagens foram apagadas", () => {
+    const local = {
+      updatedAtTimestamp: 200,
+      userWeight: "80",
+      weightTimeline: [],
+      deletedWeightIds: ["w1"],
+      substitutions: { s1: 10 },
+      customVideos: { Supino: "https://youtu.be/a" }
+    };
+    const cloud = {
+      updatedAtTimestamp: 100,
+      userWeight: "80",
+      weightTimeline: [{ id: "w1", isoDate: "2026-12-01", weight: 80 }],
+      substitutions: { s2: 20 },
+      customVideos: { Agachamento: "https://youtu.be/b" }
+    };
+    const m = mergeStates(local, cloud);
+    expect(m.substitutions).toEqual({ s1: 10, s2: 20 });
+    expect(m.customVideos).toEqual({ Supino: "https://youtu.be/a", Agachamento: "https://youtu.be/b" });
+    expect(m.weightTimeline).toEqual([]);
+    expect(m.userWeight).toBe("");
+  });
+
+  it("preserva lápides locais recentes frente a mais de 300 lápides antigas da nuvem", () => {
+    const oldCloud = Array.from({ length: 300 }, (_, i) => `old_${i}`);
+    const local = { updatedAtTimestamp: 200, completedWorkouts: [], deletedWorkoutIds: ["recent_local"] };
+    const cloud = { updatedAtTimestamp: 100, completedWorkouts: [w("recent_local", "2026-12-10")], deletedWorkoutIds: oldCloud };
+    const m = mergeStates(local, cloud);
+    expect(m.deletedWorkoutIds).toContain("recent_local");
+    expect(m.completedWorkouts).toEqual([]);
+  });
+
+  it("stripAccountFields remove credenciais e gasWebAppUrl", () => {
+    const cleaned = stripAccountFields({
+      userName: "Ana",
+      cloudAccountEmail: "a@b.co",
+      cloudAccountKey: "k1",
+      cloudAccountKeyV2: "k2",
+      gasWebAppUrl: "https://x"
+    });
+    expect(cleaned).toEqual({ userName: "Ana" });
   });
 });
 

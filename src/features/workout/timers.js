@@ -61,6 +61,14 @@ export function parseTimedTargetSeconds(targetMetaStr, exerciseName = "") {
 // =========================================================================
 let timerTargetTimestamp = 0;
 let timerOnFinishCallback = null;
+let pendingRestTimeout = null;
+
+function clearPendingRestTimeout() {
+  if (pendingRestTimeout) {
+    clearTimeout(pendingRestTimeout);
+    pendingRestTimeout = null;
+  }
+}
 
 export function triggerVibration(pattern = [220, 100, 220]) {
   try {
@@ -89,12 +97,16 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
     syncTimerWithRealClock();
     if (wakeLockActive && !wakeLockSentinel && "wakeLock" in navigator) {
-      navigator.wakeLock.request("screen").then(s => { setWakeLockSentinel(s); }).catch(() => {});
+      navigator.wakeLock.request("screen").then(s => {
+        setWakeLockSentinel(s);
+        s.addEventListener("release", () => setWakeLockSentinel(null));
+      }).catch(() => {});
     }
   }
 });
 
 export function startExerciseExecutionTimer(slotId, setIndex, durationSeconds, restSeconds, cleanExerciseName) {
+  clearPendingRestTimeout();
   if (timerInterval) clearInterval(timerInterval);
   timerCurrentMode = "exercise";
   timerTotalSeconds = Number(durationSeconds) || 60;
@@ -124,7 +136,8 @@ export function startExerciseExecutionTimer(slotId, setIndex, durationSeconds, r
       renderActiveWorkout();
     }
     showToast(`${cleanExerciseName} (${setIndex + 1}ª série) concluída! Iniciando descanso de ${restSeconds}s...`, "success");
-    setTimeout(() => {
+    pendingRestTimeout = setTimeout(() => {
+      pendingRestTimeout = null;
       startRestTimer(restSeconds, `Descanso pós-${cleanExerciseName} (${setIndex + 1}ª Série)`);
     }, 900);
   };
@@ -133,6 +146,7 @@ export function startExerciseExecutionTimer(slotId, setIndex, durationSeconds, r
 }
 
 export function startRestTimer(seconds, contextLabel = "Descanso entre séries") {
+  clearPendingRestTimeout();
   if (timerInterval) clearInterval(timerInterval);
   timerCurrentMode = "rest";
   timerTotalSeconds = Number(seconds) || 60;
@@ -204,6 +218,7 @@ export function togglePauseTimer() {
 }
 
 export function stopTimer() {
+  clearPendingRestTimeout();
   if (timerInterval) {
     clearInterval(timerInterval);
     timerInterval = null;

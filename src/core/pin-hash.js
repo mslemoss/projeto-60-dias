@@ -9,7 +9,7 @@
 const PBKDF2_ITERATIONS = 150000;
 
 export function normalizeEmail(email) {
-  return String(email || "").trim().toLowerCase().replace(/[^a-z0-9@._-]/g, "");
+  return String(email || "").trim().toLowerCase().replace(/[^a-z0-9@._+-]/g, "");
 }
 
 export function buildLegacyVaultKey(email, pin) {

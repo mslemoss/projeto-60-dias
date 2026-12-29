@@ -5,6 +5,21 @@
 import { ensurePlanProgressIntegrity } from "./profile.js";
 import { STORAGE_KEY, appState, setAppState } from "./state.js";
 import { applyUserTheme } from "./theme.js";
+import { showToast } from "./ui.js";
+
+let cloudSyncHandler = null;
+let lastStorageErrorToastAt = 0;
+
+export function registerCloudSyncHandler(fn) {
+  cloudSyncHandler = typeof fn === "function" ? fn : null;
+}
+
+function notifyStorageError(message) {
+  if (Date.now() - lastStorageErrorToastAt > 30000) {
+    lastStorageErrorToastAt = Date.now();
+    showToast(message, "warning");
+  }
+}
 
 // Carregar estado do LocalStorage
 export function loadState() {
@@ -24,14 +39,19 @@ export function loadState() {
 
 // Salvar estado no LocalStorage e disparar salvamento em Nuvem (quando autenticado)
 export function saveState(skipCloudPush = false) {
+  appState.updatedAtTimestamp = Date.now();
   try {
-    appState.updatedAtTimestamp = Date.now();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    if (!skipCloudPush && typeof window.syncStateToCloud === "function") {
-      window.syncStateToCloud(appState);
-    }
   } catch (err) {
     console.error("Erro ao salvar LocalStorage:", err);
+    notifyStorageError(
+      skipCloudPush
+        ? "Armazenamento local cheio! Faça um backup ou libere espaço no navegador."
+        : "Armazenamento local cheio! Tentando salvar seus dados direto na nuvem."
+    );
+  }
+  if (!skipCloudPush && cloudSyncHandler) {
+    cloudSyncHandler(appState);
   }
 }
 
@@ -46,5 +66,6 @@ export function persistLocal() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   } catch (err) {
     console.error("Erro ao salvar LocalStorage:", err);
+    notifyStorageError("Armazenamento local cheio! Não foi possível salvar o estado neste aparelho.");
   }
 }

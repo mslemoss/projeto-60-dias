@@ -20,7 +20,7 @@ describe("isRetryableCloudError", () => {
 describe("callCloud", () => {
   afterEach(() => vi.unstubAllGlobals());
   it("envia a chave antiga, a v2 e o baseTimestamp no corpo", async () => {
-    vi.stubGlobal("fetch", vi.fn(async (_url, opts) => ({ json: async () => JSON.parse(opts.body) })));
+    vi.stubGlobal("fetch", vi.fn(async (_url, opts) => ({ ok: true, json: async () => JSON.parse(opts.body) })));
     vi.resetModules();
     vi.doMock("../src/config.js", () => ({ GAS_URL: "https://exemplo/exec" }));
     const { callCloud } = await import("../src/features/cloud-api.js");
@@ -30,5 +30,23 @@ describe("callCloud", () => {
     const noV2 = await callCloud("login", { email: "a@b.co", key: "vault_x" });
     expect(noV2.pinHashV2).toBeUndefined();
     expect(noV2.baseTimestamp).toBeUndefined();
+  });
+
+  it("falha explicitamente quando HTTP não é ok (PC-03)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 500, json: async () => ({}) })));
+    vi.resetModules();
+    vi.doMock("../src/config.js", () => ({ GAS_URL: "https://exemplo/exec" }));
+    const { callCloud } = await import("../src/features/cloud-api.js");
+    await expect(callCloud("login", { email: "a@b.co", key: "vault_x" })).rejects.toThrow(/HTTP 500/);
+  });
+
+  it("aborta a requisição quando excede o timeout (PC-03)", async () => {
+    vi.stubGlobal("fetch", vi.fn((_url, opts) => new Promise((_resolve, reject) => {
+      opts.signal.addEventListener("abort", () => reject(new Error("aborted")));
+    })));
+    vi.resetModules();
+    vi.doMock("../src/config.js", () => ({ GAS_URL: "https://exemplo/exec" }));
+    const { callCloud } = await import("../src/features/cloud-api.js");
+    await expect(callCloud("login", { email: "a@b.co", key: "vault_x", timeoutMs: 20 })).rejects.toThrow(/aborted/);
   });
 });

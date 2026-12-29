@@ -78,7 +78,11 @@ export function scrollToNextPendingExercise() {
   showToast("Todas as séries do dia já foram marcadas! Finalize o treino abaixo.", "success");
 }
 
-export function copyFirstSetWeightToAll(slotId, cleanExerciseName) {
+export function copyFirstSetWeightToAll(slotId, _cleanExerciseName) {
+  if (isTodayWorkoutAlreadyCompleted()) {
+    showToast("Modo somente leitura: você já concluiu o treino de hoje.", "warning");
+    return;
+  }
   const logs = appState.activeSessionLogs[slotId];
   if (!logs || logs.length === 0) return;
   const firstWeight = logs[0].weight;
@@ -97,6 +101,10 @@ export function copyFirstSetWeightToAll(slotId, cleanExerciseName) {
 }
 
 export function bumpAllSetsWeight(slotId, deltaKg, cleanExerciseName) {
+  if (isTodayWorkoutAlreadyCompleted()) {
+    showToast("Modo somente leitura: você já concluiu o treino de hoje.", "warning");
+    return;
+  }
   const logs = appState.activeSessionLogs[slotId];
   if (!logs || logs.length === 0) return;
   logs.forEach(s => {
