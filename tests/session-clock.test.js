@@ -36,7 +36,7 @@ describe("relógio do treino", () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
     vi.setSystemTime(new Date("2026-12-14T10:00:00"));
     localStorage.clear();
     document.body.innerHTML = `<div id="workoutClockCard"></div><div id="toastContainer"></div>`;
